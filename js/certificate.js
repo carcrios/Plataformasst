@@ -63,6 +63,31 @@ async function loadBrandLogo() {
   }
 }
 
+// Carga la firma escaneada del formador (./img/firma-cr.png) si existe
+let _sigCache;
+async function loadSignatureImage() {
+  if (_sigCache !== undefined) return _sigCache;
+  try {
+    const res = await fetch('./img/firma-cr.png');
+    if (!res.ok) {
+      _sigCache = null;
+      return null;
+    }
+    const blob = await res.blob();
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+    _sigCache = dataUrl;
+    return _sigCache;
+  } catch {
+    _sigCache = null;
+    return null;
+  }
+}
+
 // Marco clásico vertical (A4 Portrait: 210 × 297 mm)
 function framePortrait(doc) {
   doc.setDrawColor(...BORDER);
@@ -93,7 +118,7 @@ function sampleSeal(doc, cx, cy) {
 function getInstitutionName() {
   const raw = (APP_CONFIG.responsable?.razonSocial || '').trim();
   if (raw && !raw.startsWith('[CONFIGURAR')) return raw.toUpperCase();
-  return 'CARLOS RIOS · ACADEMIA SST COLOMBIA';
+  return 'CARLOS ANDRÉS RÍOS CASTILLO';
 }
 
 function getNitText() {
@@ -109,7 +134,7 @@ export async function generateCertificatePDF(cert) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const verifyUrl = buildVerifyUrl(cert.code);
-  const logo = await loadBrandLogo();
+  const [logo, sigImg] = await Promise.all([loadBrandLogo(), loadSignatureImage()]);
 
   const issuedDate = cert.issuedAt ? new Date(cert.issuedAt) : new Date();
   const expDate = cert.expiresAt ? new Date(cert.expiresAt) : new Date(issuedDate.getTime() + 365 * 86400000);
@@ -222,12 +247,20 @@ export async function generateCertificatePDF(cert) {
   doc.text('En constancia se firma y expide en Colombia', cx, dateY, { align: 'center' });
   doc.text(`a los ${day} días del mes de ${month} de ${year}`, cx, dateY + 6, { align: 'center' });
 
-  // Área de firma (izquierda/centro-izquierda) y QR / sello (derecha)
+  // Área de firma (centrada) y QR / sello (esquina inferior derecha)
   const sigY = 247;
-  const sigCx = 68;
+  const sigCx = cx;
+
+  if (sigImg) {
+    // Proporción natural de firma-cr.png (322x41 -> ~7.85:1) para que nunca se deforme
+    const sigW = 62;
+    const sigH = 7.9;
+    doc.addImage(sigImg, 'PNG', sigCx - sigW / 2, sigY - sigH - 1.6, sigW, sigH);
+  }
+
   doc.setDrawColor(...INK);
   doc.setLineWidth(0.35);
-  doc.line(sigCx - 38, sigY, sigCx + 38, sigY);
+  doc.line(sigCx - 34, sigY, sigCx + 34, sigY);
 
   const trainerName =
     cert.trainerName && !String(cert.trainerName).startsWith('[')
@@ -245,24 +278,24 @@ export async function generateCertificatePDF(cert) {
   doc.setFont('times', 'bold');
   doc.setFontSize(10);
   doc.setTextColor(...INK);
-  doc.text(trainerName, sigCx, sigY + 5, { align: 'center', maxWidth: 84 });
+  doc.text(trainerName, sigCx, sigY + 5, { align: 'center', maxWidth: 80 });
   doc.setFont('times', 'normal');
   doc.setFontSize(8.5);
   doc.setTextColor(...MUTED);
-  doc.text(trainerLicense, sigCx, sigY + 9.5, { align: 'center', maxWidth: 84 });
+  doc.text(trainerLicense, sigCx, sigY + 9.5, { align: 'center', maxWidth: 80 });
   doc.setFont('times', 'italic');
   doc.setFontSize(8);
   doc.text('Formador Responsable SST', sigCx, sigY + 13.8, { align: 'center' });
 
   if (!cert.sample && window.QRCode && window.QRCode.toDataURL) {
     const qrDataUrl = await window.QRCode.toDataURL(verifyUrl, { width: 180, margin: 1 });
-    doc.addImage(qrDataUrl, 'PNG', 146, 224, 34, 34);
+    doc.addImage(qrDataUrl, 'PNG', 156, 228, 30, 30);
     doc.setFont('times', 'normal');
-    doc.setFontSize(7.5);
+    doc.setFontSize(7.2);
     doc.setTextColor(...MUTED);
-    doc.text('Escanee para verificar', 163, 262, { align: 'center' });
+    doc.text('Escanee para verificar', 171, 262, { align: 'center' });
   } else {
-    sampleSeal(doc, 163, 244);
+    sampleSeal(doc, 171, 244);
   }
 
   // Registro de verificación y nota legal al pie

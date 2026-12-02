@@ -184,7 +184,7 @@ export async function renderCompanyStore() {
     const resp = APP_CONFIG.responsable || {};
     doc.setFontSize(16);
     doc.setTextColor(11, 27, 51);
-    doc.text(APP_CONFIG.platformName || 'Academia SST Colombia', 18, 22);
+    doc.text(APP_CONFIG.platformName || 'Carlos Ríos · Formación SST', 18, 22);
     doc.setFontSize(10);
     doc.setTextColor(71, 85, 105);
     doc.text(`Cotización formal de cupos · ${new Date().toLocaleDateString('es-CO')}`, 18, 29);

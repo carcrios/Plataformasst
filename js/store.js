@@ -38,6 +38,31 @@ export function addToCart(id) {
   API.track('carrito');
 }
 
+// Alterna un curso en el carrito (devuelve true si quedó agregado, false si se quitó)
+export function toggleCourseInCart(id) {
+  const c = getCart();
+  if (c.bundleId) {
+    c.bundleId = '';
+    c.items = [];
+  }
+  const adding = !c.items.includes(id);
+  c.items = adding ? [...c.items, id] : c.items.filter((x) => x !== id);
+  saveCart(c);
+  if (adding) API.track('carrito');
+  return adding;
+}
+
+// Alterna un paquete en el carrito (devuelve true si quedó seleccionado)
+export function toggleBundleInCart(bundleId) {
+  const c = getCart();
+  const adding = c.bundleId !== bundleId;
+  c.bundleId = adding ? bundleId : '';
+  c.items = [];
+  saveCart(c);
+  if (adding) API.track('carrito');
+  return adding;
+}
+
 export function cartCount() {
   const c = getCart();
   return c.bundleId ? 1 : c.items.length;
@@ -61,90 +86,68 @@ function effectiveTotals(cat, cart) {
   return { bundle, titles, ids, subtotal, discount, total: subtotal - discount };
 }
 
-// ----- Tienda -----
+// ----- Carrito de compras -----
 export async function renderStore() {
   root().innerHTML = LOADING;
   const cat = await API.getCatalog();
-  if (!cat) return emptyState('La tienda necesita conexión con el servidor. Intente más tarde.', '#catalog', 'Volver a mis cursos');
+  if (!cat) return emptyState('El carrito necesita conexión con el servidor. Intente más tarde.', '#catalog', 'Volver a los cursos');
 
-  const owned = new Set(API.getSession()?.allowedCourses || []);
   const cart = getCart();
   const t = effectiveTotals(cat, cart);
 
   root().innerHTML = `
-    <section>
-      <h1 class="iui-h1">Tienda de cursos SST</h1>
-      <p class="iui-muted">Precios en pesos colombianos (COP). Puede agregar cursos sueltos o un paquete con descuento. El cupón se aplica al pagar.</p>
-      ${cat.storeReady ? '' : `<div class="iui-alert iui-alert-warning">La tienda se habilita cuando el administrador termine la configuración de pagos.</div>`}
-      <a class="sst-co-banner" href="#empresas">
-        <span><strong>¿Compra para su empresa?</strong> Cupos por cantidad con descuento por volumen y un panel para seguir el avance de su equipo.</span>
+    <section style="max-width:820px; margin:0 auto;">
+      <a href="#catalog" class="iui-small">← Seguir explorando cursos y paquetes</a>
+      <h1 class="iui-h1" style="margin-top:0.5rem;">Tu carrito de compras</h1>
+      <p class="iui-muted">Revisa los cursos seleccionados antes de continuar al pago seguro con Wompi (PSE, Nequi o Tarjeta).</p>
+      ${cat.storeReady ? '' : `<div class="iui-alert iui-alert-warning">Los pagos en línea se habilitan cuando el administrador termine la configuración de Wompi.</div>`}
+
+      ${t.ids.length === 0 ? `
+        <div class="iui-card" style="text-align:center; padding:2rem 1.25rem; margin-top:1rem;">
+          <p class="iui-h3" style="margin:0 0 0.4rem;">Tu carrito está vacío</p>
+          <p class="iui-small iui-muted" style="margin:0 0 1.25rem;">Selecciona uno o varios cursos, o un paquete con 20 % de descuento desde el catálogo.</p>
+          <a href="#catalog" class="iui-btn iui-btn-primary">Ver cursos y paquetes</a>
+        </div>
+      ` : `
+        <div class="iui-card" style="margin-top:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+            <strong class="iui-h3" style="margin:0;">${t.bundle ? esc(t.bundle.name) : `${t.ids.length} curso${t.ids.length > 1 ? 's' : ''} seleccionado${t.ids.length > 1 ? 's' : ''}`}</strong>
+            ${t.bundle ? `<span class="iui-badge iui-badge-success">Ahorro ${t.bundle.percent}% incluido</span>` : ''}
+          </div>
+          <ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:0.6rem;">
+            ${t.ids.map((id) => {
+              const c = t.titles[id];
+              return `
+                <li style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.75rem 0.9rem; border:1px solid var(--iui-border); border-radius:0.65rem; background:var(--iui-surface-alt);">
+                  <div>
+                    <strong style="display:block; font-size:0.95rem;">${esc(c?.title || id)}</strong>
+                    <span class="iui-xs iui-muted">${fmtHours(c?.hours || 1.5)} · Acceso 12 meses · Constancia QR</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:0.75rem; flex-shrink:0;">
+                    <strong>${fmtCOP(c?.price || 0)}</strong>
+                    ${!t.bundle ? `<button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-course="${esc(id)}" aria-label="Quitar curso">Quitar</button>` : ''}
+                  </div>
+                </li>`;
+            }).join('')}
+          </ul>
+          <div style="margin-top:1.1rem; padding-top:1rem; border-top:1px solid var(--iui-border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <div>
+              ${t.bundle ? `<div class="iui-small iui-muted">Subtotal: <s>${fmtCOP(t.subtotal)}</s> · Descuento: -${fmtCOP(t.discount)}</div>` : ''}
+              <div style="font-size:1.35rem; font-weight:800;">Total: ${fmtCOP(t.total)} <span class="iui-xs iui-muted" style="font-weight:500;">COP (antes de cupón)</span></div>
+            </div>
+            <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+              <button class="iui-btn iui-btn-ghost" id="btn-clear-cart">Vaciar carrito</button>
+              <button class="iui-btn iui-btn-primary sst-btn-lg" id="btn-go-checkout" ${cat.storeReady ? '' : 'disabled'}>Continuar al pago →</button>
+            </div>
+          </div>
+        </div>
+      `}
+
+      <a class="sst-co-banner" href="#empresas" style="margin-top:1.25rem;">
+        <span><strong>¿Compra para su empresa?</strong> Cupos por cantidad con 10 % o 20 % de descuento por volumen y panel de seguimiento.</span>
         <span class="iui-btn iui-btn-primary iui-btn-sm">Ver planes →</span>
       </a>
-
-      <h2 class="iui-h2" style="margin-top:1.5rem;">Paquetes con descuento</h2>
-      <div class="iui-grid">
-        ${cat.bundles
-          .map((b) => {
-            const selected = cart.bundleId === b.id;
-            const total = b.courses.filter((id) => !owned.has(id)).reduce((s, id) => s + (t.titles[id]?.price || 0), 0);
-            return `
-            <article class="iui-card">
-              <span class="iui-badge iui-badge-success" style="width:fit-content;">Ahorra ${b.percent}%</span>
-              <h3 class="iui-h3">${esc(b.name)}</h3>
-              <ul class="iui-small iui-muted" style="margin:0; padding-left:1.1rem;">
-                ${b.courses.map((id) => `<li>${esc(t.titles[id]?.title || id)}</li>`).join('')}
-              </ul>
-              <div class="iui-small"><s>${fmtCOP(total)}</s> <strong>${fmtCOP(Math.round(total * (1 - b.percent / 100)))}</strong></div>
-              <button class="iui-btn ${selected ? 'iui-btn-secondary' : 'iui-btn-primary'}" data-bundle="${esc(b.id)}">
-                ${selected ? 'Quitar paquete' : 'Agregar paquete'}
-              </button>
-            </article>`;
-          })
-          .join('')}
-      </div>
-
-      <h2 class="iui-h2" style="margin-top:1.5rem;">Cursos individuales</h2>
-      <div class="iui-grid">
-        ${[...cat.courses]
-          .sort((a, b) => CATALOG_ORDER.indexOf(a.id) - CATALOG_ORDER.indexOf(b.id))
-          .map((c) => {
-            const isOwned = owned.has(c.id);
-            const inCart = cart.items.includes(c.id) && !cart.bundleId;
-            const p = staticInfo[c.id] || {};
-            return `
-            <article class="iui-card sst-store-card">
-              <div class="sst-store-tags">
-                <span class="iui-badge ${LEGAL_CATEGORIES[p.category]?.badgeClass || 'iui-badge-neutral'}">${esc(LEGAL_CATEGORIES[p.category]?.label || '')}</span>
-                <span class="iui-badge iui-badge-neutral">${fmtHours(c.hours)}</span>
-              </div>
-              <h3 class="iui-h3">${esc(c.title)}</h3>
-              <p class="iui-small iui-muted" style="margin:0;">${esc(p.summary || '')}</p>
-              <p class="sst-store-reg"><strong>Normativa:</strong> ${esc(p.regulation || '')}</p>
-              <div class="sst-store-price">${fmtCOP(c.price)} <a class="iui-small" href="#info/${esc(c.id)}">Ver temario</a></div>
-              ${
-                isOwned
-                  ? `<span class="iui-badge iui-badge-success">Ya lo tiene habilitado</span>`
-                  : `<button class="iui-btn ${inCart ? 'iui-btn-secondary' : 'iui-btn-primary'}" data-course="${esc(c.id)}">
-                       ${inCart ? 'Quitar del carrito' : 'Agregar al carrito'}
-                     </button>`
-              }
-            </article>`;
-          })
-          .join('')}
-      </div>
-    </section>
-
-    ${t.ids.length ? `
-    <aside class="sst-cartbar" aria-label="Carrito">
-      <div class="sst-cartbar-info">
-        <strong>${t.bundle ? esc(t.bundle.name) : `${t.ids.length} curso${t.ids.length > 1 ? 's' : ''}`}</strong>
-        <span>${t.bundle ? `<s>${fmtCOP(t.subtotal)}</s> ` : ''}${fmtCOP(t.total)}<small> antes de cupón</small></span>
-      </div>
-      <div class="sst-cartbar-actions">
-        <button class="iui-btn iui-btn-ghost iui-btn-sm" id="btn-clear-cart">Vaciar</button>
-        <button class="iui-btn iui-btn-primary" id="btn-go-checkout" ${cat.storeReady ? '' : 'disabled'}>Pagar →</button>
-      </div>
-    </aside>` : ''}`;
+    </section>`;
 
   root().querySelectorAll('[data-course]').forEach((btn) =>
     btn.addEventListener('click', () => {

@@ -8553,5 +8553,299 @@ export const COURSES = [
         "why": "Decisión incorrecta. El seguimiento existe precisamente para verificar el cumplimiento; la conducta persiste."
       }
     ]
+  },
+  {
+    "id": "primeros-auxilios-svb",
+    "title": "Primeros Auxilios y Soporte Vital Básico (SVB)",
+    "hours": 2,
+    "category": "prevencion_sst",
+    "regulation": "Decreto 1072 de 2015 (Plan de Prevención, Preparación y Respuesta ante Emergencias), Res. 0312 de 2019, Ley 1831 de 2017 (uso del DEA en Colombia), Res. 3316 de 2019, Res. 0705 de 2007 (botiquines); referencias: Guías AHA de RCP y ACE",
+    "legalNotice": "Formación teórica en primeros auxilios y soporte vital básico para brigadistas y trabajadores. No sustituye el entrenamiento práctico presencial con maniquíes de RCP/DEA ni habilita para procedimientos médicos invasivos.",
+    "summary": "Aprende a evaluar la escena con bioseguridad, activar el SEM (123), realizar valoración primaria, aplicar RCP de alta calidad (30:2), usar el Desfibrilador Externo Automático (DEA), atender atragantamiento (OVACE), controlar hemorragias graves, quemaduras y fracturas en el entorno laboral.",
+    "fieldCase": "En el área de despacho de una bodega, un operario de 52 años se desplomó súbitamente y dejó de responder. Tres compañeros se quedaron alrededor tratando de darle agua y abanicarlo durante siete minutos mientras alguien buscaba el número de la ambulancia. Había un DEA en portería a 40 metros, pero nadie sabía cómo encenderlo ni inició compresiones torácicas.",
+    "checklist": [
+      "Verifiqué que la escena sea segura antes de acercarme (sin riesgo eléctrico, químico, mecánico ni de tráfico).",
+      "Me puse guantes de nitrilo y barreras de bioseguridad antes de tener contacto con fluidos.",
+      "Comprobé respuesta (hablar fuerte y tocar hombros) y verifiqué respiración normal durante 5 a 10 segundos.",
+      "Designé a una persona específica para llamar al 123 (SEM) y a otra para traer el DEA inmediatamente.",
+      "Si no responde y no respira normalmente (o solo boquea), inicié compresiones torácicas de inmediato (100–120/min, 5–6 cm).",
+      "Encendí el DEA apenas llegó, coloqué los parches en el pecho seco y despejé al paciente durante análisis y descarga.",
+      "Ante hemorragia grave apliqué presión directa firme con apósito limpio (o torniquete certificado si es exsanguinante en extremidad).",
+      "Entregué un reporte claro al personal de ambulancia (hora del evento, maniobras aplicadas y descargas del DEA)."
+    ],
+    "failureAnalysis": "Falla raíz: se perdieron los minutos críticos (primeros 3 a 5 minutos) sin activar el 123, sin iniciar RCP y sin traer el DEA disponible en la empresa; además, intentar dar agua a una persona inconsciente genera alto riesgo de broncoaspiración.",
+    "onSiteClosure": "Práctica presencial recomendada con brigada de emergencias: ejercicios con maniquí de RCP adulto (ciclos 30:2 a 100–120/min), simulador de DEA, posición lateral de seguridad, control de hemorragias con vendaje compresivo y simulacro de activación del MEDEVAC de su empresa.",
+    "image": "./img/scenes/course-svb.jpg",
+    "modules": [
+      {
+        "title": "Evaluación de la escena, bioseguridad y activación del SEM (123)",
+        "content": "\n        <p>La primera regla de los primeros auxilios en el trabajo es clara: <strong>no convertirse en una segunda víctima</strong>. Antes de tocar a un lesionado, dedique 10 segundos a evaluar la escena en 360 grados: ¿hay cables energizados, fugas químicas, tráfico de montacargas, caída de objetos o atmósfera peligrosa? Si la escena no es segura, no ingrese hasta que el peligro esté controlado o intervengan organismos especializados.</p>\n        <p><strong>Bioseguridad (precauciones universales).</strong> Considere toda sangre o fluido corporal como potencialmente infeccioso. Use guantes de nitrilo (evitan alergias al látex), tapabocas y gafas de seguridad si existe riesgo de salpicaduras. Si va a dar ventilaciones de rescate, utilice únicamente una barrera facial o mascarilla de bolsillo con válvula unidireccional; si no dispone de ella, realice <strong>RCP solo con compresiones</strong>.</p>\n        <p><strong>Activación efectiva del Sistema de Emergencias Médicas (SEM — línea 123 en Colombia).</strong> En una emergencia real, gritar \"¡que alguien llame una ambulancia!\" suele fallar por difusión de responsabilidad. Señale a una persona concreta, mírela a los ojos y dé una instrucción precisa: <em>\"Tú, de chaleco azul, llama al 123, informa que tenemos un adulto inconsciente que no respira en la Bodega 2, dirección exacta..., y vuelve a confirmarme\"</em>. A otra persona pídale directamente el <strong>DEA y el botiquín</strong>.</p>\n        <p><strong>Qué reportar al 123:</strong> dirección exacta y puntos de referencia, número de lesionados, estado (consciente/inconsciente, respira o no, sangrado), maniobras que se están realizando y número de contacto. Nunca cuelgue primero.</p>\n      ",
+        "keyPoints": [
+          "Primero verifique seguridad de la escena y bioseguridad (guantes de nitrilo); nunca genere una segunda víctima.",
+          "Active el 123 designando a una persona específica y pida el DEA de inmediato.",
+          "Nunca dé líquidos, alimentos ni medicamentos por boca a una persona inconsciente o somnolienta."
+        ],
+        "practice": {
+          "q": "Al encontrar a un trabajador inconsciente cerca de un tablero eléctrico abierto, ¿cuál es su primera acción?",
+          "options": [
+            "Correr de inmediato a tomarle el pulso en el cuello",
+            "Verificar que la escena sea segura y que no exista riesgo eléctrico activo antes de acercarse",
+            "Darle agua fría para ayudarle a reaccionar"
+          ]
+        }
+      },
+      {
+        "title": "Valoración primaria (XABCDE) y posición lateral de seguridad",
+        "content": "\n        <p>Con la escena segura y guantes puestos, realice la <strong>valoración primaria</strong> para detectar en segundos las amenazas inmediatas a la vida:</p>\n        <ul>\n          <li><strong>X — Hemorragia exsanguinante:</strong> si hay un sangrado masivo a chorro o charco creciente, contrólelo de inmediato con presión directa firme o torniquete certificado antes que cualquier otro paso.</li>\n          <li><strong>Estado de conciencia (AVDI):</strong> toque los hombros con firmeza y pregunte en voz alta: <em>\"¿Señor, se encuentra bien?\"</em>.</li>\n          <li><strong>Respiración normal (5 a 10 segundos):</strong> observe si el pecho sube y baja de forma regular. Las boqueadas agónicas o jadeos esporádicos (<em>gasping</em>) <strong>NO son respiración normal</strong>: son un signo de paro cardíaco y exigen iniciar RCP de inmediato.</li>\n          <li><strong>A, B, C, D, E:</strong> Vía aérea permeable, ventilación adecuada, circulación y signos de shock (piel pálida, fría y sudorosa), déficit neurológico y control de hipotermia (cubrir con manta térmica).</li>\n        </ul>\n        <p><strong>Posición Lateral de Seguridad (PLS).</strong> Si la persona <strong>no responde pero SÍ respira normalmente</strong> y no hay sospecha de trauma en columna o cuello, colóquela de lado (PLS). Esta postura evita que la lengua obstruya la vía aérea y permite drenar vómito o secreciones hacia afuera, reduciendo el riesgo de broncoaspiración mientras llega la ambulancia. Vigile su respiración cada minuto.</p>\n      ",
+        "keyPoints": [
+          "Las boqueadas agónicas (jadeos lentos e irregulares) NO son respiración normal: inicie RCP.",
+          "Si la persona está inconsciente pero respira normal (sin trauma espinal), colóquela en Posición Lateral de Seguridad.",
+          "Una hemorragia masiva (X) se controla de inmediato porque puede causar shock fatal en pocos minutos."
+        ],
+        "practice": {
+          "q": "Un trabajador está inconsciente, pero respira de forma regular y no sufrió golpes ni caídas. ¿Qué debe hacer mientras llega el SEM?",
+          "options": [
+            "Iniciar compresiones torácicas de inmediato",
+            "Colocarlo en Posición Lateral de Seguridad y vigilar continuamente su respiración",
+            "Sentarlo contra la pared y darle café caliente"
+          ]
+        }
+      },
+      {
+        "title": "Paro cardiorrespiratorio y RCP de alta calidad en adultos (30:2)",
+        "content": "\n        <p>En un paro cardiorrespiratorio, el corazón deja de bombear sangre oxigenada al cerebro. Por cada minuto sin RCP ni desfibrilación, la probabilidad de supervivencia cae entre un <strong>7 % y un 10 %</strong>. Las compresiones torácicas manuales mantienen flujo sanguíneo hacia el cerebro y el corazón hasta que llegue el DEA y el soporte avanzado.</p>\n        <p><strong>Los 5 criterios de RCP de alta calidad en adultos (Guías AHA):</strong></p>\n        <ol>\n          <li><strong>Posición:</strong> víctima boca arriba sobre superficie firme y plana. Coloque el talón de una mano en el <strong>centro del pecho</strong> (mitad inferior del esternón), la otra mano encima entrelazando los dedos y brazos rectos perpendiculares al tórax.</li>\n          <li><strong>Frecuencia:</strong> entre <strong>100 y 120 compresiones por minuto</strong> (aproximadamente 2 por segundo).</li>\n          <li><strong>Profundidad:</strong> entre <strong>5 y 6 centímetros</strong> en adultos.</li>\n          <li><strong>Expansión torácica completa:</strong> permita que el pecho regrese totalmente a su posición tras cada compresión sin despegar las manos; si se apoya sobre el pecho, el corazón no se llena de sangre.</li>\n          <li><strong>Interrupciones mínimas:</strong> limite cualquier pausa a menos de 10 segundos y releve al reanimador cada 2 minutos (5 ciclos) para evitar fatiga.</li>\n        </ol>\n        <p><strong>Relación 30:2 o solo compresiones.</strong> Si está entrenado y cuenta con barrera facial/mascarilla de bolsillo, alterne <strong>30 compresiones y 2 ventilaciones</strong> (1 segundo cada una, solo hasta ver elevar el pecho). Si no tiene barrera o no está entrenado en ventilaciones, haga <strong>compresiones continuas sin parar</strong>: sigue salvando vidas.</p>\n      ",
+        "keyPoints": [
+          "RCP de alta calidad: 100 a 120 compresiones/minuto, profundidad de 5 a 6 cm y expansión completa del pecho.",
+          "Relación estándar en adultos: 30 compresiones por 2 ventilaciones (con barrera); sin barrera, compresiones continuas.",
+          "Releve al reanimador cada 2 minutos para mantener la profundidad y frecuencia efectivas."
+        ],
+        "practice": {
+          "q": "¿Cuál es la frecuencia y profundidad recomendadas para las compresiones torácicas en un adulto?",
+          "options": [
+            "60 a 80 compresiones/min con 2 a 3 cm de profundidad",
+            "100 a 120 compresiones/min con 5 a 6 cm de profundidad",
+            "140 a 160 compresiones/min con 8 cm de profundidad"
+          ]
+        }
+      },
+      {
+        "title": "Uso del Desfibrilador Externo Automático (DEA · Ley 1831 de 2017)",
+        "content": "\n        <p>En Colombia, la <strong>Ley 1831 de 2017</strong> y la <strong>Resolución 3316 de 2019</strong> regulan la disponibilidad y uso del Desfibrilador Externo Automático (DEA) en espacios de alta afluencia y centros laborales. El DEA es un equipo seguro e inteligente diseñado para que cualquier persona capacitada pueda usarlo: <strong>analiza el ritmo cardíaco y solo recomienda descarga si detecta un ritmo desfibrilable</strong> (fibrilación ventricular o taquicardia ventricular sin pulso). Nunca descargará sobre un corazón que late normal.</p>\n        <p><strong>Secuencia en 4 pasos apenas llega el DEA:</strong></p>\n        <ol>\n          <li><strong>Encienda el DEA</strong> (botón de encendido o al abrir la tapa) y siga las instrucciones de voz y pantalla.</li>\n          <li><strong>Prepare el pecho y pegue los parches:</strong> descubra el tórax. Si está mojado por sudor o agua, séquelo rápidamente con una toalla o gasa. Coloque un parche debajo de la clavícula derecha y el otro en el costado izquierdo bajo la axila (como muestran los dibujos de los parches).</li>\n          <li><strong>Despeje durante el análisis:</strong> diga en voz alta <em>\"¡Nadie toque al paciente, analizando!\"</em> y verifique visualmente que nadie lo toque.</li>\n          <li><strong>Descarga y reanudación inmediata:</strong> si indica descarga, repita <em>\"¡Fuera todos, descargando!\"</em>, pulse el botón parpadeante (en equipos semiautomáticos) y <strong>reanude compresiones torácicas de inmediato</strong> durante 2 minutos hasta el siguiente análisis.</li>\n        </ol>\n        <p><strong>Situaciones especiales:</strong> si el paciente tiene parches de medicamentos en el pecho, retírelos con guantes y limpie la zona; si tiene un marcapasos visible bajo la piel, coloque el parche del DEA al menos a 2,5 cm de distancia del dispositivo.</p>\n      ",
+        "keyPoints": [
+          "El DEA analiza automáticamente el ritmo y solo autoriza descarga cuando es necesario.",
+          "Seque el pecho mojado antes de pegar los parches y despeje a todos durante análisis y descarga.",
+          "Inmediatamente después de la descarga (o si no indica descarga), reanude las compresiones torácicas sin demora."
+        ],
+        "practice": {
+          "q": "¿Qué debe hacer inmediatamente después de que el DEA administra una descarga eléctrica?",
+          "options": [
+            "Apagar el DEA y retirar los parches del pecho",
+            "Reanudar de inmediato las compresiones torácicas (RCP) durante 2 minutos hasta el próximo análisis",
+            "Esperar 3 minutos sin tocar al paciente para ver si despierta solo"
+          ]
+        }
+      },
+      {
+        "title": "Obstrucción de la vía aérea (OVACE / Heimlich) y hemorragias graves",
+        "content": "\n        <p><strong>Obstrucción de la Vía Aérea por Cuerpo Extraño (OVACE).</strong> Diferencie dos escenarios:</p>\n        <ul>\n          <li><strong>Obstrucción leve:</strong> la persona tose con fuerza y puede emitir sonidos. <strong>No le dé golpes en la espalda ni le meta los dedos en la boca</strong>; anímela a seguir tosiendo y vigílela de cerca.</li>\n          <li><strong>Obstrucción grave (total):</strong> no puede hablar, toser ni respirar, y suele llevarse las manos al cuello (signo universal de asfixia). Actúe de inmediato con la <strong>Maniobra de Heimlich (compresiones abdominales)</strong>: colóquese detrás, rodee la cintura, cierre un puño con el pulgar hacia adentro justo por encima del ombligo y debajo del esternón, cúbralo con la otra mano y realice compresiones firmes <strong>hacia adentro y hacia arriba</strong> hasta que expulse el objeto o pierda el conocimiento. En embarazadas o personas con obesidad marcada, aplique <strong>compresiones torácicas</strong> en el centro del pecho. Si cae inconsciente, bájela al suelo suavemente, active el 123 e inicie RCP.</li>\n        </ul>\n        <p><strong>Control de hemorragias graves (Stop the Bleed):</strong></p>\n        <ol>\n          <li><strong>Presión directa firme y continua</strong> sobre la herida usando gasas o apósitos limpios con ambas manos. Si el apósito se empapa de sangre, <strong>no lo retire</strong>: coloque otro encima y mantenga presión constante.</li>\n          <li><strong>Torniquete certificado:</strong> en hemorragias masivas de brazos o piernas que no ceden a la presión directa (sangrado arterial pulsátil o amputación), aplique un torniquete comercial 5 a 7 cm por encima de la herida (nunca sobre una articulación), apriete hasta detener el sangrado, anote la hora exacta y <strong>no lo afloje</strong> hasta entrega médica.</li>\n        </ol>\n      ",
+        "keyPoints": [
+          "En OVACE leve anime a toser; en OVACE grave aplique compresiones abdominales (Heimlich) hacia adentro y arriba.",
+          "En hemorragias graves aplique presión directa firme; nunca retire el primer apósito empapado, coloque otro encima.",
+          "Si usa torniquete certificado en hemorragia masiva de extremidad, anote la hora y no lo afloje."
+        ],
+        "practice": {
+          "q": "Un compañero en el comedor se lleva las manos al cuello, no puede hablar ni toser y su rostro empieza a ponerse morado. ¿Qué debe hacer?",
+          "options": [
+            "Darle un vaso de agua y palmadas suaves en la espalda",
+            "Aplicar compresiones abdominales (Maniobra de Heimlich) hacia adentro y hacia arriba por encima del ombligo",
+            "Acostarlo boca arriba y esperar a que expulse el alimento solo"
+          ]
+        }
+      },
+      {
+        "title": "Quemaduras, fracturas, inmovilización básica y botiquín laboral",
+        "content": "\n        <p><strong>Quemaduras térmicas y químicas en planta:</strong></p>\n        <ul>\n          <li><strong>Quemadura térmica:</strong> retire a la persona de la fuente de calor y enfríe la zona con <strong>agua limpia a temperatura ambiente</strong> (nunca hielo directo) durante 10 a 20 minutos. Retire anillos, relojes o ropa suelta antes de que se inflame, pero <strong>nunca arranque ropa adherida a la piel</strong> ni reviente ampollas. No aplique café, crema dental, mantequilla ni pomadas caseras. Cubra con gasa estéril húmeda o film plástico limpio sin apretar.</li>\n          <li><strong>Quemadura química:</strong> retire ropa contaminada con guantes y lave con abundante agua corriente continua durante al menos 15 a 20 minutos (ducha de emergencia o lavaojos), consultando siempre la Ficha de Datos de Seguridad (FDS).</li>\n        </ul>\n        <p><strong>Fracturas, esguinces y trauma de columna:</strong></p>\n        <ul>\n          <li>Ante sospecha de fractura (dolor intenso, deformidad, hinchazón o imposibilidad de mover), <strong>inmovilice en la posición en que se encuentra</strong> abarcando las articulaciones proximal y distal. Nunca intente \"acomodar\" o reducir un hueso. Si es fractura abierta (hueso visible), controle el sangrado alrededor sin empujar el hueso hacia adentro.</li>\n          <li>Si hubo caída de altura, impacto fuerte o golpe en cabeza/espalda, <strong>no mueva al lesionado</strong> salvo peligro inminente de incendio o colapso; estabilice manualmente la cabeza en línea neutra hasta que llegue el SEM.</li>\n        </ul>\n        <p><strong>Botiquín laboral (Res. 0705 de 2007 y SG-SST):</strong> toda empresa debe mantener botiquines Tipo A, B o C según su riesgo y número de trabajadores, inspeccionados periódicamente y <strong>sin medicamentos orales de automedicación</strong> (analgésicos o antibióticos), pues el primer respondiente no formula medicamentos.</p>\n      ",
+        "keyPoints": [
+          "En quemaduras térmicas enfríe con agua a temperatura ambiente 10–20 min; nunca use hielo, cremas caseras ni reviente ampollas.",
+          "Inmovilice fracturas en la posición encontrada sin intentar acomodar el hueso; ante sospecha de trauma espinal, no mueva a la víctima.",
+          "El botiquín laboral debe estar inspeccionado y no debe usarse para administrar medicamentos orales."
+        ],
+        "practice": {
+          "q": "Un trabajador sufre una quemadura térmica con vapor en el antebrazo y aparecen ampollas. ¿Cuál es el manejo inicial correcto?",
+          "options": [
+            "Reventar las ampollas y aplicar crema dental para refrescar",
+            "Colocar hielo directo sobre la piel durante 30 minutos",
+            "Enfriar con agua limpia a temperatura ambiente durante 10 a 20 minutos y cubrir suavemente con gasa limpia sin reventar ampollas"
+          ]
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "title": "Colapso súbito en bodega con DEA disponible",
+        "scenario": "Un operario cae al piso en la bodega. Al acercarse con escena segura y guantes, usted le habla fuerte y sacude sus hombros: no responde. Al observar su pecho durante 7 segundos, solo hace un jadeo lento y ruidoso.",
+        "options": [
+          "Como hizo un jadeo, sí está respirando: lo deja acostado boca arriba mientras busca agua.",
+          "Reconoce que el jadeo agónico no es respiración normal, designa a un compañero para llamar al 123, a otro para traer el DEA e inicia compresiones torácicas 100–120/min de inmediato.",
+          "Espera 5 minutos a que llegue el brigadista líder antes de tocar al trabajador."
+        ]
+      },
+      {
+        "title": "Hemorragia arterial en taller de mantenimiento",
+        "scenario": "Al manipular una lámina metálica afilada, un técnico sufre una herida profunda en el antebrazo con sangre rojo brillante que sale de forma pulsátil y empapa rápidamente el primer apósito.",
+        "options": [
+          "Retira el primer apósito empapado para lavar la herida con alcohol y luego coloca una venda floja.",
+          "Deja el primer apósito en su lugar, coloca más gasas encima manteniendo presión directa firme y continua, activa el 123 y prepara un torniquete certificado si el sangrado masivo no cede.",
+          "Le pide que levante el brazo y camine solo hasta enfermería sin presionar la herida."
+        ]
+      },
+      {
+        "title": "Caída desde escalera con dolor cervical",
+        "scenario": "Un contratista resbala desde 2,5 metros de altura, cae sobre el piso de concreto, está consciente pero refiere dolor fuerte en el cuello y hormigueo en las manos. No hay incendio ni fuga en el área.",
+        "options": [
+          "Lo sienta entre dos compañeros para llevarlo en camioneta particular al centro médico.",
+          "Mantiene al lesionado inmóvil en la posición en que cayó, estabiliza manualmente su cabeza en línea neutra, activa el 123/MEDEVAC y vigila su respiración y estado de conciencia.",
+          "Le quita el casco bruscamente y le mueve el cuello de lado a lado para verificar si tiene fractura."
+        ]
+      }
+    ],
+    "exam": [
+      {
+        "q": "¿Cuál es la primera verificación obligatoria antes de acercarse a atender a un lesionado en planta?",
+        "options": [
+          "Evaluar la seguridad de la escena (peligros eléctricos, químicos, mecánicos o de tráfico) y usar bioseguridad",
+          "Darle agua o azúcar para estabilizarlo",
+          "Moverlo inmediatamente a la oficina de SST"
+        ]
+      },
+      {
+        "q": "Al activar el Sistema de Emergencias Médicas (123), ¿qué práctica evita la difusión de responsabilidad?",
+        "options": [
+          "Gritar al aire que alguien llame una ambulancia",
+          "Designar a una persona específica mirándola a los ojos para llamar al 123 y a otra para traer el DEA",
+          "Esperar a terminar 10 minutos de RCP antes de llamar"
+        ]
+      },
+      {
+        "q": "Si una persona inconsciente presenta jadeos esporádicos y ruidosos (boqueo agónico), esto indica:",
+        "options": [
+          "Respiración normal de recuperación",
+          "Signo de paro cardiorrespiratorio: debe iniciar RCP de inmediato",
+          "Que solo necesita aire fresco y un abanico"
+        ]
+      },
+      {
+        "q": "¿En qué caso se debe colocar a una víctima en Posición Lateral de Seguridad (PLS)?",
+        "options": [
+          "Cuando no responde, NO respira y requiere compresiones torácicas",
+          "Cuando está inconsciente pero SÍ respira normalmente y no hay sospecha de trauma en columna",
+          "Cuando sufrió una caída de 3 metros con dolor de cuello"
+        ]
+      },
+      {
+        "q": "¿Cuáles son los parámetros correctos de compresiones torácicas en RCP de alta calidad en adultos?",
+        "options": [
+          "100 a 120 compresiones/minuto, profundidad de 5 a 6 cm y expansión torácica completa",
+          "60 a 80 compresiones/minuto y profundidad de 2 cm",
+          "150 compresiones/minuto sin dejar que el pecho suba"
+        ]
+      },
+      {
+        "q": "¿Cuál es la relación compresiones-ventilaciones estándar para un adulto cuando el reanimador cuenta con barrera facial?",
+        "options": [
+          "15 compresiones por 5 ventilaciones",
+          "30 compresiones por 2 ventilaciones",
+          "50 compresiones por 1 ventilación"
+        ]
+      },
+      {
+        "q": "Si no dispone de mascarilla de bolsillo ni barrera facial ante un paro cardíaco en un adulto, ¿qué debe hacer?",
+        "options": [
+          "No realizar RCP hasta que llegue la ambulancia",
+          "Realizar RCP de alta calidad solo con compresiones torácicas continuas",
+          "Dar solo ventilaciones sin comprimir el pecho"
+        ]
+      },
+      {
+        "q": "¿Qué norma colombiana regula la disponibilidad y el uso del Desfibrilador Externo Automático (DEA)?",
+        "options": [
+          "Ley 1831 de 2017 (y Resolución 3316 de 2019)",
+          "Resolución 2674 de 2013",
+          "Ley 1581 de 2012"
+        ]
+      },
+      {
+        "q": "Al colocar los parches del DEA sobre un paciente con el pecho empapado en sudor, ¿qué debe hacer primero?",
+        "options": [
+          "Pegarlos directamente sobre la piel mojada",
+          "Secar rápidamente el pecho antes de adherir los parches y despejar al paciente durante análisis y descarga",
+          "No usar el DEA nunca si el paciente sudó"
+        ]
+      },
+      {
+        "q": "Ante un atragantamiento (OVACE) grave donde el trabajador no puede hablar ni toser y se lleva las manos al cuello, ¿cuál es la maniobra indicada?",
+        "options": [
+          "Maniobra de Heimlich (compresiones abdominales hacia adentro y hacia arriba por encima del ombligo)",
+          "Darle pan seco o agua para que pase el objeto",
+          "Dejarlo toser solo sin intervenir"
+        ]
+      },
+      {
+        "q": "Durante el control de una hemorragia grave con presión directa, el primer apósito se empapa de sangre. ¿Qué debe hacer?",
+        "options": [
+          "Retirarlo por completo para limpiar la herida y empezar de cero",
+          "Mantenerlo en su sitio, colocar apósitos limpios encima y sostener presión directa firme",
+          "Soltar la presión cada 30 segundos para ver si dejó de sangrar"
+        ]
+      },
+      {
+        "q": "En una quemadura térmica con agua caliente o vapor en la piel, ¿cuál es el manejo inicial correcto?",
+        "options": [
+          "Aplicar hielo directo o crema dental sobre la ampolla",
+          "Enfriar con agua limpia a temperatura ambiente durante 10 a 20 minutos sin reventar ampollas y cubrir con gasa limpia",
+          "Arrancar la ropa adherida y aplicar café molido"
+        ]
+      }
+    ],
+    "workshops": [],
+    "project": null,
+    "retos": [
+      {
+        "situation": "Un operario se desploma y solo hace jadeos lentos e irregulares. Un compañero dice que todavía respira y que no hay que hacer RCP.",
+        "decision": "Explico que el boqueo agónico no es respiración normal, pido llamar al 123 y traer el DEA, e inicio compresiones torácicas 100–120/min de inmediato.",
+        "safe": true,
+        "why": "Decisión correcta. El gasping (boqueo agónico) es signo de paro cardíaco; cada minuto sin RCP reduce la supervivencia en 7–10 %."
+      },
+      {
+        "situation": "Un operario se desploma y solo hace jadeos lentos e irregulares. Un compañero dice que todavía respira y que no hay que hacer RCP.",
+        "decision": "Le hago caso y espero a ver si empieza a respirar mejor solo.",
+        "safe": false,
+        "why": "Decisión insegura. Confundir boqueos agónicos con respiración normal retrasa la RCP y el DEA durante los minutos más críticos."
+      },
+      {
+        "situation": "El DEA indica 'Se recomienda descarga, aléjese del paciente'. Un compañero sigue sosteniendo la mano del trabajador para tranquilizarlo.",
+        "decision": "Detengo la descarga por un segundo, digo en voz alta '¡Fuera todos!', confirmo visualmente que nadie toque al paciente y luego pulso el botón de descarga.",
+        "safe": true,
+        "why": "Decisión correcta. Nadie puede tocar al paciente durante el análisis ni durante la descarga eléctrica del DEA."
+      },
+      {
+        "situation": "El DEA indica 'Se recomienda descarga, aléjese del paciente'. Un compañero sigue sosteniendo la mano del trabajador para tranquilizarlo.",
+        "decision": "Pulso el botón de descarga de inmediato sin avisar para no perder tiempo.",
+        "safe": false,
+        "why": "Decisión insegura. Descargar mientras alguien toca al paciente puede causarle una descarga eléctrica al reanimador."
+      },
+      {
+        "situation": "Un compañero en la cafetería se atraganta pero tose con mucha fuerza y logra respirar entre tosidos.",
+        "decision": "Lo acompaño, lo animo a seguir tosiendo con fuerza y vigilo si deja de emitir sonidos para actuar de inmediato.",
+        "safe": true,
+        "why": "Decisión correcta. En obstrucción leve la tos efectiva es el mecanismo más seguro; golpear la espalda puede empeorar la obstrucción."
+      },
+      {
+        "situation": "Un compañero en la cafetería se atraganta pero tose con mucha fuerza y logra respirar entre tosidos.",
+        "decision": "Le meto los dedos en la garganta a ciegas para intentar sacar el alimento.",
+        "safe": false,
+        "why": "Decisión insegura. El barrido digital a ciegas está contraindicado porque puede empujar el objeto más adentro y causar obstrucción total."
+      }
+    ]
   }
 ];

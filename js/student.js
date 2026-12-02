@@ -4,7 +4,7 @@ import { API } from './api.js';
 import { APP_CONFIG } from './config.js';
 import { COURSES, LEGAL_CATEGORIES } from './catalog.js';
 import { esc, fmtCOP, fmtDate, fmtHours, richText, readSeconds, wordCount, cleanTitle, root, toast } from './dom.js';
-import { addToCart, getCart } from './store.js';
+import { addToCart, toggleCourseInCart, toggleBundleInCart, getCart, saveCart } from './store.js';
 import { renderCourseScene, renderModuleVisual, renderModuleVideo, renderModuleActivity, renderProblemSolution, renderMiniGame, renderCourseSimulator, renderMasterySummary, bindInteractiveVisuals, coursePhoto } from './interactive-visuals.js';
 import { renderPermitsGuide } from './permits-guide.js';
 import { generateSampleCertificatePDF } from './sample-certificate.js';
@@ -50,7 +50,8 @@ const COURSE_MARKS = {
   'manejo-amoniaco': 'NH₃',
   'manipulacion-alimentos': 'BPM',
   copasst: 'CP',
-  'comite-convivencia-laboral': 'CCL'
+  'comite-convivencia-laboral': 'CCL',
+  'primeros-auxilios-svb': 'SVB'
 };
 const iconFor = (c) => COURSE_MARKS[c.id] || esc(c.title.replace(/\(.*?\)/g, '').trim().split(/\s+/).filter((w) => w.length > 3).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'SST');
 
@@ -73,22 +74,11 @@ export async function renderLanding() {
         <div class="sst-hero-cta">
           <button class="iui-btn iui-btn-primary sst-btn-lg" id="go-courses">Explorar los ${COURSES.length} cursos</button>
           <a class="iui-btn iui-btn-secondary sst-btn-lg" href="#demo">▶ Probar 1 módulo gratis</a>
-          <a class="iui-btn iui-btn-ghost sst-btn-lg" href="#empresas">Planes para empresas</a>
+          <a class="iui-btn sst-btn-empresas sst-btn-lg" href="#empresas">Planes para empresas</a>
         </div>
       </div>
-      <div class="sst-hero-card sst-hero-card-clean">
-        <div class="sst-pro-panel sst-pro-panel-light">
-          <div class="sst-pro-banner sst-pro-banner-tall">
-            <img src="./img/scenes/hero-sst.jpg" alt="Ingeniero SST capacitando con tablet en planta industrial" />
-            <div class="sst-pro-banner-overlay">
-              <span class="sst-pro-dot"></span>
-              <span>Aprende desde celular, tablet o computador</span>
-            </div>
-          </div>
-          <div class="sst-pro-panel-foot sst-pro-panel-foot-clean">
-            <span>Escenas reales · Simuladores · Acceso 12 meses</span>
-          </div>
-        </div>
+      <div class="sst-hero-visual">
+        <img src="./img/scenes/hero-sst-seamless.jpg" alt="Especialista SST y operario revisando capacitación en tablet" class="sst-hero-cutout" />
       </div>
     </section>
 
@@ -116,53 +106,24 @@ export async function renderLanding() {
       <p class="sst-empty-filter" id="no-results" hidden>No hay cursos con ese criterio.</p>
     </section>
 
-    <section class="sst-section sst-accidents">
-      <div class="sst-section-head" style="margin-bottom:1rem;">
+    <section class="sst-section" id="paquetes">
+      <div class="sst-section-head">
         <div>
-          <span class="sst-eyebrow" style="background:#fef2f2;color:#b91c1c;">Prevención basada en hechos</span>
-          <h2 class="sst-section-title" style="margin-top:0.4rem;">Accidentes reales que se pudieron evitar</h2>
+          <h2 class="sst-section-title" style="margin:0;">Paquetes de cursos con 20 % de descuento</h2>
+          <span class="iui-xs iui-muted">Agrupa los cursos más solicitados por planta y ahorra al instante</span>
         </div>
       </div>
-      <div class="sst-acc-grid">
-        <article class="sst-acc-card">
-          <img src="./img/scenes/scene-fire.jpg" alt="Explosión en tubería con vapores residuales" loading="lazy" />
-          <div class="sst-acc-body">
-            <span class="sst-acc-tag">Trabajo en Caliente</span>
-            <h3>Explosión al cortar tubería "vacía"</h3>
-            <p>Una pulidora encendió vapores residuales de solvente dentro de un ducto sin purgar ni medir % LEL.</p>
-            <div class="sst-acc-lesson"><strong>Barrera faltante:</strong> Aislamiento, purga y medición 0 % LEL.</div>
-            <a class="iui-btn iui-btn-secondary iui-btn-sm" href="#info/trabajo-caliente">Ver cómo evitarlo →</a>
-          </div>
-        </article>
-        <article class="sst-acc-card">
-          <img src="./img/scenes/scene-loto.jpg" alt="Arranque inesperado sin bloqueo LOTO" loading="lazy" />
-          <div class="sst-acc-body">
-            <span class="sst-acc-tag">Energías Peligrosas (LOTO)</span>
-            <h3>Arranque inesperado en mantenimiento</h3>
-            <p>Un técnico intervino una máquina apagada solo desde el botón de paro; otro turno la encendió desde el tablero.</p>
-            <div class="sst-acc-lesson"><strong>Barrera faltante:</strong> Candado personal y prueba de energía cero.</div>
-            <a class="iui-btn iui-btn-secondary iui-btn-sm" href="#info/loto-bloqueo">Ver cómo evitarlo →</a>
-          </div>
-        </article>
-        <article class="sst-acc-card">
-          <img src="./img/scenes/scene-load.jpg" alt="Falla de eslinga en izaje de carga" loading="lazy" />
-          <div class="sst-acc-body">
-            <span class="sst-acc-tag">Izaje de Cargas</span>
-            <h3>Caída de carga por ángulo crítico</h3>
-            <p>Al izar con eslingas muy abiertas (menor a 45°), la tensión superó la capacidad nominal y rompió un ramal.</p>
-            <div class="sst-acc-lesson"><strong>Barrera faltante:</strong> Ángulo ≥ 60° y zona de exclusión despejada.</div>
-            <a class="iui-btn iui-btn-secondary iui-btn-sm" href="#info/aparejador-cargas">Ver cómo evitarlo →</a>
-          </div>
-        </article>
+      <div class="sst-bundle-grid" id="bundle-grid">
+        <div class="iui-card iui-small iui-muted">Cargando paquetes…</div>
       </div>
     </section>
 
     <section class="sst-section sst-company">
       <div>
-        <h2 class="sst-section-title">¿Capacita a un equipo?</h2>
-        <p>Los paquetes agrupan los cursos que más piden las plantas, con descuento. El administrador SST puede habilitar cursos a cada trabajador y seguir su avance desde el panel.</p>
+        <h2 class="sst-section-title">¿Capacita a un equipo de 10 o más personas?</h2>
+        <p>Compre cupos por cantidad con descuento por volumen (10 % o 20 %), asigne un código a cada trabajador y siga su avance desde el panel empresarial.</p>
       </div>
-      <a class="iui-btn iui-btn-primary sst-btn-lg" href="#store">Ver paquetes</a>
+      <a class="iui-btn iui-btn-primary sst-btn-lg" href="#empresas">Ver planes para empresas</a>
     </section>
 
     <section class="sst-section">
@@ -178,6 +139,7 @@ export async function renderLanding() {
     </section>
 
     <p class="sst-scope">${esc(legal)}</p>
+    <div id="catalog-cart-bar"></div>
     ${waLink()}`;
 
   document.getElementById('go-courses').addEventListener('click', () => document.getElementById('cursos').scrollIntoView({ behavior: 'smooth' }));
@@ -206,14 +168,66 @@ export async function renderLanding() {
     })
   );
 
-  // Precios desde el servidor (si responde)
-  const p = await prices();
+  // Precios y paquetes desde el servidor
+  const catData = await API.getCatalog();
+  const p = catData ? Object.fromEntries(catData.courses.map((c) => [c.id, c.price])) : await prices();
   if (!document.getElementById('course-grid')) return;
   document.getElementById('course-grid').querySelectorAll('[data-price]').forEach((el) => {
     const v = p[el.dataset.price];
     el.textContent = v ? fmtCOP(v) : '';
   });
-  bindCartButtons(document.getElementById('course-grid'));
+
+  const renderBundles = () => {
+    const host = document.getElementById('bundle-grid');
+    if (!host) return;
+    const bundles = catData?.bundles || [];
+    if (!bundles.length) {
+      host.innerHTML = `<div class="iui-card iui-small iui-muted">Paquetes disponibles próximamente.</div>`;
+      return;
+    }
+    const cart = getCart();
+    host.innerHTML = bundles.map((b) => {
+      const selected = cart.bundleId === b.id;
+      const subtotal = b.courses.reduce((s, id) => s + (p[id] || 150000), 0);
+      const finalPrice = Math.round(subtotal * (1 - b.percent / 100));
+      return `
+        <article class="iui-card sst-bundle-card${selected ? ' is-in-cart' : ''}" data-bundle-card="${esc(b.id)}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <span class="iui-badge iui-badge-success">Ahorra ${b.percent} %</span>
+            ${selected ? `<span class="sst-cart-selected-pill inline">✓ En el carrito</span>` : ''}
+          </div>
+          <h3 class="iui-h3" style="margin:0.45rem 0 0.35rem;">${esc(b.name)}</h3>
+          <ul class="iui-xs iui-muted" style="margin:0 0 0.75rem; padding-left:1.1rem; line-height:1.55; flex:1;">
+            ${b.courses.map((id) => `<li>${esc(byId[id]?.title || id)}</li>`).join('')}
+          </ul>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding-top:0.7rem; border-top:1px solid var(--iui-border);">
+            <div>
+              <span class="iui-xs iui-muted" style="display:block;"><s>${fmtCOP(subtotal)}</s></span>
+              <strong style="font-size:1.05rem;">${fmtCOP(finalPrice)}</strong>
+            </div>
+            <button type="button" class="iui-btn ${selected ? 'sst-btn-in-cart' : 'iui-btn-primary'} iui-btn-sm" data-bundle="${esc(b.id)}">
+              ${selected ? '✓ En el carrito' : 'Agregar paquete'}
+            </button>
+          </div>
+        </article>`;
+    }).join('');
+    host.querySelectorAll('[data-bundle]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        if (isDemo()) return toast('La tienda no está disponible en el modo demostración.', 'warning');
+        const added = toggleBundleInCart(btn.dataset.bundle);
+        syncCatalogCartUI(p, catData?.bundles || []);
+        renderBundles();
+        toast(added ? 'Paquete agregado al carrito.' : 'Paquete quitado del carrito.', added ? 'success' : 'info');
+      })
+    );
+  };
+
+  renderBundles();
+  bindCartButtons(document.getElementById('course-grid'), () => {
+    syncCatalogCartUI(p, catData?.bundles || []);
+    renderBundles();
+  });
+  syncCatalogCartUI(p, catData?.bundles || []);
 }
 
 // Botón de cotización para empresas: solo aparece si config.js tiene un número de WhatsApp real.
@@ -248,15 +262,19 @@ const COURSE_SHORT_DESC = {
   'manejo-amoniaco': 'Detecta fugas de NH₃, evacua según el viento y aplica descontaminación de emergencia.',
   'manipulacion-alimentos': 'Controla higiene, temperaturas seguras y prevención de contaminación cruzada (BPM).',
   copasst: 'Lidera inspecciones planeadas, investigación de accidentes y vigilancia del SG-SST.',
-  'comite-convivencia-laboral': 'Gestiona quejas con confidencialidad, escucha imparcial y acuerdos de convivencia.'
+  'comite-convivencia-laboral': 'Gestiona quejas con confidencialidad, escucha imparcial y acuerdos de convivencia.',
+  'primeros-auxilios-svb': 'Evalúa la escena, aplica RCP 30:2, usa el DEA (Ley 1831), controla hemorragias y atiende OVACE.'
 };
 
 function courseCard(c, opts) {
   const shortDesc = COURSE_SHORT_DESC[c.id] || c.summary;
+  const cart = getCart();
+  const inCart = !cart.bundleId && cart.items.includes(c.id);
   return `
-    <article class="sst-course" data-course-card="${esc(c.id)}">
+    <article class="sst-course${inCart ? ' is-in-cart' : ''}" data-course-card="${esc(c.id)}">
       <div class="sst-course-thumb">
         <img src="${esc(coursePhoto(c.id))}" alt="${esc(c.title)}" loading="lazy" />
+        <span class="sst-cart-selected-pill" ${inCart ? '' : 'hidden'}>✓ En el carrito</span>
         <div class="sst-course-thumb-meta">
           <span class="sst-course-icon">${iconFor(c)}</span>
           <span class="sst-course-hours">${fmtHours(c.hours, true)} · ${c.modules.length} módulos</span>
@@ -272,20 +290,73 @@ function courseCard(c, opts) {
             <a class="iui-btn iui-btn-secondary iui-btn-sm" href="#info/${esc(c.id)}">Ver temario</a>
             ${hasAccess(c.id) && !isAdmin()
               ? `<a class="iui-btn iui-btn-primary iui-btn-sm" href="#course/${esc(c.id)}">Ir al curso</a>`
-              : `<button class="iui-btn iui-btn-primary iui-btn-sm" data-add="${esc(c.id)}">${getCart().items.includes(c.id) ? 'En el carrito ✓' : 'Agregar'}</button>`}
+              : `<button type="button" class="iui-btn ${inCart ? 'sst-btn-in-cart' : 'iui-btn-primary'} iui-btn-sm" data-add="${esc(c.id)}">${inCart ? '✓ En el carrito' : 'Agregar'}</button>`}
           </div>
         </div>
       </div>
     </article>`;
 }
 
-function bindCartButtons(scope) {
+function syncCatalogCartUI(priceMap = {}, bundles = []) {
+  const cart = getCart();
+  document.querySelectorAll('[data-course-card]').forEach((card) => {
+    const id = card.dataset.courseCard;
+    const selected = !cart.bundleId && cart.items.includes(id);
+    card.classList.toggle('is-in-cart', selected);
+    const pill = card.querySelector('.sst-cart-selected-pill');
+    if (pill) pill.hidden = !selected;
+    const btn = card.querySelector('[data-add]');
+    if (btn) {
+      btn.classList.toggle('sst-btn-in-cart', selected);
+      btn.classList.toggle('iui-btn-primary', !selected);
+      btn.textContent = selected ? '✓ En el carrito' : 'Agregar';
+    }
+  });
+
+  const bar = document.getElementById('catalog-cart-bar');
+  if (!bar) return;
+  const bundle = cart.bundleId ? bundles.find((b) => b.id === cart.bundleId) : null;
+  const count = bundle ? bundle.courses.length : cart.items.length;
+  if (!count) {
+    bar.innerHTML = '';
+    return;
+  }
+  const subtotal = (bundle ? bundle.courses : cart.items).reduce((s, id) => s + (priceMap[id] || 150000), 0);
+  const total = bundle ? Math.round(subtotal * (1 - bundle.percent / 100)) : subtotal;
+  bar.innerHTML = `
+    <aside class="sst-cartbar" aria-label="Resumen del carrito">
+      <div class="sst-cartbar-info">
+        <strong>${bundle ? `✓ ${esc(bundle.name)}` : `✓ ${count} curso${count > 1 ? 's' : ''} en tu carrito`}</strong>
+        <span>${bundle ? `<s>${fmtCOP(subtotal)}</s> ` : ''}${fmtCOP(total)} <small>COP</small></span>
+      </div>
+      <div class="sst-cartbar-actions">
+        <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" id="cat-clear-cart">Vaciar</button>
+        <a class="iui-btn iui-btn-primary" href="#store">Ir al carrito y pagar →</a>
+      </div>
+    </aside>`;
+  document.getElementById('cat-clear-cart')?.addEventListener('click', () => {
+    saveCart({ items: [], bundleId: '' });
+    syncCatalogCartUI(priceMap, bundles);
+    document.querySelectorAll('[data-bundle-card]').forEach((el) => el.classList.remove('is-in-cart'));
+    document.querySelectorAll('[data-bundle]').forEach((b) => {
+      b.classList.remove('sst-btn-in-cart');
+      b.classList.add('iui-btn-primary');
+      b.textContent = 'Agregar paquete';
+    });
+    toast('Carrito vaciado.', 'info');
+  });
+}
+
+function bindCartButtons(scope, onChange) {
   scope.querySelectorAll('[data-add]').forEach((btn) =>
     btn.addEventListener('click', () => {
       if (isDemo()) return toast('La tienda no está disponible en el modo demostración.', 'warning');
-      addToCart(btn.dataset.add);
-      btn.textContent = 'En el carrito ✓';
-      toast('Curso agregado al carrito.', 'success');
+      const added = toggleCourseInCart(btn.dataset.add);
+      btn.classList.toggle('sst-btn-in-cart', added);
+      btn.classList.toggle('iui-btn-primary', !added);
+      btn.textContent = added ? '✓ En el carrito' : 'Agregar al carrito';
+      toast(added ? 'Curso agregado al carrito.' : 'Curso quitado del carrito.', added ? 'success' : 'info');
+      if (onChange) onChange(added);
     })
   );
 }
@@ -338,43 +409,77 @@ export async function renderCourseInfo(courseId) {
         <div>
           <span class="iui-badge ${categoryClass(c)}">${esc(categoryShort(c))}</span>
           <h1 class="iui-h1" style="margin-top:0.5rem;">${esc(c.title)}</h1>
-          <p class="sst-hero-sub" style="margin:0;">${esc(c.summary)}</p>
-          <ul class="sst-meta">
-            <li><strong>${fmtHours(c.hours)}</strong> de intensidad medida</li>
-            <li><strong>${c.modules.length}</strong> módulos con práctica</li>
-            <li><strong>${(c.scenarios || []).length}</strong> escenarios de decisión</li>
-            ${(c.workshops || []).length ? `<li><strong>${c.workshops.length}</strong> talleres aplicados a su planta</li>` : ''}
-            ${c.project ? `<li><strong>Proyecto final</strong>: ${esc(c.project.title.replace(/^Proyecto final:\s*/i, ''))}</li>` : ''}
-            <li><strong>${c.exam.length}</strong> preguntas de evaluación</li>
-          </ul>
+          <p class="sst-hero-sub" style="margin:0 0 1.15rem;">${esc(COURSE_SHORT_DESC[c.id] || c.summary)}</p>
+
+          <div class="sst-info-metrics">
+            <div class="sst-metric-chip">
+              <span class="sst-metric-label">Duración</span>
+              <strong>${fmtHours(c.hours)}</strong>
+            </div>
+            <div class="sst-metric-chip">
+              <span class="sst-metric-label">Contenido</span>
+              <strong>${c.modules.length} módulos · ${(c.scenarios || []).length} casos</strong>
+            </div>
+            <div class="sst-metric-chip">
+              <span class="sst-metric-label">Evaluación</span>
+              <strong>${c.exam.length} preguntas (80 %)</strong>
+            </div>
+            <div class="sst-metric-chip">
+              <span class="sst-metric-label">Incluye</span>
+              <strong>${PERMIT_COURSES.has(c.id) ? 'Permiso + ATS + QR' : 'Constancia PDF + QR'}</strong>
+            </div>
+          </div>
+
+          <p class="iui-small iui-muted" style="margin:0.85rem 0 0; line-height:1.6;">${esc(c.summary)}</p>
         </div>
         <aside class="sst-buy">
           <div class="sst-buy-price" data-price="${esc(c.id)}">&nbsp;</div>
           <p class="iui-xs iui-muted">Precio en COP · Pago seguro con PSE, Nequi o Tarjeta.</p>
-          <ul class="iui-xs" style="margin:0.4rem 0 0.9rem; padding-left:1.1rem; color:var(--iui-text-secondary); line-height:1.55;">
-            <li>Constancia PDF con QR verificable al aprobar</li>
+          <ul class="iui-xs" style="margin:0.4rem 0 0.9rem; padding-left:1.1rem; color:var(--iui-text-secondary); line-height:1.6;">
+            <li>Constancia PDF firmada con código QR verificable</li>
             <li>Acceso inmediato 24/7 durante 12 meses</li>
-            <li>Escenas reales, simuladores y guía de bolsillo</li>
+            ${PERMIT_COURSES.has(c.id) ? '<li>Guía y simulador de Permiso de Trabajo y ATS</li>' : ''}
+            ${(c.workshops || []).length ? `<li>${c.workshops.length} talleres prácticos aplicados a planta</li>` : ''}
+            <li>Escenas reales, práctica por módulo y guía de bolsillo</li>
           </ul>
           ${hasAccess(c.id) && !isAdmin()
             ? `<a class="iui-btn iui-btn-primary sst-btn-block" href="#course/${esc(c.id)}">Ir al curso</a>`
-            : `<button class="iui-btn iui-btn-primary sst-btn-block" data-add="${esc(c.id)}">Agregar al carrito</button>
-               <a class="iui-btn iui-btn-secondary sst-btn-block" href="#store">Ir a pagar / ver paquetes →</a>`}
+            : `<button type="button" class="iui-btn ${(!getCart().bundleId && getCart().items.includes(c.id)) ? 'sst-btn-in-cart' : 'iui-btn-primary'} sst-btn-block" data-add="${esc(c.id)}">${(!getCart().bundleId && getCart().items.includes(c.id)) ? '✓ En el carrito' : 'Agregar al carrito'}</button>
+               <a class="iui-btn iui-btn-secondary sst-btn-block" href="#store">Ir al carrito y pagar →</a>`}
         </aside>
       </div>
 
       ${renderCourseScene(c.id)}
 
       <section class="sst-section">
-        <h2 class="sst-section-title">Qué va a aprender</h2>
-        <ol class="sst-syllabus">${c.modules.map((m) => `<li><strong>${esc(cleanTitle(m.title))}</strong>${keyLine(m)}</li>`).join('')}</ol>
+        <div class="sst-section-head">
+          <h2 class="sst-section-title" style="margin:0;">Temario del curso (${c.modules.length} módulos)</h2>
+          <span class="iui-xs iui-muted">Cada módulo incluye lectura completa, puntos clave y práctica</span>
+        </div>
+        <ol class="sst-syllabus-grid">${c.modules.map((m, i) => `
+          <li class="sst-syl-card">
+            <span class="sst-syl-num">${String(i + 1).padStart(2, '0')}</span>
+            <div class="sst-syl-body">
+              <strong>${esc(cleanTitle(m.title))}</strong>
+              ${m.keyPoints?.[0] ? `<p>${esc(m.keyPoints[0])}</p>` : ''}
+            </div>
+          </li>`).join('')}</ol>
       </section>
 
       ${c.fieldCase ? `
-      <section class="sst-section sst-case">
-        <h2 class="sst-section-title">El caso real con el que empieza</h2>
-        <p>${esc(c.fieldCase)}</p>
-        ${c.failureAnalysis ? `<p class="iui-small iui-muted">${esc(c.failureAnalysis)}</p>` : ''}
+      <section class="sst-section">
+        <h2 class="sst-section-title">El caso real con el que empieza el curso</h2>
+        <div class="sst-case-split">
+          <div class="sst-case-pane sst-case-story">
+            <span class="sst-case-tag">Situación en planta</span>
+            <p>${esc(c.fieldCase)}</p>
+          </div>
+          ${c.failureAnalysis ? `
+          <div class="sst-case-pane sst-case-root">
+            <span class="sst-case-tag">¿Qué falló?</span>
+            <p>${esc(c.failureAnalysis.replace(/^Falla raíz:\s*/i, ''))}</p>
+          </div>` : ''}
+        </div>
       </section>` : ''}
 
 

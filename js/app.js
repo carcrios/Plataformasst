@@ -29,11 +29,11 @@ function demoBanner() {
 function setNav() {
   const s = session();
   const n = cartCount();
-  const cart = `Tienda${n ? ` <span class="sst-cart-count" aria-label="${n} en el carrito">${n}</span>` : ''}`;
+  const cart = `Carrito${n ? ` <span class="sst-cart-count" aria-label="${n} en el carrito">${n}</span>` : ''}`;
   let links;
   if (isAdmin()) links = [['#catalog', 'Cursos'], ['#admin', 'Administración'], ['#system-ops', 'Sistema']];
   else if (s) links = [['#catalog', 'Mis cursos'], ...(s.isCompanyManager ? [['#empresa', 'Mi empresa']] : []), ['#store', cart], ['#orders', 'Mis compras'], ['#certs', 'Constancias']];
-  else links = [['#catalog', 'Cursos'], ['#empresas', 'Empresas'], ['#permisos', 'Guía de permisos'], ['#store', cart], ['#verify', 'Verificar']];
+  else links = [['#catalog', 'Cursos'], ['#empresas', 'Empresas'], ['#store', cart], ['#verify', 'Verificar']];
   const here = '#' + (window.location.hash.replace(/^#/, '').split('/')[0] || 'catalog');
   nav().innerHTML =
     links.map(([href, label]) => `<a href="${href}" class="iui-nav-link${href === here ? ' active' : ''}" ${href === here ? 'aria-current="page"' : ''}>${label}</a>`).join('') +
@@ -176,7 +176,7 @@ async function renderVerify(initialCode) {
       ? `<div class="sst-verify ${cert.vigente === false ? 'warn' : 'ok'}">
           <div class="sst-verify-head"><span class="sst-verify-icon">${cert.vigente === false ? '!' : '✓'}</span>
             <div><strong>${cert.vigente === false ? 'Constancia auténtica, curso no vigente' : 'Constancia auténtica y vigente'}</strong>
-            <span>${cert.vigente === false ? 'Fue emitida por esta plataforma, pero la vigencia de 12 meses del curso terminó o el acceso fue retirado.' : 'Emitida y registrada por Academia SST Colombia.'}</span></div></div>
+            <span>${cert.vigente === false ? 'Fue emitida por esta plataforma, pero la vigencia de 12 meses del curso terminó o el acceso fue retirado.' : 'Emitida y registrada por Carlos Andrés Ríos Castillo · Formación SST.'}</span></div></div>
           <dl class="sst-verify-data">
             <dt>Nombre</dt><dd>${esc(cert.studentName)}</dd>
             <dt>Documento</dt><dd>${esc(cert.documentId)}</dd>

@@ -544,6 +544,16 @@ export const COURSE_SCENES = {
       { x: 365, y: 145, label: '3. Espacio de diálogo y acuerdos', risk: 'El CCL no sanciona; su fin es construir compromisos de convivencia.', control: 'Promover un plan de mejora concertado con compromisos claros y verificables.' },
       { x: 495, y: 145, label: '4. Seguimiento y remisión', risk: 'Dejar el caso sin seguimiento permite que el conflicto escale.', control: 'Verificar cumplimiento de acuerdos; si no hay acuerdo, remitir a la alta dirección o instancia competente.' }
     ]
+  },
+  'primeros-auxilios-svb': {
+    title: 'Atención segura ante un colapso súbito en planta',
+    theme: 'mgmt',
+    hotspots: [
+      { x: 110, y: 120, label: '1. Seguridad de la escena', risk: 'Acercarse sin evaluar peligros eléctricos, químicos o de tráfico genera una segunda víctima.', control: 'Verificar escena segura, usar guantes de nitrilo y activar el SEM (123) y el DEA.' },
+      { x: 245, y: 155, label: '2. Compresiones RCP (30:2)', risk: 'Retrasar compresiones o comprimir superficialmente reduce drásticamente la supervivencia.', control: 'Comprimir en el centro del pecho a 100–120/min, 5–6 cm de profundidad, permitiendo expansión total.' },
+      { x: 380, y: 125, label: '3. Desfibrilador (DEA)', risk: 'No usar el DEA disponible o tocar al paciente durante el análisis/descarga.', control: 'Encender el DEA, colocar parches en pecho seco, seguir indicaciones de voz y despejar antes de descargar.' },
+      { x: 500, y: 155, label: '4. Control de hemorragias', risk: 'Un sangrado arterial masivo puede causar shock hipovolémico en pocos minutos.', control: 'Presión directa firme con apósito limpio; en hemorragia exsanguinante de extremidad, torniquete certificado.' }
+    ]
   }
 };
 
@@ -574,6 +584,7 @@ const COURSE_CARD_PHOTOS = {
   'manejo-amoniaco': './img/scenes/course-amoniaco.jpg',
   'manipulacion-alimentos': './img/scenes/course-alimentos.jpg',
   'comite-convivencia-laboral': './img/scenes/course-convivencia.jpg',
+  'primeros-auxilios-svb': './img/scenes/course-svb.jpg',
 };
 
 export function coursePhoto(courseId) {

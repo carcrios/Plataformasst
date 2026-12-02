@@ -318,7 +318,8 @@ export const API = {
         'mecanica-basica': 150000, 'aislamiento-energias-avanzado': 170000,
         'seguridad-soldadura-corte': 150000, 'riesgo-electrico-no-electricistas': 150000,
         'almacenamiento-apilamiento-cargas': 150000, copasst: 150000,
-        'loto-operarios': 60000, 'comite-convivencia-laboral': 150000
+        'loto-operarios': 60000, 'comite-convivencia-laboral': 150000,
+        'primeros-auxilios-svb': 150000
       };
       return {
         ok: true,

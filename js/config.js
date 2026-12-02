@@ -1,18 +1,18 @@
 export const APP_CONFIG = {
-  platformName: 'Academia SST Colombia',
+  platformName: 'Carlos Ríos · Formación SST',
   version: '4.2.0',
 
   // URL de la Web App de Apps Script (backend/Code.gs). Vacía = modo demostración:
   // se ve el catálogo, pero no hay tienda, examen ni constancias.
   APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyMNbX0Acu5s8mphx9tp9cYRbIbg-U638iBMmgtQe1GytVJEhWpjkhKc-MuybZyKiwa/exec',
 
-  // Responsable del tratamiento de datos (Ley 1581 de 2012). COMPLETAR antes de vender.
+  // Responsable del tratamiento de datos (Ley 1581 de 2012).
   responsable: {
-    razonSocial: '[CARLOS ANDRES RIOS CASTILLO]',
-    nit: '[1018455016]',
-    domicilio: '[CALLE 42B SUR 74 43]',
-    correo: '[CARC]',
-    telefono: '[3237157915]'
+    razonSocial: 'Carlos Andrés Ríos Castillo',
+    nit: '1018455016-7',
+    domicilio: 'Bogotá D.C., Colombia',
+    correo: 'carcrios@gmail.com',
+    telefono: '+57 311 444 6425'
   },
 
   // Versión de la Política de Privacidad y de los Términos. Subirla obliga a aceptar de nuevo.
@@ -21,7 +21,7 @@ export const APP_CONFIG = {
 
   // Número de WhatsApp para cotizaciones de empresas, con indicativo (ej. '573001234567').
   // Vacío = no se muestra el botón.
-  WHATSAPP_NUMBER: '573237157915',
+  WHATSAPP_NUMBER: '573114446425',
 
   // Póngalo en true solo cuando un abogado haya revisado la política de datos, los términos,
   // el retracto y la garantía. Mientras sea false, esas páginas muestran un aviso de borrador.
@@ -29,9 +29,9 @@ export const APP_CONFIG = {
 
   // Página "Quiénes somos" (#nosotros). Una academia con rostro vende más: complete estos datos.
   about: {
-    trainerName: '[Nombre del formador]',
-    trainerRole: 'Líder SST · Ingeniero',
-    trainerLicense: '[Licencia en SST No. y fecha]',
+    trainerName: 'Carlos Andrés Ríos Castillo',
+    trainerRole: 'Especialista en Seguridad y Salud en el Trabajo',
+    trainerLicense: 'Licencia SST · Resolución No. 36688-2026',
     bio: '',
     photo: '', // ruta a una foto propia, por ejemplo './img/formador.jpg'
     mission: 'Formación en seguridad y salud en el trabajo pensada para plantas colombianas: casos reales, lenguaje claro y constancias verificables.'
@@ -39,7 +39,7 @@ export const APP_CONFIG = {
 
   // Solo para pruebas locales sin servidor. Déjelas vacías en producción.
   DEMO_ADMIN_PASSWORD: '',
-  adminAccount: { email: 'admin@academiasst.co', fullName: 'Administrador SST' },
+  adminAccount: { email: 'carcrios@gmail.com', fullName: 'Carlos Andrés Ríos Castillo' },
   DEMO_STUDENT_PASSWORD: '',
   studentDemoAccount: { email: 'estudiante@academiasst.co', fullName: 'Estudiante Demo' },
 
