@@ -533,17 +533,17 @@ export const COURSES = [
           {
             "label": "Describa una intervención en su planta en la que alguien detuvo una máquina solo con el botón de paro o con el mando, sin aislar la energía.",
             "help": "Equipo, tarea y qué se hizo. Si no lo ha visto, describa la tarea donde más fácil sería que ocurriera.",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Qué pudo haber reenergizado el equipo mientras la persona estaba expuesta?",
             "help": "Otra persona, un automatismo, un temporizador, energía almacenada...",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Qué tendría que haberse hecho distinto, según lo visto en el módulo?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -559,17 +559,17 @@ export const COURSES = [
           {
             "label": "¿Dónde aparece hoy el riesgo de energías peligrosas en el SG-SST de su empresa (matriz de peligros, programa, procedimientos)?",
             "help": "Si no aparece, dígalo y diga dónde debería estar.",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Quién es responsable en su empresa de autorizar, aplicar y verificar los bloqueos?",
             "help": "Cargos, no nombres.",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "Mencione una brecha entre lo que exige la norma y lo que se hace hoy, y cómo la cerraría.",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -585,17 +585,17 @@ export const COURSES = [
           {
             "label": "Nombre y ubicación del equipo, y qué tarea de mantenimiento o limpieza se le hace.",
             "help": "",
-            "minWords": 15
+            "minWords": 10
           },
           {
             "label": "Liste todas sus fuentes de energía con su tipo y, si la conoce, su magnitud.",
             "help": "Eléctrica, neumática, hidráulica, vapor, gravedad, resortes, térmica, química, rotación...",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Cuál de esas energías puede quedar almacenada después de apagar, y dónde?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -611,17 +611,17 @@ export const COURSES = [
           {
             "label": "Para cada punto de aislamiento, indique el dispositivo de bloqueo adecuado.",
             "help": "Candado en seccionador, bloqueo de breaker, bloqueo de válvula de bola, de compuerta, caja para enchufe...",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Hay algún punto que hoy no se pueda bloquear con candado? ¿Qué haría?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Cómo están identificados hoy los candados personales en su planta y qué mejoraría?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -637,17 +637,17 @@ export const COURSES = [
           {
             "label": "Pasos 1 y 2: preparación y aviso. ¿A quién avisa y cómo apaga el equipo?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "Pasos 3 y 4: aislamiento y bloqueo. ¿En qué orden aísla y bloquea cada fuente?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "Pasos 5 y 6: energía residual y verificación. ¿Qué libera y cómo verifica?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -663,17 +663,17 @@ export const COURSES = [
           {
             "label": "Describa cómo comprobaría que cada fuente quedó en cero (prueba de arranque, manómetros, medición).",
             "help": "Recuerde regresar el mando a apagado después de la prueba de arranque.",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "Antes de retirar los bloqueos, ¿qué revisa en el equipo y en el área?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿En qué orden reenergiza las fuentes y por qué?",
             "help": "",
-            "minWords": 15
+            "minWords": 10
           }
         ],
         "reference": [
@@ -689,17 +689,17 @@ export const COURSES = [
           {
             "label": "Describa una intervención en su planta en la que participen varias personas o varios oficios. ¿Cómo organizaría el bloqueo grupal?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Cómo se entregaría el bloqueo si la intervención pasa de un turno a otro?",
             "help": "Sin que el equipo quede ni un momento sin bloqueo.",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Cómo se integran hoy los contratistas al LOTO de su planta y qué cambiaría?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -715,17 +715,17 @@ export const COURSES = [
           {
             "label": "¿Qué elementos del programa existen hoy en su empresa y cuáles faltan?",
             "help": "Política, inventario, procedimientos específicos, dispositivos, entrenamiento, inspección, contratistas.",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Cuál sería el primer elemento que implementaría o mejoraría y por qué?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Qué obstáculo real espera encontrar y cómo lo manejaría?",
             "help": "Presupuesto, producción, cultura, contratistas...",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -741,17 +741,17 @@ export const COURSES = [
           {
             "label": "Liste los puntos de aislamiento de su equipo con un código (E-1, N-1, H-1...) y su ubicación exacta.",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Qué punto sería más fácil de confundir o de olvidar, y cómo lo evitaría?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Con quién elaboraría y probaría el procedimiento en campo?",
             "help": "Cargos.",
-            "minWords": 15
+            "minWords": 10
           }
         ],
         "reference": [
@@ -767,17 +767,17 @@ export const COURSES = [
           {
             "label": "Describa un equipo de su planta con energía neumática, hidráulica, de vapor o gravitacional. ¿Cómo se aísla hoy?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Cómo se libera o se contiene su energía almacenada? Si hoy no se hace, ¿cómo debería hacerse?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Qué dispositivo o modificación haría falta (válvula con descarga, calzo, brida ciega...)?",
             "help": "",
-            "minWords": 15
+            "minWords": 10
           }
         ],
         "reference": [
@@ -793,17 +793,17 @@ export const COURSES = [
           {
             "label": "¿Qué tareas se hacen hoy en su planta sin LOTO completo \"porque son rápidas\"?",
             "help": "Atascos, limpiezas, ajustes, cambios de formato...",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "Para una de ellas, ¿qué medida alternativa daría una protección equivalente?",
             "help": "Guarda con interbloqueo, herramienta, llave atrapada...",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "Si no hay medida equivalente, ¿cómo se haría con LOTO completo sin frenar la producción?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -819,17 +819,17 @@ export const COURSES = [
           {
             "label": "Proponga tres indicadores para su planta y cómo los mediría.",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Cómo haría la inspección anual de un procedimiento? ¿Quién la haría y qué registraría?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Qué haría el supervisor de su área para que LOTO se cumpla sin presión en contra?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -846,32 +846,32 @@ export const COURSES = [
         {
           "label": "1. Identificación del equipo y alcance",
           "help": "Nombre, código, ubicación, tareas que cubre el procedimiento y personal autorizado.",
-          "minWords": 40
+          "minWords": 10
         },
         {
           "label": "2. Inventario de energías y puntos de aislamiento",
           "help": "Cada fuente con su tipo, magnitud, código del punto (E-1, N-1...), ubicación y dispositivo de bloqueo.",
-          "minWords": 60
+          "minWords": 10
         },
         {
           "label": "3. Secuencia de apagado, aislamiento y bloqueo",
           "help": "Paso a paso, en orden, incluido el aviso a los afectados.",
-          "minWords": 60
+          "minWords": 10
         },
         {
           "label": "4. Liberación de energía residual y verificación de energía cero",
           "help": "Qué se libera, cómo, y cómo se comprueba cada fuente.",
-          "minWords": 60
+          "minWords": 10
         },
         {
           "label": "5. Retiro del bloqueo y reenergización",
           "help": "Revisión del área, retiro de dispositivos, orden de reenergización y aviso.",
-          "minWords": 45
+          "minWords": 10
         },
         {
           "label": "6. Casos especiales de este equipo",
           "help": "Bloqueo grupal, cambio de turno, pruebas con energía o tareas de servicio menor, si aplican.",
-          "minWords": 40
+          "minWords": 10
         }
       ],
       "rubric": [
@@ -1935,17 +1935,17 @@ export const COURSES = [
           {
             "label": "Liste los trabajos en caliente que se hacen en su planta y con qué frecuencia.",
             "help": "Soldadura, corte, pulido, calentamiento, soplete, pistola de calor...",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿En qué áreas el trabajo en caliente sería más peligroso y por qué?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Alguno de esos trabajos se hace hoy sin permiso? ¿Por qué cree que pasa?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -1961,17 +1961,17 @@ export const COURSES = [
           {
             "label": "¿Quién autoriza hoy los trabajos en caliente en su planta? ¿Va al sitio antes de firmar?",
             "help": "Cargos, no nombres.",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Quién hace de vigía de fuego y qué entrenamiento tiene?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Qué cambiaría en la asignación de roles para cumplir la NFPA 51B?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -1987,17 +1987,17 @@ export const COURSES = [
           {
             "label": "Describa el trabajo: qué se va a soldar, cortar o calentar, dónde y con qué equipo.",
             "help": "",
-            "minWords": 35
+            "minWords": 10
           },
           {
             "label": "Liste los combustibles que hay en un radio de 11 metros, incluidos los de otros niveles.",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Existe una alternativa en frío o se puede llevar la pieza al taller? Explique.",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -2013,17 +2013,17 @@ export const COURSES = [
           {
             "label": "¿Qué gases o vapores inflamables podrían estar presentes y de dónde vendrían?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿En qué puntos mediría, con qué equipo y con qué frecuencia durante el trabajo?",
             "help": "Recuerde los vapores pesados y los espacios bajos.",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Qué haría si el detector marca una lectura mayor que cero?",
             "help": "",
-            "minWords": 20
+            "minWords": 10
           }
         ],
         "reference": [
@@ -2039,17 +2039,17 @@ export const COURSES = [
           {
             "label": "Describa un tanque, tambor o tubería de su planta que haya contenido algo inflamable o combustible.",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Cómo lo prepararía para soldar o cortar (aislamiento, vaciado, limpieza, inertización, medición)?",
             "help": "",
-            "minWords": 35
+            "minWords": 10
           },
           {
             "label": "¿Qué riesgo quedaría si se omite uno de esos pasos?",
             "help": "",
-            "minWords": 20
+            "minWords": 10
           }
         ],
         "reference": [
@@ -2065,17 +2065,17 @@ export const COURSES = [
           {
             "label": "¿Qué secciones tiene el permiso de su empresa y cuáles le faltan frente a lo visto en el módulo?",
             "help": "",
-            "minWords": 35
+            "minWords": 10
           },
           {
             "label": "¿Cuánto tiempo es válido el permiso y quién lo cierra?",
             "help": "",
-            "minWords": 20
+            "minWords": 10
           },
           {
             "label": "¿Qué cambiaría del formato para que se diligencie en campo y no en la oficina?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -2091,17 +2091,17 @@ export const COURSES = [
           {
             "label": "¿Qué protecciones instalaría (mantas, mamparas, sellos de aberturas, humectación) y dónde?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Qué elementos de protección personal usaría el ejecutante y por qué?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Qué condiciones harían suspender el trabajo?",
             "help": "",
-            "minWords": 20
+            "minWords": 10
           }
         ],
         "reference": [
@@ -2117,17 +2117,17 @@ export const COURSES = [
           {
             "label": "¿Cuánto duraría la vigilancia posterior y qué revisaría el vigía, incluidos los otros niveles?",
             "help": "Recuerde los 60 minutos mínimos de la NFPA 51B (2019) y el monitoreo adicional.",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Cómo evitaría que la vigilancia se acorte por el cambio de turno?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Quién firma el cierre del permiso y qué verifica antes?",
             "help": "",
-            "minWords": 20
+            "minWords": 10
           }
         ],
         "reference": [
@@ -2143,17 +2143,17 @@ export const COURSES = [
           {
             "label": "¿Hay paneles sándwich, aislamientos combustibles, polvo o grasa en ductos en su planta? ¿Dónde?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "Si hubiera que soldar cerca de uno de ellos, ¿qué controles adicionales aplicaría?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Cómo averiguaría de qué es el núcleo de un panel?",
             "help": "",
-            "minWords": 20
+            "minWords": 10
           }
         ],
         "reference": [
@@ -2169,17 +2169,17 @@ export const COURSES = [
           {
             "label": "¿Cómo se almacenan y transportan hoy los cilindros de gas? ¿Qué corregiría?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Los equipos de oxicorte tienen válvulas antirretroceso y mangueras en buen estado? ¿Cómo lo verifica?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Dónde se conecta la masa de los equipos de arco y qué riesgo habría si se conecta lejos?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -2195,17 +2195,17 @@ export const COURSES = [
           {
             "label": "¿Su planta tiene un área designada para soldar? Si no, ¿dónde podría estar?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Cómo se maneja hoy la desactivación de detectores o rociadores durante un trabajo? ¿Qué haría mejor?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Qué información les da su empresa a los contratistas antes de un trabajo en caliente?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -2221,17 +2221,17 @@ export const COURSES = [
           {
             "label": "Proponga tres preguntas de auditoría en campo para su planta.",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "Proponga dos indicadores y cómo los mediría.",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Cómo animaría a reportar los conatos de incendio sin miedo a sanciones?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -2248,32 +2248,32 @@ export const COURSES = [
         {
           "label": "1. Descripción del trabajo y justificación",
           "help": "Qué, dónde, con qué equipo, cuánto tiempo, y por qué no hay alternativa en frío ni se puede llevar al taller.",
-          "minWords": 45
+          "minWords": 10
         },
         {
           "label": "2. Evaluación del área",
           "help": "Combustibles en 11 metros, otros niveles, aberturas, combustibles ocultos y sistemas contra incendio presentes.",
-          "minWords": 60
+          "minWords": 10
         },
         {
           "label": "3. Atmósfera y preparación",
           "help": "Gases posibles, puntos y frecuencia de medición, criterio de aceptación y preparación de recipientes o tuberías.",
-          "minWords": 55
+          "minWords": 10
         },
         {
           "label": "4. Controles y protección",
           "help": "Retiro y protección de combustibles, mamparas, sellos, extintores, equipos y elementos de protección personal.",
-          "minWords": 55
+          "minWords": 10
         },
         {
           "label": "5. Roles, vigilancia y suspensión",
           "help": "Quién autoriza, ejecuta y vigila; duración de la vigilancia posterior y condiciones que suspenden el trabajo.",
-          "minWords": 50
+          "minWords": 10
         },
         {
           "label": "6. Cierre del permiso y emergencias",
           "help": "Inspección final, firma de cierre, restablecimiento de sistemas y qué hacer si se inicia un fuego.",
-          "minWords": 45
+          "minWords": 10
         }
       ],
       "rubric": [
@@ -2920,17 +2920,17 @@ export const COURSES = [
           {
             "label": "Identifique tres combustibles presentes en su planta y en qué áreas están.",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Cuál de ellos podría encenderse con una chispa de soldadura y por qué?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Cómo se podría propagar el fuego desde ese punto (conducción, convección, radiación, contacto)?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -2946,17 +2946,17 @@ export const COURSES = [
           {
             "label": "¿Qué tipos de extintores hay en el área y para qué clases de fuego sirven?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Son los adecuados para los combustibles de esa área? ¿Falta alguno?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Qué agente no usaría nunca en esa área y por qué?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -2972,17 +2972,17 @@ export const COURSES = [
           {
             "label": "Describa el trabajo, dónde se hace y qué equipo se usa.",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Qué autoridad tendría usted como vigía y cómo la ejercería con un ejecutante de más experiencia?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Qué tareas no podría hacer mientras vigila?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -2998,17 +2998,17 @@ export const COURSES = [
           {
             "label": "¿Qué combustibles revisaría en el radio de 11 metros, incluidos otros niveles y el otro lado de muros?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Cómo inspeccionaría el extintor asignado?",
             "help": "Presión, sello, manguera, fecha de recarga, tipo adecuado.",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Dónde se ubicaría para ver toda el área?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -3024,17 +3024,17 @@ export const COURSES = [
           {
             "label": "¿Hacia dónde irán las chispas y qué puntos vigilaría con más atención?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Qué situaciones lo harían detener el trabajo?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Qué haría si el ejecutante no se detiene cuando usted lo pide?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -3050,17 +3050,17 @@ export const COURSES = [
           {
             "label": "Describa paso a paso cómo atacaría un fuego incipiente en un material de su área.",
             "help": "",
-            "minWords": 35
+            "minWords": 10
           },
           {
             "label": "¿Cuándo no intentaría apagarlo y evacuaría?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Ha practicado con un extintor real? Si no, ¿cómo podría practicar en su empresa?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -3076,17 +3076,17 @@ export const COURSES = [
           {
             "label": "¿Cuánto duraría la vigilancia posterior y qué lugares revisaría?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Cómo evitaría que se acorte por el cambio de turno o la presión de terminar?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Qué informaría al cerrar el permiso?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -3102,17 +3102,17 @@ export const COURSES = [
           {
             "label": "¿Cuál es la ruta de evacuación y el punto de encuentro del área?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Cómo atendería una quemadura mientras llega ayuda?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Qué haría si se prende la ropa de una persona?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -3128,17 +3128,17 @@ export const COURSES = [
           {
             "label": "¿Qué sistemas fijos hay en el área (rociadores, detectores, gabinetes) y cómo sabría si están en servicio?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Dónde está el pulsador de alarma más cercano y a quién llamaría? ¿Qué le diría?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Qué haría distinto si los detectores estuvieran desactivados?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -3154,17 +3154,17 @@ export const COURSES = [
           {
             "label": "Escriba lo que le diría al ejecutante antes de empezar: señal de alto, ubicación y comunicación.",
             "help": "",
-            "minWords": 35
+            "minWords": 10
           },
           {
             "label": "¿Cómo haría el relevo si tuviera que retirarse?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Qué medio de comunicación usaría si está en otro nivel?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -3180,17 +3180,17 @@ export const COURSES = [
           {
             "label": "¿Qué elementos de protección personal usaría y por qué?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Cómo se protegería del arco y del humo?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Hay riesgos de altura, espacio confinado, cargas o tránsito de equipos en su ubicación? ¿Qué haría?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -3206,17 +3206,17 @@ export const COURSES = [
           {
             "label": "¿Hay muros, pisos, techos, ductos o paneles con combustibles al otro lado o por dentro?",
             "help": "",
-            "minWords": 30
+            "minWords": 10
           },
           {
             "label": "¿Cuántos vigías se necesitarían y dónde se ubicaría cada uno?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           },
           {
             "label": "¿Cómo detectaría un fuego latente en esos lugares?",
             "help": "",
-            "minWords": 25
+            "minWords": 10
           }
         ],
         "reference": [
@@ -3233,32 +3233,32 @@ export const COURSES = [
         {
           "label": "1. Trabajo, área y combustibles",
           "help": "El trabajo, el área, los combustibles en 11 metros, los ocultos y los de otros niveles o del otro lado.",
-          "minWords": 55
+          "minWords": 10
         },
         {
           "label": "2. Vigías, ubicación y equipos",
           "help": "Cuántos vigías, dónde se ubica cada uno, qué extintores y qué inspección se hace antes.",
-          "minWords": 55
+          "minWords": 10
         },
         {
           "label": "3. Comunicación y señal de alto",
           "help": "Charla previa, señal de alto, radio, relevo y qué se anota en el permiso.",
-          "minWords": 55
+          "minWords": 10
         },
         {
           "label": "4. Qué se vigila durante el trabajo y cuándo se detiene",
           "help": "Puntos críticos, dirección de las chispas y condiciones de suspensión.",
-          "minWords": 55
+          "minWords": 10
         },
         {
           "label": "5. Vigilancia posterior y cierre",
           "help": "Duración, lugares que se revisan, cómo se detecta el fuego latente y quién cierra.",
-          "minWords": 55
+          "minWords": 10
         },
         {
           "label": "6. Emergencia y protección del vigía",
           "help": "Alarma, uso del extintor, evacuación, primeros auxilios y elementos de protección del vigía.",
-          "minWords": 55
+          "minWords": 10
         }
       ],
       "rubric": [
