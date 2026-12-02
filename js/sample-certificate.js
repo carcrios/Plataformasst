@@ -22,8 +22,8 @@ export function generateSampleCertificatePDF() {
     issuedAt: new Date().toISOString(),
     regulation: c.regulation,
     syllabus: c.modules.map((m) => m.title),
-    trainerName: 'Nombre del formador',
-    trainerLicense: 'Licencia SST',
+    trainerName: 'Carlos Ríos',
+    trainerLicense: 'Especialista en Seguridad y Salud en el Trabajo',
     legalNotice: c.legalNotice || ''
   };
   generateCertificatePDF(sample).catch((err) => toast(err.message, 'warning'));

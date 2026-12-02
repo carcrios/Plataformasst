@@ -6,37 +6,100 @@ export function buildVerifyUrl(certCode) {
   return `${base}?verify=${encodeURIComponent(certCode)}#verify`;
 }
 
-const NAVY = [30, 58, 138];
-const GOLD = [176, 137, 52];
-const INK = [30, 41, 59];
-const MUTED = [100, 116, 139];
+const INK = [17, 24, 39];       // #111827 negro elegante de diploma
+const BODY = [30, 41, 59];      // #1E293B texto principal
+const MUTED = [100, 116, 139];  // #64748B texto secundario
+const BORDER = [51, 65, 85];    // #334155 marco exterior sobrio
+const ACCENT = [166, 132, 60];  // #A6843C filete dorado sutil
 
-// Marco doble con esquinas, estilo diploma
-function frame(doc) {
-  doc.setDrawColor(...NAVY);
-  doc.setLineWidth(1.8);
-  doc.rect(8, 8, 281, 194);
-  doc.setDrawColor(...GOLD);
-  doc.setLineWidth(0.6);
-  doc.rect(12, 12, 273, 186);
-  doc.setFillColor(...GOLD);
-  for (const [x, y] of [[12, 12], [285, 12], [12, 198], [285, 198]]) {
-    doc.circle(x, y, 1.6, 'F');
+const MONTHS_ES = [
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+];
+
+// Carga el logo de la empresa como dataURL y genera una versión tenue para marca de agua
+let _logoCache = null;
+async function loadBrandLogo() {
+  if (_logoCache) return _logoCache;
+  try {
+    const res = await fetch('./img/logo-cr.png');
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    const imgUrl = URL.createObjectURL(blob);
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = imgUrl;
+    });
+
+    const size = 512;
+    // Versión nítida
+    const c1 = document.createElement('canvas');
+    c1.width = size;
+    c1.height = size;
+    const ctx1 = c1.getContext('2d');
+    ctx1.fillStyle = '#ffffff';
+    ctx1.fillRect(0, 0, size, size);
+    ctx1.drawImage(img, 0, 0, size, size);
+    const crisp = c1.toDataURL('image/png');
+
+    // Versión marca de agua tenue (evita dependencias de GState en jsPDF)
+    const c2 = document.createElement('canvas');
+    c2.width = size;
+    c2.height = size;
+    const ctx2 = c2.getContext('2d');
+    ctx2.fillStyle = '#ffffff';
+    ctx2.fillRect(0, 0, size, size);
+    ctx2.globalAlpha = 0.065;
+    ctx2.drawImage(img, 0, 0, size, size);
+    const watermark = c2.toDataURL('image/png');
+
+    URL.revokeObjectURL(imgUrl);
+    _logoCache = { crisp, watermark };
+    return _logoCache;
+  } catch {
+    return null;
   }
 }
 
-// Sello circular decorativo con el texto de verificación
-function seal(doc, cx, cy) {
-  doc.setDrawColor(...GOLD);
-  doc.setLineWidth(1);
-  doc.circle(cx, cy, 13);
-  doc.setLineWidth(0.4);
-  doc.circle(cx, cy, 10.5);
+// Marco clásico vertical (A4 Portrait: 210 × 297 mm)
+function framePortrait(doc) {
+  doc.setDrawColor(...BORDER);
+  doc.setLineWidth(0.9);
+  doc.rect(10, 10, 190, 277);
+  doc.setDrawColor(...ACCENT);
+  doc.setLineWidth(0.35);
+  doc.rect(13, 13, 184, 271);
+}
+
+// Sello circular institucional (usado en constancias de muestra en lugar del QR)
+function sampleSeal(doc, cx, cy) {
+  doc.setDrawColor(...BORDER);
+  doc.setLineWidth(0.7);
+  doc.circle(cx, cy, 15);
+  doc.setLineWidth(0.3);
+  doc.circle(cx, cy, 12.5);
   doc.setFont('times', 'bold');
-  doc.setFontSize(7);
-  doc.setTextColor(...GOLD);
-  doc.text('FORMACIÓN', cx, cy - 1.5, { align: 'center' });
-  doc.text('VERIFICADA', cx, cy + 2.5, { align: 'center' });
+  doc.setFontSize(6.5);
+  doc.setTextColor(...BORDER);
+  doc.text('CARLOS RIOS', cx, cy - 3.5, { align: 'center' });
+  doc.setFont('times', 'normal');
+  doc.setFontSize(6);
+  doc.text('FORMACIÓN SST', cx, cy + 0.8, { align: 'center' });
+  doc.text('VERIFICABLE QR', cx, cy + 4.8, { align: 'center' });
+}
+
+function getInstitutionName() {
+  const raw = (APP_CONFIG.responsable?.razonSocial || '').trim();
+  if (raw && !raw.startsWith('[CONFIGURAR')) return raw.toUpperCase();
+  return 'CARLOS RIOS · ACADEMIA SST COLOMBIA';
+}
+
+function getNitText() {
+  const raw = (APP_CONFIG.responsable?.nit || '').trim();
+  if (raw && !raw.startsWith('[CONFIGURAR')) return `NIT ${raw}`;
+  return '';
 }
 
 export async function generateCertificatePDF(cert) {
@@ -44,165 +107,272 @@ export async function generateCertificatePDF(cert) {
     throw new Error('La librería jsPDF no está disponible. Verifique su conexión a internet.');
   }
   const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const verifyUrl = buildVerifyUrl(cert.code);
-  const dateStr = new Date(cert.issuedAt).toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' });
-
-  // ----- Página 1: reconocimiento -----
-  frame(doc);
-  doc.setFont('times', 'normal');
-  doc.setFontSize(10.5);
-  doc.setTextColor(...MUTED);
-  const nitText = APP_CONFIG.responsable?.nit ? ` · NIT ${APP_CONFIG.responsable.nit}` : '';
-  doc.text(`${APP_CONFIG.responsable.razonSocial.toUpperCase()}${nitText}`, 148.5, 27, { align: 'center', maxWidth: 240 });
-
-  doc.setFont('times', 'bold');
-  doc.setFontSize(40);
-  doc.setTextColor(...NAVY);
-  doc.text('CONSTANCIA', 148.5, 48, { align: 'center' });
-
-  doc.setFont('times', 'italic');
-  doc.setFontSize(14);
-  doc.setTextColor(...INK);
-  doc.text('de formación teórica en Seguridad y Salud en el Trabajo · Modalidad Virtual', 148.5, 58, { align: 'center' });
-
-  doc.setFontSize(12);
-  doc.setTextColor(...MUTED);
-  doc.text('Se otorga a', 148.5, 71, { align: 'center' });
-
-  doc.setFont('times', 'bold');
-  doc.setFontSize(26);
-  doc.setTextColor(...INK);
-  doc.text(cert.studentName, 148.5, 83, { align: 'center', maxWidth: 230 });
-  doc.setDrawColor(...GOLD);
-  doc.setLineWidth(0.5);
-  doc.line(64, 87, 233, 87);
-
-  doc.setFont('times', 'normal');
-  doc.setFontSize(10.5);
-  doc.setTextColor(...MUTED);
-  doc.text(`Documento: ${cert.documentId}${cert.company ? `   ·   Empresa: ${cert.company}` : ''}`, 148.5, 94, { align: 'center', maxWidth: 240 });
-
-  doc.setFont('times', 'italic');
-  doc.setFontSize(12);
-  doc.setTextColor(...INK);
-  doc.text('por haber aprobado satisfactoriamente el curso', 148.5, 104, { align: 'center' });
-
-  doc.setFont('times', 'bold');
-  doc.setFontSize(17);
-  doc.setTextColor(...NAVY);
-  const titleLines = doc.splitTextToSize(cert.courseTitle || '', 230);
-  doc.text(titleLines, 148.5, 114, { align: 'center' });
+  const logo = await loadBrandLogo();
 
   const issuedDate = cert.issuedAt ? new Date(cert.issuedAt) : new Date();
   const expDate = cert.expiresAt ? new Date(cert.expiresAt) : new Date(issuedDate.getTime() + 365 * 86400000);
+  const day = String(issuedDate.getDate()).padStart(2, '0');
+  const month = MONTHS_ES[issuedDate.getMonth()] || 'Enero';
+  const year = issuedDate.getFullYear();
   const expStr = expDate.toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' });
-  const metaY = 114 + titleLines.length * 6.5 + 3;
+
+  const cx = 105;
+
+  // =========================================================================
+  // PÁGINA 1: DIPLOMA / CONSTANCIA CLÁSICA VERTICAL
+  // =========================================================================
+  framePortrait(doc);
+
+  // Marca de agua central con el logo de la empresa (debajo del texto central)
+  if (logo?.watermark) {
+    doc.addImage(logo.watermark, 'PNG', cx - 44, 108, 88, 88);
+  }
+
+  // Encabezado superior: República de Colombia
+  doc.setFont('times', 'normal');
+  doc.setFontSize(12);
+  doc.setTextColor(...BODY);
+  doc.text('República de Colombia', cx, 26, { align: 'center' });
+
+  // Logo institucional centrado
+  if (logo?.crisp) {
+    doc.addImage(logo.crisp, 'PNG', cx - 18, 30, 36, 36);
+  }
+
+  // Nombre de la institución en cursiva serif clásica
+  const instName = getInstitutionName();
+  doc.setFont('times', 'italic');
+  doc.setFontSize(instName.length > 34 ? 15 : 17.5);
+  doc.setTextColor(...INK);
+  doc.text(instName, cx, 75, { align: 'center', maxWidth: 174 });
+
+  // Subtítulo normativo (honesto con la legislación colombiana: educación informal)
+  const nitText = getNitText();
   doc.setFont('times', 'normal');
   doc.setFontSize(10);
-  doc.setTextColor(...INK);
-  doc.text(`Intensidad: ${fmtHours(cert.hours)}   ·   Calificación: ${cert.score}%   ·   Emitido: ${dateStr}   ·   Vigente hasta: ${expStr}`, 148.5, metaY, { align: 'center', maxWidth: 250 });
+  doc.setTextColor(...BODY);
+  doc.text(
+    `Formación teórica virtual en Seguridad y Salud en el Trabajo${nitText ? ` · ${nitText}` : ''}`,
+    cx,
+    83,
+    { align: 'center', maxWidth: 174 }
+  );
+  doc.setFontSize(8.8);
+  doc.setTextColor(...MUTED);
+  doc.text('Educación informal de apoyo al SG-SST (Decreto 1075 de 2015 · Decreto 1072 de 2015)', cx, 89, { align: 'center', maxWidth: 174 });
 
-  // Firma (izquierda), sello (centro), QR (derecha)
+  doc.setFontSize(11);
+  doc.setTextColor(...BODY);
+  doc.text('Teniendo en cuenta que', cx, 100, { align: 'center' });
+
+  // Nombre del trabajador
+  doc.setFont('times', 'bold');
+  doc.setFontSize(22);
+  doc.setTextColor(...INK);
+  const nameLines = doc.splitTextToSize(cert.studentName || 'Nombre del trabajador', 168);
+  doc.text(nameLines, cx, 113, { align: 'center' });
+
+  // Cédula y empresa
+  let curY = 113 + nameLines.length * 8.5 + 2;
+  doc.setFont('times', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(...BODY);
+  const idLine = `C.C. ${cert.documentId || ''}${cert.company ? `   —   ${cert.company}` : ''}`;
+  doc.text(idLine, cx, curY, { align: 'center', maxWidth: 168 });
+
+  // Fórmula de aprobación
+  curY += 15;
+  doc.setFont('times', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(...BODY);
+  doc.text('Aprobó los estudios programados y cumplió con las exigencias', cx, curY, { align: 'center' });
+  doc.text('académicas de evaluación, se le otorga la presente Constancia en:', cx, curY + 6, { align: 'center' });
+
+  // Nombre del curso
+  curY += 20;
+  doc.setFont('times', 'bold');
+  doc.setFontSize(18);
+  doc.setTextColor(...INK);
+  const titleLines = doc.splitTextToSize(cert.courseTitle || '', 164);
+  doc.text(titleLines, cx, curY, { align: 'center' });
+
+  // Intensidad, calificación y vigencia
+  curY += titleLines.length * 7.5 + 5;
+  doc.setFont('times', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(...BODY);
+  doc.text(
+    `Intensidad: ${fmtHours(cert.hours)}   ·   Calificación: ${cert.score}%   ·   Modalidad Virtual`,
+    cx,
+    curY,
+    { align: 'center', maxWidth: 170 }
+  );
+  doc.setFont('times', 'italic');
+  doc.setFontSize(9.2);
+  doc.setTextColor(...MUTED);
+  doc.text(`Constancia vigente hasta el ${expStr}`, cx, curY + 5.5, { align: 'center' });
+
+  // Cláusula de fecha al estilo clásico colombiano
+  const dateY = Math.max(204, curY + 18);
+  doc.setFont('times', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(...BODY);
+  doc.text('En constancia se firma y expide en Colombia', cx, dateY, { align: 'center' });
+  doc.text(`a los ${day} días del mes de ${month} de ${year}`, cx, dateY + 6, { align: 'center' });
+
+  // Área de firma (izquierda/centro-izquierda) y QR / sello (derecha)
+  const sigY = 247;
+  const sigCx = 68;
   doc.setDrawColor(...INK);
-  doc.setLineWidth(0.3);
-  doc.line(42, 168, 118, 168);
+  doc.setLineWidth(0.35);
+  doc.line(sigCx - 38, sigY, sigCx + 38, sigY);
+
+  const trainerName =
+    cert.trainerName && !String(cert.trainerName).startsWith('[')
+      ? cert.trainerName
+      : (APP_CONFIG.about?.trainerName && !APP_CONFIG.about.trainerName.startsWith('[')
+          ? APP_CONFIG.about.trainerName
+          : 'Carlos Ríos');
+  const trainerLicense =
+    cert.trainerLicense && !String(cert.trainerLicense).startsWith('[')
+      ? cert.trainerLicense
+      : (APP_CONFIG.about?.trainerLicense && !APP_CONFIG.about.trainerLicense.startsWith('[')
+          ? APP_CONFIG.about.trainerLicense
+          : 'Especialista en Seguridad y Salud en el Trabajo');
+
   doc.setFont('times', 'bold');
   doc.setFontSize(10);
   doc.setTextColor(...INK);
-  doc.text(cert.trainerName || '', 80, 173, { align: 'center', maxWidth: 96 });
+  doc.text(trainerName, sigCx, sigY + 5, { align: 'center', maxWidth: 84 });
   doc.setFont('times', 'normal');
   doc.setFontSize(8.5);
   doc.setTextColor(...MUTED);
-  doc.text(cert.trainerLicense || '', 80, 178, { align: 'center', maxWidth: 96 });
-
-  seal(doc, 148.5, 160);
+  doc.text(trainerLicense, sigCx, sigY + 9.5, { align: 'center', maxWidth: 84 });
+  doc.setFont('times', 'italic');
+  doc.setFontSize(8);
+  doc.text('Formador Responsable SST', sigCx, sigY + 13.8, { align: 'center' });
 
   if (!cert.sample && window.QRCode && window.QRCode.toDataURL) {
     const qrDataUrl = await window.QRCode.toDataURL(verifyUrl, { width: 180, margin: 1 });
-    doc.addImage(qrDataUrl, 'PNG', 225, 142, 36, 36);
+    doc.addImage(qrDataUrl, 'PNG', 146, 224, 34, 34);
     doc.setFont('times', 'normal');
     doc.setFontSize(7.5);
     doc.setTextColor(...MUTED);
-    doc.text('Escanee para verificar', 243, 181, { align: 'center' });
+    doc.text('Escanee para verificar', 163, 262, { align: 'center' });
+  } else {
+    sampleSeal(doc, 163, 244);
   }
 
+  // Registro de verificación y nota legal al pie
   doc.setFont('times', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(...BODY);
+  doc.text(`Registro de verificación No. ${cert.code}`, cx, 272, { align: 'center' });
+  doc.setDrawColor(...MUTED);
+  doc.setLineWidth(0.2);
+  doc.line(cx - 32, 273.2, cx + 32, 273.2);
+
+  doc.setFontSize(7.4);
+  doc.setTextColor(...MUTED);
+  doc.text(
+    cert.sample
+      ? 'CONSTANCIA DE EJEMPLO SIN VALIDEZ · Formación teórica virtual (ver temario y alcance legal en página 2)'
+      : 'Educación informal virtual (Decreto 1075/2015). Consulte temario desarrollado y alcance legal en página 2.',
+    cx,
+    279,
+    { align: 'center', maxWidth: 176 }
+  );
+
+  // =========================================================================
+  // PÁGINA 2: TEMARIO DESARROLLADO, MARCO NORMATIVO Y ALCANCE LEGAL
+  // =========================================================================
+  doc.addPage('a4', 'portrait');
+  framePortrait(doc);
+
+  if (logo?.crisp) {
+    doc.addImage(logo.crisp, 'PNG', cx - 9, 17, 18, 18);
+  }
+
+  doc.setFont('times', 'bold');
+  doc.setFontSize(17);
+  doc.setTextColor(...INK);
+  doc.text('Temario desarrollado', cx, 42, { align: 'center' });
+  doc.setDrawColor(...ACCENT);
+  doc.setLineWidth(0.45);
+  doc.line(cx - 30, 45, cx + 30, 45);
+
+  doc.setFont('times', 'italic');
+  doc.setFontSize(10);
+  doc.setTextColor(...MUTED);
+  const subTitle = doc.splitTextToSize(`${cert.courseTitle || ''} · ${fmtHours(cert.hours)}`, 166);
+  doc.text(subTitle, cx, 52, { align: 'center' });
+
+  const items = cert.syllabus || [];
+  const compact = items.length > 10;
+  doc.setFont('times', 'normal');
+  doc.setFontSize(compact ? 9.5 : 10.5);
+  doc.setTextColor(...BODY);
+  let y = 52 + subTitle.length * 5 + 6;
+  items.forEach((item, i) => {
+    const lines = doc.splitTextToSize(`${i + 1}.  ${String(item).replace(/^\s*\d+\.\s*/, '')}`, 164);
+    doc.text(lines, 23, y);
+    y += lines.length * (compact ? 4.8 : 5.5) + (compact ? 2.2 : 3);
+  });
+
+  // Marco normativo
+  const regY = Math.min(206, y + 6);
+  doc.setFont('times', 'bold');
+  doc.setFontSize(9.5);
+  doc.setTextColor(...INK);
+  const regLines = doc.splitTextToSize(`Marco normativo de referencia: ${cert.regulation || ''}`, 164);
+  doc.text(regLines, 23, regY);
+
+  // Recuadro de alcance legal
+  const boxY = Math.max(regY + regLines.length * 4.8 + 6, 214);
+  const legalText = `${APP_CONFIG.legalScopeStatement} ${cert.legalNotice || ''}`.trim();
+  doc.setFont('times', 'normal');
+  doc.setFontSize(7.8);
+  const legalLines = doc.splitTextToSize(legalText, 156);
+  const boxH = Math.max(30, Math.min(272 - boxY, legalLines.length * 3.6 + 12));
+
+  doc.setFillColor(250, 248, 242);
+  doc.setDrawColor(...ACCENT);
+  doc.setLineWidth(0.35);
+  doc.rect(23, boxY, 164, boxH, 'FD');
+
+  doc.setFont('times', 'bold');
+  doc.setFontSize(8.5);
+  doc.setTextColor(120, 53, 15);
+  doc.text('Alcance legal de esta constancia', 27, boxY + 6);
+  doc.setFont('times', 'normal');
+  doc.setFontSize(7.8);
+  doc.setTextColor(...BODY);
+  doc.text(legalLines, 27, boxY + 11);
+
+  doc.setFont('times', 'italic');
   doc.setFontSize(7.8);
   doc.setTextColor(...MUTED);
   doc.text(
     cert.sample
-      ? 'CONSTANCIA DE EJEMPLO SIN VALIDEZ · Formación teórica virtual (ver alcance legal en página 2)'
-      : `Código de verificación: ${cert.code} · Educación informal virtual (Decreto 1075/2015). Ver alcance legal en página 2.`,
-    148.5,
-    192,
-    { align: 'center', maxWidth: 260 }
+      ? 'Documento de muestra · Las constancias reales incluyen código QR verificable en línea.'
+      : `Verifique esta constancia en ${verifyUrl}`,
+    cx,
+    279,
+    { align: 'center', maxWidth: 176 }
   );
 
-  // ----- Página 2: temario y alcance legal -----
-  doc.addPage('a4', 'landscape');
-  frame(doc);
-  doc.setFont('times', 'bold');
-  doc.setFontSize(20);
-  doc.setTextColor(...NAVY);
-  doc.text('Temario desarrollado', 148.5, 29, { align: 'center' });
-  doc.setDrawColor(...GOLD);
-  doc.setLineWidth(0.5);
-  doc.line(112, 33, 185, 33);
-
-  const items = cert.syllabus || [];
-  const compact = items.length > 9;
-  doc.setFont('times', 'normal');
-  doc.setFontSize(compact ? 9.5 : 10.5);
-  doc.setTextColor(...INK);
-  let y = 42;
-  items.forEach((item, i) => {
-    const lines = doc.splitTextToSize(`${i + 1}.  ${String(item).replace(/^\s*\d+\.\s*/, '')}`, 225);
-    doc.text(lines, 36, y);
-    y += lines.length * (compact ? 4.8 : 5.5) + (compact ? 1.2 : 2);
-  });
-
-  const regY = Math.min(132, y + 4);
-  doc.setFont('times', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(...NAVY);
-  const regLines = doc.splitTextToSize(`Marco normativo de referencia: ${cert.regulation || ''}`, 225);
-  doc.text(regLines, 36, regY);
-
-  const boxY = Math.max(142, regY + regLines.length * 4.5 + 3);
-  const boxH = Math.max(30, 185 - boxY);
-  doc.setFillColor(253, 248, 235);
-  doc.setDrawColor(...GOLD);
-  doc.setLineWidth(0.4);
-  doc.rect(36, boxY, 225, boxH, 'FD');
-  doc.setFont('times', 'bold');
-  doc.setFontSize(8.2);
-  doc.setTextColor(120, 53, 15);
-  doc.text('Alcance legal de esta constancia', 40, boxY + 5.5);
-  doc.setFont('times', 'normal');
-  doc.setFontSize(7.6);
-  doc.text(`${APP_CONFIG.legalScopeStatement} ${cert.legalNotice || ''}`, 40, boxY + 10.5, { maxWidth: 217 });
-
-  doc.setFont('times', 'italic');
-  doc.setFontSize(8);
-  doc.setTextColor(...MUTED);
-  doc.text(
-    cert.sample ? 'Documento de muestra · Las constancias reales incluyen código QR verificable.' : `Verifique esta constancia en ${verifyUrl}`,
-    148.5,
-    193,
-    { align: 'center', maxWidth: 260 }
-  );
-
-  // Constancia de muestra: marca de agua en cada página para que nunca pase por una real.
+  // Marca de agua diagonal roja para constancias de muestra
   if (cert.sample) {
     const pages = doc.getNumberOfPages();
     for (let i = 1; i <= pages; i++) {
       doc.setPage(i);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(64);
+      doc.setFontSize(46);
       doc.setTextColor(220, 38, 38);
-      if (doc.GState) doc.setGState(new doc.GState({ opacity: 0.18 }));
-      doc.text('EJEMPLO SIN VALIDEZ', 148.5, 118, { align: 'center', angle: 20 });
+      if (doc.GState) doc.setGState(new doc.GState({ opacity: 0.16 }));
+      doc.text('EJEMPLO SIN VALIDEZ', cx, 165, { align: 'center', angle: 35 });
       if (doc.GState) doc.setGState(new doc.GState({ opacity: 1 }));
     }
     doc.save('Constancia_EJEMPLO.pdf');
