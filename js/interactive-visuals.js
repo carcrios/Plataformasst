@@ -960,6 +960,7 @@ export function bindInteractiveVisuals(scope) {
   bindMiniGames(scope);
   bindFlashcards(scope);
   bindExtraGames(scope);
+  bindProblemSolutions(scope);
   bindMobileInteractivity();
   scope?.querySelectorAll('[data-commit-select]').forEach((sel) => {
     const key = 'sst_commit_' + sel.dataset.course;
@@ -2334,4 +2335,113 @@ export function bindMobileInteractivity() {
       if (btn) btn.click();
     }
   }, { passive: true });
+}
+
+
+// =====================================================================
+// EJEMPLO INTERACTIVO VISUAL: PROBLEMA EN PLANTA -> DECISIÓN -> SOLUCIÓN
+// =====================================================================
+export function renderProblemSolution(course) {
+  if (!course) return '';
+  const photo = coursePhoto(course.id);
+  const ck = Array.isArray(course.checklist) ? course.checklist : [];
+  const goodAction = ck[0] || `Detener la actividad y aplicar los controles críticos de ${course.title}.`;
+  const badAction = 'Seguir adelante rápido para no atrasar el turno porque "ya se ha hecho así antes".';
+  const cause = String(course.failureAnalysis || '').replace(/^Falla raíz:\s*/i, '').trim() || 'Se omitió la verificación crítica antes de iniciar la tarea.';
+  const steps = ck.slice(0, 3);
+
+  return `
+    <section class="sst-iv-card sst-ps-card" data-ps-widget data-state="problem">
+      <div class="sst-iv-head">
+        <div>
+          <span class="sst-iv-badge">Ejemplo interactivo con solución</span>
+          <h3 class="sst-iv-title">Resuelve este problema real de planta</h3>
+          <p class="sst-iv-sub">Observa la situación, elige cómo actuar y compara visualmente el problema frente a la solución segura.</p>
+        </div>
+        <div class="sst-ps-tabs" role="tablist" aria-label="Comparar problema y solución">
+          <button type="button" class="sst-ps-tab active" data-ps-view="problem">⚠ Problema</button>
+          <button type="button" class="sst-ps-tab" data-ps-view="solution">✓ Solución</button>
+        </div>
+      </div>
+
+      <div class="sst-ps-stage">
+        <img src="${esc(photo)}" alt="${esc(course.title)}" class="sst-ps-img" />
+        <div class="sst-ps-tint" aria-hidden="true"></div>
+        <div class="sst-ps-overlay">
+          <span class="sst-ps-pill" data-ps-pill>⚠ SITUACIÓN DE RIESGO EN PLANTA</span>
+          <p class="sst-ps-caption" data-ps-caption>${esc(course.fieldCase || '')}</p>
+        </div>
+      </div>
+
+      <div class="sst-ps-panel" data-ps-panel="problem">
+        <p class="sst-ps-prompt"><strong>¿Qué harías tú para resolver este problema de forma segura?</strong></p>
+        <div class="sst-ps-choices">
+          <button type="button" class="sst-ps-choice" data-ps-pick="bad">❌ ${esc(badAction)}</button>
+          <button type="button" class="sst-ps-choice" data-ps-pick="good">✅ ${esc(goodAction)}</button>
+        </div>
+        <div class="sst-game-fb" data-ps-fb aria-live="polite"></div>
+      </div>
+
+      <div class="sst-ps-panel" data-ps-panel="solution" hidden>
+        <div class="sst-ps-compare">
+          <div class="sst-iv-box sst-iv-risk">
+            <span>✕ Causa raíz del problema</span>
+            <p>${esc(cause)}</p>
+          </div>
+          <div class="sst-iv-box sst-iv-ctrl">
+            <span>✓ Solución aplicada en planta</span>
+            <ol class="sst-ps-steps">
+              ${steps.map((s) => `<li>${esc(s)}</li>`).join('')}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>`;
+}
+
+export function bindProblemSolutions(scope) {
+  if (!scope) return;
+  scope.querySelectorAll('[data-ps-widget]').forEach((card) => {
+    if (card.dataset.psBound) return;
+    card.dataset.psBound = '1';
+    const tabs = card.querySelectorAll('[data-ps-view]');
+    const panels = card.querySelectorAll('[data-ps-panel]');
+    const pill = card.querySelector('[data-ps-pill]');
+    const fb = card.querySelector('[data-ps-fb]');
+
+    const setView = (mode) => {
+      card.dataset.state = mode;
+      tabs.forEach((t) => t.classList.toggle('active', t.dataset.psView === mode));
+      panels.forEach((p) => { p.hidden = p.dataset.psPanel !== mode; });
+      if (pill) {
+        pill.textContent = mode === 'solution'
+          ? '✓ SOLUCIÓN SEGURA EN PLANTA'
+          : '⚠ SITUACIÓN DE RIESGO EN PLANTA';
+      }
+    };
+
+    tabs.forEach((t) => t.addEventListener('click', () => {
+      haptic(15);
+      setView(t.dataset.psView);
+    }));
+
+    card.querySelectorAll('[data-ps-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ok = btn.dataset.psPick === 'good';
+        haptic(ok ? 20 : 35);
+        if (ok) {
+          if (fb) {
+            fb.className = 'sst-game-fb ok';
+            fb.innerHTML = '<strong>✓ ¡Decisión correcta!</strong> Mostrando la solución visual paso a paso…';
+          }
+          setTimeout(() => setView('solution'), 650);
+        } else {
+          if (fb) {
+            fb.className = 'sst-game-fb bad';
+            fb.innerHTML = '<strong>⚠ Esa decisión provoca el accidente.</strong> Toca la opción segura o revisa la pestaña <em>✓ Solución</em>.';
+          }
+        }
+      });
+    });
+  });
 }
