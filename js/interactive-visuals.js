@@ -12,7 +12,10 @@ const THEMES = {
   mgmt: { bg: '#f5f3ff', accent: '#7c3aed', dark: '#4c1d95', soft: '#ede9fe' }
 };
 
-// Escenas SVG interactivas personalizadas para los 16 cursos
+// La versión para operarios usa la misma escena de su curso completo
+const SCENE_ALIAS = { 'loto-operarios': 'loto-bloqueo' };
+
+// Escenas SVG interactivas personalizadas para los cursos
 export const COURSE_SCENES = {
   'loto-bloqueo': {
     theme: 'elec',
@@ -555,6 +558,7 @@ const SCENE_PHOTOS = {
 
 const COURSE_CARD_PHOTOS = {
   'loto-bloqueo': './img/scenes/scene-loto.jpg',
+  'loto-operarios': './img/scenes/scene-loto.jpg',
   'trabajo-caliente': './img/scenes/scene-fire.jpg',
   'sustancias-quimicas': './img/scenes/scene-chem.jpg',
   'riesgo-electrico-no-electricistas': './img/scenes/course-elec.jpg',
@@ -562,14 +566,14 @@ const COURSE_CARD_PHOTOS = {
   'aparejador-cargas': './img/scenes/scene-load.jpg',
   'almacenamiento-apilamiento-cargas': './img/scenes/course-bodega.jpg',
   copasst: './img/scenes/scene-mgmt.jpg',
-  'observador-fuego': 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=900&q=80',
+  'observador-fuego': './img/scenes/scene-fire.jpg',
   'seguridad-soldadura-corte': './img/scenes/course-soldadura.jpg',
   'mecanica-basica': './img/scenes/course-mecanica.jpg',
-  'aislamiento-energias-avanzado': 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=80',
-  andamiero: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=900&q=80',
-  'manejo-amoniaco': 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=80',
-  'manipulacion-alimentos': 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=900&q=80',
-  'comite-convivencia-laboral': 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=900&q=80'
+  'aislamiento-energias-avanzado': './img/scenes/scene-loto.jpg',
+  andamiero: './img/scenes/course-andamio.jpg',
+  'manejo-amoniaco': './img/scenes/course-amoniaco.jpg',
+  'manipulacion-alimentos': './img/scenes/course-alimentos.jpg',
+  'comite-convivencia-laboral': './img/scenes/course-convivencia.jpg',
 };
 
 export function coursePhoto(courseId) {
@@ -692,11 +696,12 @@ const CALIBRATED_HOTSPOTS = {
 
 // Renderiza la escena fotográfica interactiva principal de un curso
 export function renderCourseScene(courseId) {
-  const scene = COURSE_SCENES[courseId];
+  const scene = COURSE_SCENES[courseId] || COURSE_SCENES[SCENE_ALIAS[courseId]];
   if (!scene) return '';
   const theme = THEMES[scene.theme] || THEMES.elec;
-  const photo = SCENE_PHOTOS[scene.theme] || SCENE_PHOTOS.elec;
-  const hotspots = CALIBRATED_HOTSPOTS[scene.theme] || scene.hotspots;
+  const photo = COURSE_CARD_PHOTOS[courseId] || SCENE_PHOTOS[scene.theme] || SCENE_PHOTOS.elec;
+  const usesThemePhoto = photo === SCENE_PHOTOS[scene.theme];
+  const hotspots = usesThemePhoto ? (CALIBRATED_HOTSPOTS[scene.theme] || scene.hotspots) : (scene.hotspots || CALIBRATED_HOTSPOTS[scene.theme]);
   const uid = 'scene-' + courseId + '-' + Math.random().toString(36).slice(2, 6);
   const first = hotspots[0];
 
@@ -712,7 +717,7 @@ export function renderCourseScene(courseId) {
       </div>
 
       <div class="sst-iv-photo-stage">
-        <img src="${esc(photo)}" alt="${esc(scene.title)}" class="sst-iv-photo" loading="lazy" />
+        <img src="${esc(photo)}" alt="${esc(scene.title)}" class="sst-iv-photo" />
         <div class="sst-iv-photo-scrim" aria-hidden="true"></div>
         ${hotspots.map((h, i) => {
           const left = Math.max(8, Math.min(92, Math.round((h.x / 600) * 100)));
@@ -796,7 +801,7 @@ export function renderModuleVisual(course, modIndex) {
       </div>
 
       <div class="sst-iv-photo-stage sst-iv-photo-tap sst-iv-photo-mod" data-iv-tap role="button" tabindex="0" aria-label="Toca la imagen para pasar a la siguiente idea">
-        <img src="${esc(photo)}" alt="${esc(mod.title)}" class="sst-iv-photo" loading="lazy" />
+        <img src="${esc(photo)}" alt="${esc(mod.title)}" class="sst-iv-photo" />
         <div class="sst-iv-photo-scrim" aria-hidden="true"></div>
         <div class="sst-iv-photo-caption" data-iv-caption>
           <span class="sst-iv-cap-step">Idea 1 de ${nodes.length} · Toca la imagen →</span>
@@ -846,7 +851,9 @@ export function bindInteractiveVisuals(scope) {
         if (!card) return;
         const courseId = card.dataset.course;
         const themeKey = card.dataset.theme;
-        const hotspots = CALIBRATED_HOTSPOTS[themeKey] || COURSE_SCENES[courseId]?.hotspots || [];
+        const sc = COURSE_SCENES[courseId] || COURSE_SCENES[SCENE_ALIAS[courseId]];
+        const photo = COURSE_CARD_PHOTOS[courseId] || SCENE_PHOTOS[themeKey];
+        const hotspots = photo === SCENE_PHOTOS[themeKey] ? (CALIBRATED_HOTSPOTS[themeKey] || sc?.hotspots || []) : (sc?.hotspots || CALIBRATED_HOTSPOTS[themeKey] || []);
         const idx = Number(pin.dataset.ivPin);
         const h = hotspots[idx];
         if (!h) return;
@@ -951,6 +958,9 @@ export function bindInteractiveVisuals(scope) {
   bindSimulators(scope);
   bindModuleVideos(scope);
   bindMiniGames(scope);
+  bindFlashcards(scope);
+  bindExtraGames(scope);
+  bindMobileInteractivity();
   scope?.querySelectorAll('[data-commit-select]').forEach((sel) => {
     const key = 'sst_commit_' + sel.dataset.course;
     const out = sel.closest('.sst-commit-box')?.querySelector('[data-commit-saved]');
@@ -964,6 +974,65 @@ export function bindInteractiveVisuals(scope) {
     sel.addEventListener('change', () => {
       try { localStorage.setItem(key, sel.value); } catch { /* noop */ }
       if (out) out.textContent = sel.value ? '✓ Compromiso guardado para tu próximo turno.' : '';
+    });
+  });
+
+  // Descarga de Guía de Bolsillo SST en PDF (1 página limpia para llevar a planta)
+  scope?.querySelectorAll('[data-pocket-pdf]').forEach((btn) => {
+    if (btn.dataset.pdfBound) return;
+    btn.dataset.pdfBound = '1';
+    btn.addEventListener('click', () => {
+      const jsPDF = window.jspdf?.jsPDF;
+      if (!jsPDF) return window.print();
+      const details = btn.closest('details');
+      let items = [];
+      try { items = JSON.parse(details?.querySelector('[data-pocket-items]')?.textContent || '[]'); } catch { /* noop */ }
+      const doc = new jsPDF({ unit: 'mm', format: 'letter' });
+      const title = btn.dataset.title || 'Curso SST';
+      const reg = btn.dataset.reg || '';
+      let commit = '';
+      try { commit = localStorage.getItem('sst_commit_' + btn.dataset.course) || ''; } catch { /* noop */ }
+
+      doc.setFillColor(11, 27, 51);
+      doc.rect(0, 0, 216, 30, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.text('GUÍA DE BOLSILLO SST · REGLAS DE ORO EN PLANTA', 16, 13);
+      doc.setFontSize(11);
+      doc.text(title, 16, 22);
+
+      let y = 40;
+      if (reg) {
+        doc.setTextColor(71, 85, 105);
+        doc.setFontSize(9);
+        const rLines = doc.splitTextToSize('Normativa de referencia: ' + reg, 184);
+        doc.text(rLines, 16, y);
+        y += rLines.length * 4.5 + 4;
+      }
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(11);
+      doc.text('Lista de verificación antes de cada tarea:', 16, y);
+      y += 7;
+      doc.setFontSize(10);
+      items.forEach((it, idx) => {
+        const lines = doc.splitTextToSize(`[  ] ${idx + 1}. ${it}`, 182);
+        doc.text(lines, 16, y);
+        y += lines.length * 5.2 + 2.5;
+      });
+
+      if (commit) {
+        y += 4;
+        doc.setFillColor(240, 253, 244);
+        doc.rect(14, y - 4, 188, 18, 'F');
+        doc.setTextColor(20, 83, 45);
+        doc.setFontSize(10);
+        doc.text('Mi compromiso para el próximo turno:', 18, y + 2);
+        doc.setFontSize(9.5);
+        doc.text(doc.splitTextToSize(commit, 180), 18, y + 8);
+      }
+
+      doc.save(`Guia-Bolsillo-${btn.dataset.course || 'sst'}.pdf`);
     });
   });
 }
@@ -992,7 +1061,7 @@ function setMastery(courseId, key) {
   }
 }
 
-// Qué tipo de simulador corresponde a cada uno de los 16 cursos
+// Qué tipo de simulador corresponde a cada uno de los cursos
 const SIM_BY_COURSE = {
   'trabajo-caliente': 'lel',
   'observador-fuego': 'lel',
@@ -1000,13 +1069,14 @@ const SIM_BY_COURSE = {
   'aparejador-cargas': 'sling',
   'almacenamiento-apilamiento-cargas': 'sling',
   'loto-bloqueo': 'loto',
+  'loto-operarios': 'loto',
   'aislamiento-energias-avanzado': 'loto',
-  'riesgo-electrico-no-electricistas': 'loto',
-  'herramientas-electricas': 'loto',
-  'mecanica-basica': 'loto',
+  'riesgo-electrico-no-electricistas': 'elec',
+  'herramientas-electricas': 'inspect',
+  'mecanica-basica': 'inspect',
   'manipulacion-alimentos': 'temp',
-  'sustancias-quimicas': 'chem',
-  'manejo-amoniaco': 'chem',
+  'sustancias-quimicas': 'sga',
+  'manejo-amoniaco': 'nh3',
   andamiero: 'scaffold',
   copasst: 'mgmt',
   'comite-convivencia-laboral': 'mgmt'
@@ -1102,6 +1172,117 @@ export function renderCourseSimulator(courseId) {
       </section>`;
   }
 
+  if (type === 'sga') {
+    const items = [
+      { id: 'flam', icon: '🔥', name: 'Inflamable', desc: 'Solventes, alcoholes, combustibles. Mantener lejos de chispas, calor y oxidantes; usar conexión a tierra al trasvasar.' },
+      { id: 'corr', icon: '🧪', name: 'Corrosivo', desc: 'Ácidos y bases fuertes (soda cáustica). Causa quemaduras graves en piel/ojos; usar careta, guantes de nitrilo/neopreno y ubicar ducha lavaojos.' },
+      { id: 'tox', icon: '☠️', name: 'Toxicidad aguda', desc: 'Puede ser mortal por inhalación, ingestión o contacto. Exige ventilación localizada, protección respiratoria según FDS y almacenamiento bajo llave.' },
+      { id: 'env', icon: '🌿', name: 'Peligro ambiental', desc: 'Tóxico para organismos acuáticos. Jamás verter a drenajes; almacenar siempre sobre diques o estibas de contención con kit antiderrames.' }
+    ];
+    return `
+      <section class="sst-iv-card sst-sim-card" data-sim="sga" data-course="${esc(courseId)}" style="--iv-accent:#16a34a;--iv-soft:#dcfce7;--iv-dark:#14532d;">
+        <div class="sst-iv-head">
+          <div>
+            <span class="sst-iv-badge">Simulador SGA interactivo</span>
+            <h3 class="sst-iv-title">Selector de Pictogramas y Controles SGA</h3>
+            <p class="sst-iv-sub">Toca cada rombo SGA para ver el peligro real y las barreras obligatorias en planta.</p>
+          </div>
+          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Dominado' : '1 / 4 revisados'}</span>
+        </div>
+        <div class="sst-sga-grid">
+          ${items.map((it, idx) => `
+            <button type="button" class="sst-sga-btn ${idx === 0 ? 'active' : ''}" data-sga-idx="${idx}" data-sga-name="${esc(it.name)}" data-sga-desc="${esc(it.desc)}">
+              <span class="sst-sga-diamond" aria-hidden="true"><span>${it.icon}</span></span>
+              <strong>${esc(it.name)}</strong>
+            </button>`).join('')}
+        </div>
+        <div class="sst-sim-meter ok" data-sga-out aria-live="polite">
+          <strong>${esc(items[0].name)}:</strong> ${esc(items[0].desc)}
+        </div>
+      </section>`;
+  }
+
+  if (type === 'nh3') {
+    return `
+      <section class="sst-iv-card sst-sim-card" data-sim="nh3" data-course="${esc(courseId)}" style="--iv-accent:#0284c7;--iv-soft:#e0f2fe;--iv-dark:#0c4a6e;">
+        <div class="sst-iv-head">
+          <div>
+            <span class="sst-iv-badge">Simulador de emergencia NH₃</span>
+            <h3 class="sst-iv-title">Decide tu ruta de evacuación según el viento</h3>
+            <p class="sst-iv-sub">Hay una fuga de amoníaco en el tanque central y el viento sopla hacia el <strong>ESTE (→)</strong>. ¿Hacia dónde evacúas?</p>
+          </div>
+          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Dominado' : 'Elige la ruta'}</span>
+        </div>
+        <div class="sst-nh3-compass">
+          <button type="button" class="sst-nh3-dir" data-nh3-dir="N" data-ok="true">⬆️ NORTE (Perpendicular)</button>
+          <div class="sst-nh3-mid">
+            <button type="button" class="sst-nh3-dir" data-nh3-dir="W" data-ok="true">⬅️ OESTE (Contra el viento)</button>
+            <div class="sst-nh3-center">⚠️ FUGA NH₃<br/><span>Viento →</span></div>
+            <button type="button" class="sst-nh3-dir" data-nh3-dir="E" data-ok="false">➡️ ESTE (A favor del viento)</button>
+          </div>
+          <button type="button" class="sst-nh3-dir" data-nh3-dir="S" data-ok="true">⬇️ SUR (Perpendicular)</button>
+        </div>
+        <div class="sst-sim-meter" data-nh3-out aria-live="polite">Toca la dirección que tomarías para salir de la nube tóxica.</div>
+      </section>`;
+  }
+
+  if (type === 'inspect') {
+    const checks = [
+      { id: 'c1', text: 'La guarda metálica del disco fue retirada para cortar más rápido.', hazard: true },
+      { id: 'c2', text: 'El cable tiene doble aislamiento intacto y clavija con polo a tierra.', hazard: false },
+      { id: 'c3', text: 'Hay un empalme con cinta aislante cerca del enchufe.', hazard: true },
+      { id: 'c4', text: 'El área está despejada y el operario usa careta facial + orejeras.', hazard: false }
+    ];
+    return `
+      <section class="sst-iv-card sst-sim-card" data-sim="inspect" data-course="${esc(courseId)}" style="--iv-accent:#0f766e;--iv-soft:#ccfbf1;--iv-dark:#134e4a;">
+        <div class="sst-iv-head">
+          <div>
+            <span class="sst-iv-badge">Simulador preoperacional</span>
+            <h3 class="sst-iv-title">Inspección antes de encender el equipo</h3>
+            <p class="sst-iv-sub">Marca las <strong>condiciones inseguras</strong> que debes corregir antes de presionar "Encender".</p>
+          </div>
+          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Dominado' : 'Detecta los fallos'}</span>
+        </div>
+        <div class="sst-insp-list">
+          ${checks.map((c) => `
+            <label class="sst-insp-item">
+              <input type="checkbox" data-insp-hz="${c.hazard ? '1' : '0'}" />
+              <span>${esc(c.text)}</span>
+            </label>`).join('')}
+        </div>
+        <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-insp-run style="margin-top:0.75rem;">Verificar y probar arranque</button>
+        <div class="sst-sim-meter" data-insp-out aria-live="polite" style="margin-top:0.65rem;">Selecciona únicamente las condiciones inseguras y presiona Verificar.</div>
+      </section>`;
+  }
+
+  if (type === 'elec') {
+    const cases = [
+      { q: 'Se disparó un breaker dentro de un tablero cerrado de 440 V y no eres electricista.', act: 'stop', why: 'Correcto: nunca abras tableros energizados ni repongas breakers sin habilitación. Reporta a mantenimiento eléctrico.' },
+      { q: 'Vas a conectar un ventilador industrial y notas el cable pelado con hilos de cobre a la vista.', act: 'stop', why: 'Correcto: desconecta, etiqueta como "Fuera de servicio" y reporta. Jamás operes cables dañados.' },
+      { q: 'El tablero está cerrado, señalizado y con el área frontal despejada para emergencias.', act: 'ok', why: 'Correcto: esa es la condición segura que todo trabajador debe ayudar a mantener en planta.' }
+    ];
+    return `
+      <section class="sst-iv-card sst-sim-card" data-sim="elec" data-course="${esc(courseId)}" style="--iv-accent:#2563eb;--iv-soft:#dbeafe;--iv-dark:#1e3a8a;">
+        <div class="sst-iv-head">
+          <div>
+            <span class="sst-iv-badge">Simulador de decisión eléctrica</span>
+            <h3 class="sst-iv-title">¿Operar o Detener y Reportar?</h3>
+            <p class="sst-iv-sub">Evalúa 3 situaciones reales frente al riesgo eléctrico para personal no electricista.</p>
+          </div>
+          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Dominado' : '0 / 3 decisiones'}</span>
+        </div>
+        <div class="sst-game-stage">
+          <p class="sst-game-q" data-elec-q>${esc(cases[0].q)}</p>
+          <div class="sst-game-actions">
+            <button type="button" class="sst-game-btn safe" data-elec-pick="ok">✅ Condición segura</button>
+            <button type="button" class="sst-game-btn unsafe" data-elec-pick="stop">🛑 Detener y reportar</button>
+          </div>
+          <div class="sst-game-fb" data-elec-fb aria-live="polite"></div>
+        </div>
+        <script type="application/json" data-elec-data>${JSON.stringify(cases).replace(/</g, '\\u003c')}</script>
+      </section>`;
+  }
+
   // Simulador interactivo de secuencia paso a paso (mezclado para activar memoria real / Active Recall)
   const sequences = {
     loto: {
@@ -1181,7 +1362,8 @@ export function renderMasterySummary(course, st) {
         <ol class="sst-pocket-list">
           ${(course.checklist || []).map((item) => `<li>${esc(item)}</li>`).join('')}
         </ol>
-        <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" onclick="window.print()">Imprimir / Guardar guía</button>
+        <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-pocket-pdf data-course="${esc(course.id)}" data-title="${esc(course.title)}" data-reg="${esc(course.regulation || '')}">📄 Descargar Guía de Bolsillo (PDF)</button>
+        <script type="application/json" data-pocket-items>${JSON.stringify(course.checklist || []).replace(/</g, '\\u003c')}</script>
       </details>
     </section>`;
 }
@@ -1337,11 +1519,132 @@ export function bindSimulators(scope) {
       });
     });
   });
+
+  // 5. Selector SGA
+  scope.querySelectorAll('[data-sim="sga"]').forEach((card) => {
+    if (card.dataset.simBound) return;
+    card.dataset.simBound = '1';
+    const courseId = card.dataset.course;
+    const btns = [...card.querySelectorAll('[data-sga-idx]')];
+    const out = card.querySelector('[data-sga-out]');
+    const badge = card.querySelector('[data-sim-badge]');
+    const seen = new Set([0]);
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.sgaIdx);
+        seen.add(idx);
+        btns.forEach((b) => b.classList.toggle('active', b === btn));
+        if (out) out.innerHTML = `<strong>${esc(btn.dataset.sgaName)}:</strong> ${esc(btn.dataset.sgaDesc)}`;
+        if (badge) {
+          if (seen.size >= btns.length) {
+            badge.textContent = '✓ Dominado';
+            badge.classList.add('done');
+            setMastery(courseId, 'sim');
+          } else {
+            badge.textContent = `${seen.size} / ${btns.length} revisados`;
+          }
+        }
+      });
+    });
+  });
+
+  // 6. Evacuación NH3 según el viento
+  scope.querySelectorAll('[data-sim="nh3"]').forEach((card) => {
+    if (card.dataset.simBound) return;
+    card.dataset.simBound = '1';
+    const courseId = card.dataset.course;
+    const out = card.querySelector('[data-nh3-out]');
+    const badge = card.querySelector('[data-sim-badge]');
+    card.querySelectorAll('[data-nh3-dir]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ok = btn.dataset.ok === 'true';
+        out.classList.remove('ok', 'danger');
+        out.classList.add(ok ? 'ok' : 'danger');
+        if (ok) {
+          out.innerHTML = '<strong>✓ ¡Evacuación segura!</strong> Salir en contra o perpendicular al viento te aleja de inmediato de la nube tóxica de NH₃.';
+          setMastery(courseId, 'sim');
+          if (badge) { badge.textContent = '✓ Dominado'; badge.classList.add('done'); }
+        } else {
+          out.innerHTML = '<strong>⚠ ¡Peligro mortal!</strong> Correr hacia el ESTE (a favor del viento) te mantiene dentro de la nube de amoníaco. Intenta otra dirección.';
+        }
+      });
+    });
+  });
+
+  // 7. Inspección preoperacional (Herramientas / Mecánica)
+  scope.querySelectorAll('[data-sim="inspect"]').forEach((card) => {
+    if (card.dataset.simBound) return;
+    card.dataset.simBound = '1';
+    const courseId = card.dataset.course;
+    const run = card.querySelector('[data-insp-run]');
+    const out = card.querySelector('[data-insp-out]');
+    const badge = card.querySelector('[data-sim-badge]');
+    run?.addEventListener('click', () => {
+      const inputs = [...card.querySelectorAll('[data-insp-hz]')];
+      const allRight = inputs.every((inp) => (inp.dataset.inspHz === '1') === inp.checked);
+      out.classList.remove('ok', 'danger');
+      if (allRight) {
+        out.classList.add('ok');
+        out.innerHTML = '<strong>✓ ¡Inspección aprobada!</strong> Detectaste los 2 fallos críticos (falta de guarda y cable empalmado) antes de encender el equipo.';
+        setMastery(courseId, 'sim');
+        if (badge) { badge.textContent = '✓ Dominado'; badge.classList.add('done'); }
+      } else {
+        out.classList.add('danger');
+        out.innerHTML = '<strong>⚠ Revisa con cuidado:</strong> debes marcar únicamente las 2 condiciones inseguras (guarda retirada y cable empalmado con cinta).';
+      }
+    });
+  });
+
+  // 8. Decisión eléctrica
+  scope.querySelectorAll('[data-sim="elec"]').forEach((card) => {
+    if (card.dataset.simBound) return;
+    card.dataset.simBound = '1';
+    const courseId = card.dataset.course;
+    const dataEl = card.querySelector('[data-elec-data]');
+    if (!dataEl) return;
+    let cases = [];
+    try { cases = JSON.parse(dataEl.textContent || '[]'); } catch { return; }
+    const qEl = card.querySelector('[data-elec-q]');
+    const fbEl = card.querySelector('[data-elec-fb]');
+    const badge = card.querySelector('[data-sim-badge]');
+    const btns = card.querySelectorAll('[data-elec-pick]');
+    let idx = 0;
+    let score = 0;
+    let locked = false;
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (locked || idx >= cases.length) return;
+        locked = true;
+        const cur = cases[idx];
+        const ok = btn.dataset.elecPick === cur.act;
+        if (ok) score++;
+        idx++;
+        if (fbEl) {
+          fbEl.className = `sst-game-fb ${ok ? 'ok' : 'bad'}`;
+          fbEl.innerHTML = `<strong>${ok ? '✓ Bien decidido:' : '✕ Atención:'}</strong> ${esc(cur.why)}`;
+        }
+        if (idx < cases.length) {
+          if (badge) badge.textContent = `${idx} / ${cases.length} decisiones`;
+          const nextIdx = idx;
+          setTimeout(() => { if (qEl && cases[nextIdx]) qEl.textContent = cases[nextIdx].q; locked = false; }, 850);
+        } else {
+          btns.forEach((b) => (b.disabled = true));
+          setMastery(courseId, 'sim');
+          if (badge) { badge.textContent = `✓ ${score}/${cases.length} dominado`; badge.classList.add('done'); }
+          setTimeout(() => { if (qEl) qEl.innerHTML = `<strong>✓ ¡Simulador completado!</strong> Acertaste ${score} de ${cases.length} decisiones eléctricas.`; }, 900);
+        }
+      });
+    });
+  });
 }
 
 
 // =====================================================================
 // REPRODUCTOR DE MICRO-VIDEO NARRADO (0 KB, 100 % offline, con voz en español)
+// =====================================================================
+// =====================================================================
+// EXPERIENCIA TIPO YOUTUBE RECAP / STORIES INTERACTIVAS POR MÓDULO
 // =====================================================================
 export function renderModuleVideo(course, modIndex) {
   const mod = course.modules[modIndex];
@@ -1350,28 +1653,61 @@ export function renderModuleVideo(course, modIndex) {
   if (!nodes.length) return '';
   const photo = modulePhoto(course, modIndex);
   const slides = [
-    { title: mod.title, text: `En este módulo aprenderás lo esencial sobre ${mod.title}.` },
-    ...nodes.map((n) => ({ title: n.title, text: n.body }))
+    {
+      kicker: `MÓDULO ${modIndex + 1} · RECAP`,
+      big: `0${modIndex + 1}`.slice(-2),
+      title: cleanModTitle(mod.title),
+      text: `Toca a la derecha o pulsa Reproducir para dominar las ${nodes.length} reglas clave en 30 segundos.`
+    },
+    ...nodes.map((n, k) => ({
+      kicker: `REGLA CLAVE #${k + 1}`,
+      big: `0${k + 1}`,
+      title: n.title,
+      text: n.body
+    }))
   ];
   const uid = `vid-${course.id}-${modIndex}`;
 
   return `
-    <section class="sst-vid-card" data-vid-player="${esc(uid)}">
-      <div class="sst-vid-screen">
-        <img src="${esc(photo)}" alt="${esc(mod.title)}" class="sst-vid-bg" />
-        <div class="sst-vid-overlay">
-          <span class="sst-vid-tag">▶ Micro-video explicativo · ~30 s</span>
-          <div class="sst-vid-subtitles" data-vid-sub aria-live="polite">
-            <strong>${esc(slides[0].title)}</strong>
-            <p>${esc(slides[0].text)}</p>
+    <section class="sst-vid-card sst-recap-card" data-vid-player="${esc(uid)}" data-recap-theme="0">
+      <div class="sst-vid-screen sst-recap-screen">
+        <img src="${esc(photo)}" alt="${esc(mod.title)}" class="sst-vid-bg sst-recap-bg" data-vid-bg />
+        <div class="sst-recap-glow" aria-hidden="true"></div>
+        <div class="sst-recap-orb sst-recap-orb-a" aria-hidden="true"></div>
+        <div class="sst-recap-orb sst-recap-orb-b" aria-hidden="true"></div>
+
+        <!-- Zonas táctiles izquierda / derecha estilo YouTube Recap -->
+        <button type="button" class="sst-recap-tap sst-recap-tap-l" data-vid-prev aria-label="Tarjeta anterior"></button>
+        <button type="button" class="sst-recap-tap sst-recap-tap-r" data-vid-next aria-label="Siguiente tarjeta"></button>
+
+        <div class="sst-vid-overlay sst-recap-overlay">
+          <div class="sst-vid-top">
+            <div class="sst-vid-stories" aria-hidden="true">
+              ${slides.map((_, i) => `<span class="sst-vid-seg ${i === 0 ? 'active' : ''}" data-vid-seg="${i}"></span>`).join('')}
+            </div>
+            <div class="sst-vid-toprow">
+              <span class="sst-vid-tag sst-recap-pill"><span class="sst-vid-eq" aria-hidden="true"><span></span><span></span><span></span></span> Recap Interactivo</span>
+              <span class="sst-vid-counter" data-vid-step>1 / ${slides.length}</span>
+            </div>
           </div>
+
+          <div class="sst-recap-body" data-vid-sub aria-live="polite">
+            <span class="sst-recap-big">${esc(slides[0].big)}</span>
+            <span class="sst-recap-kicker">${esc(slides[0].kicker)}</span>
+            <h3 class="sst-recap-title">${esc(slides[0].title)}</h3>
+            <p class="sst-recap-text">${esc(slides[0].text)}</p>
+          </div>
+
+          <div class="sst-recap-hint" aria-hidden="true">← Toca izquierda · Toca derecha o desliza →</div>
         </div>
-        <button type="button" class="sst-vid-bigplay" data-vid-toggle aria-label="Reproducir micro-video">▶</button>
+        <button type="button" class="sst-vid-bigplay sst-recap-play" data-vid-toggle aria-label="Reproducir Recap con voz">▶</button>
       </div>
       <div class="sst-vid-bar">
         <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-vid-toggle>▶ Reproducir</button>
+        <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-vid-prev title="Anterior">⏮</button>
+        <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-vid-next title="Siguiente">⏭</button>
         <div class="sst-vid-track"><span class="sst-vid-fill" data-vid-fill></span></div>
-        <span class="iui-xs iui-muted" data-vid-step>1 / ${slides.length}</span>
+        <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-vid-speed title="Velocidad">1x</button>
         <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-vid-mute aria-label="Silenciar o activar voz">🔊 Voz</button>
       </div>
       <script type="application/json" data-vid-slides>${JSON.stringify(slides).replace(/</g, '\\u003c')}</script>
@@ -1382,6 +1718,15 @@ let activeVidTimer = null;
 
 function stopSpeech() {
   try { window.speechSynthesis?.cancel(); } catch { /* noop */ }
+}
+
+function pickSpanishVoice() {
+  try {
+    const voices = window.speechSynthesis?.getVoices() || [];
+    return voices.find((v) => /^es[-_](CO|419|MX|US)/i.test(v.lang)) || voices.find((v) => /^es/i.test(v.lang)) || null;
+  } catch {
+    return null;
+  }
 }
 
 export function bindModuleVideos(scope) {
@@ -1401,17 +1746,36 @@ export function bindModuleVideos(scope) {
     const bigPlay = card.querySelector('.sst-vid-bigplay');
     const barToggle = card.querySelector('.sst-vid-bar [data-vid-toggle]');
     const muteBtn = card.querySelector('[data-vid-mute]');
+    const speedBtn = card.querySelector('[data-vid-speed]');
+    const segs = [...card.querySelectorAll('[data-vid-seg]')];
 
     let playing = false;
     let muted = false;
-    let idx = 0;
+    let rate = 1.0;
+    let cur = 0;
 
     const renderSlide = (i) => {
       const s = slides[i];
       if (!s) return;
-      if (sub) sub.innerHTML = `<strong>${esc(s.title)}</strong><p>${esc(s.text)}</p>`;
+      cur = i;
+      card.dataset.recapTheme = String(i % 4);
+      if (sub) {
+        sub.innerHTML = `
+          <span class="sst-recap-big">${esc(s.big || `0${i + 1}`)}</span>
+          <span class="sst-recap-kicker">${esc(s.kicker || `IDEA ${i + 1}`)}</span>
+          <h3 class="sst-recap-title">${esc(s.title)}</h3>
+          <p class="sst-recap-text">${esc(s.text)}</p>`;
+        sub.classList.remove('sst-vid-fade');
+        void sub.offsetWidth;
+        sub.classList.add('sst-vid-fade');
+      }
       if (fill) fill.style.width = `${Math.round(((i + 1) / slides.length) * 100)}%`;
       if (stepEl) stepEl.textContent = `${i + 1} / ${slides.length}`;
+      segs.forEach((seg, k) => {
+        seg.classList.toggle('active', k === i);
+        seg.classList.toggle('done', k < i);
+      });
+      card.dataset.ken = String(i % 4);
     };
 
     const stop = () => {
@@ -1423,32 +1787,36 @@ export function bindModuleVideos(scope) {
       if (barToggle) barToggle.textContent = '▶ Reproducir';
     };
 
-    const playNext = () => {
-      if (!playing) return;
-      if (idx >= slides.length) {
-        idx = 0;
+    window.addEventListener('hashchange', stop, { once: true });
+
+    const playAt = (startIdx) => {
+      if (startIdx >= slides.length) {
         stop();
+        renderSlide(0);
         return;
       }
-      renderSlide(idx);
-      const s = slides[idx];
+      const target = Math.max(0, startIdx);
+      renderSlide(target);
+      const s = slides[target];
       const text = `${s.title}. ${s.text}`;
-      idx++;
+      const nextIdx = target + 1;
 
       if (!muted && 'speechSynthesis' in window) {
         stopSpeech();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'es-CO';
-        u.rate = 1.02;
+        const voice = pickSpanishVoice();
+        u.lang = voice?.lang || 'es-CO';
+        if (voice) u.voice = voice;
+        u.rate = rate;
         u.onend = () => {
-          if (playing) activeVidTimer = setTimeout(playNext, 650);
+          if (playing && cur === target) activeVidTimer = setTimeout(() => playAt(nextIdx), 550);
         };
         u.onerror = () => {
-          if (playing) activeVidTimer = setTimeout(playNext, 5000);
+          if (playing && cur === target) activeVidTimer = setTimeout(() => playAt(nextIdx), 4500);
         };
         window.speechSynthesis.speak(u);
       } else {
-        activeVidTimer = setTimeout(playNext, 5000);
+        activeVidTimer = setTimeout(() => { if (playing && cur === target) playAt(nextIdx); }, Math.round(4800 / rate));
       }
     };
 
@@ -1461,10 +1829,34 @@ export function bindModuleVideos(scope) {
           card.classList.add('is-playing');
           if (bigPlay) bigPlay.hidden = true;
           if (barToggle) barToggle.textContent = '⏸ Pausar';
-          if (idx >= slides.length) idx = 0;
-          playNext();
+          playAt(cur >= slides.length ? 0 : cur);
         }
       });
+    });
+
+    card.querySelectorAll('[data-vid-prev]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        clearTimeout(activeVidTimer);
+        stopSpeech();
+        const target = Math.max(0, cur - 1);
+        if (playing) playAt(target);
+        else renderSlide(target);
+      });
+    });
+
+    card.querySelectorAll('[data-vid-next]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        clearTimeout(activeVidTimer);
+        stopSpeech();
+        const target = Math.min(slides.length - 1, cur + 1);
+        if (playing) playAt(target);
+        else renderSlide(target);
+      });
+    });
+
+    speedBtn?.addEventListener('click', () => {
+      rate = rate === 1.0 ? 1.25 : 1.0;
+      speedBtn.textContent = rate === 1.25 ? '1.25x' : '1x';
     });
 
     muteBtn?.addEventListener('click', () => {
@@ -1479,9 +1871,22 @@ export function bindModuleVideos(scope) {
 // =====================================================================
 // MINI-JUEGO RÁPIDO: "¿SEGURO O INSEGURO?" (3 retos por curso)
 // =====================================================================
+// Retos con contenido real del curso (escenarios): una decisión segura y una insegura por situación
+function retosFor(course, start, n) {
+  const all = Array.isArray(course.retos) ? course.retos : [];
+  if (!all.length) return [];
+  const out = [];
+  for (let k = 0; k < Math.min(n, all.length); k++) {
+    const r = all[(start + k) % all.length];
+    out.push({ q: `${r.situation} → ${r.decision}`, safe: r.safe, ans: r.safe, why: r.why });
+  }
+  return out;
+}
+
 export function renderMiniGame(course) {
   const ck = course.checklist || [];
-  const cards = [
+  const real = retosFor(course, 0, 3);
+  const cards = real.length >= 3 ? real : [
     {
       q: ck[0] || `Aplicar el control principal de ${course.title} antes de iniciar la tarea.`,
       safe: true,
@@ -1541,10 +1946,12 @@ export function bindMiniGames(scope) {
 
     let idx = 0;
     let score = 0;
+    let locked = false;
 
     btns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (idx >= cards.length) return;
+        if (locked || idx >= cards.length) return;
+        locked = true;
         const pick = btn.dataset.gameAns === 'true';
         const cur = cards[idx];
         const ok = pick === cur.safe;
@@ -1558,9 +1965,11 @@ export function bindMiniGames(scope) {
         }
 
         if (idx < cards.length) {
+          const nextIdx = idx;
           setTimeout(() => {
-            if (qEl) qEl.textContent = cards[idx].q;
-          }, 900);
+            if (qEl && cards[nextIdx]) qEl.textContent = cards[nextIdx].q;
+            locked = false;
+          }, 850);
         } else {
           btns.forEach((b) => (b.disabled = true));
           if (scoreEl) {
@@ -1569,9 +1978,360 @@ export function bindMiniGames(scope) {
           }
           setTimeout(() => {
             if (qEl) qEl.innerHTML = `<strong>🏆 ¡Reto completado!</strong> Lograste ${score} de ${cards.length} aciertos.`;
-          }, 950);
+          }, 900);
         }
       });
     });
   });
+}
+
+
+// =====================================================================
+// TARJETAS VOLTEABLES (FLASHCARDS) Y ACTIVIDAD DINÁMICA POR MÓDULO (1–12)
+// =====================================================================
+export function renderModuleFlashcards(course, modIndex) {
+  const mod = course.modules[modIndex];
+  if (!mod) return '';
+  const nodes = extractModuleNodes(mod);
+  if (!nodes.length) return '';
+
+  return `
+    <section class="sst-iv-card sst-flash-wrap" data-flash-wrap>
+      <div class="sst-iv-head">
+        <div>
+          <span class="sst-iv-badge" style="--iv-dark:#0f766e;--iv-soft:#ccfbf1;">Tarjetas de memoria · Toca para revelar</span>
+          <h3 class="sst-iv-title">Pon a prueba lo que recuerdas (Módulo ${modIndex + 1})</h3>
+          <p class="sst-iv-sub">Piensa la respuesta antes de tocar cada tarjeta para voltearla y confirmar.</p>
+        </div>
+        <span class="sst-iv-counter" data-flash-count>0 / ${nodes.length} volteadas</span>
+      </div>
+      <div class="sst-flash-grid">
+        ${nodes.map((n, idx) => `
+          <button type="button" class="sst-flash-card" data-flash-card aria-pressed="false">
+            <span class="sst-flash-face sst-flash-front">
+              <span class="sst-flash-kicker">Pregunta rápida ${idx + 1}</span>
+              <strong>¿Qué debes aplicar sobre "${esc(n.title)}"?</strong>
+              <span class="sst-flash-hint">Toca para ver la respuesta ↻</span>
+            </span>
+            <span class="sst-flash-face sst-flash-back">
+              <span class="sst-flash-kicker">✓ Regla clave</span>
+              <p>${esc(n.body)}</p>
+            </span>
+          </button>`).join('')}
+      </div>
+    </section>`;
+}
+
+export function renderModuleActivity(course, modIndex) {
+  const mod = course.modules[modIndex];
+  if (!mod) return '';
+  const slot = modIndex % 5;
+  if (slot === 0) return renderCourseSimulator(course.id);
+  if (slot === 1) {
+    const kps = Array.isArray(mod.keyPoints) ? mod.keyPoints : [];
+    const ck = course.checklist || [];
+    const cards = [
+      {
+        q: kps[0] ? `En "${cleanModTitle(mod.title)}": ${kps[0]}` : (ck[0] || `Aplicar el control clave de ${course.title}.`),
+        safe: true,
+        why: 'Correcto: esta es una regla esencial de seguridad para este módulo.'
+      },
+      {
+        q: `En "${cleanModTitle(mod.title)}", puedes saltarte la verificación si ya conoces el equipo de memoria.`,
+        safe: false,
+        why: 'Inseguro: la confianza excesiva y omitir verificaciones son la causa raíz de los accidentes.'
+      },
+      {
+        q: kps[1] || ck[modIndex % Math.max(1, ck.length)] || 'Detener el trabajo y avisar si cambian las condiciones del área.',
+        safe: true,
+        why: 'Correcto: aplicar este control protege tu vida y la de tus compañeros.'
+      }
+    ];
+    const real = retosFor(course, modIndex * 2, 3);
+    return renderCustomMiniGame(course, real.length >= 3 ? real : cards, `Reto del Módulo ${modIndex + 1}: ¿Seguro o Inseguro?`);
+  }
+  if (slot === 2) return renderModuleFlashcards(course, modIndex);
+  if (slot === 3) return renderFillBlankGame(course, modIndex);
+  return renderSpeedQuizGame(course, modIndex);
+}
+
+// =====================================================================
+// JUEGO NUEVO #1: "COMPLETA LA REGLA DE ORO" (estilo Duolingo)
+// =====================================================================
+function renderFillBlankGame(course, modIndex) {
+  const mod = course.modules[modIndex];
+  const kps = Array.isArray(mod?.keyPoints) ? mod.keyPoints : [];
+  const raw = String(kps[0] || course.checklist?.[0] || 'Verificar los controles de seguridad antes de iniciar la tarea.').replace(/^Control crítico en campo:\s*/i, '').trim();
+  const words = raw.split(/\s+/);
+  // Elegimos una palabra sustantiva de 6+ letras para ocultar
+  let pickIdx = words.findIndex((w, idx) => idx > 1 && /^[a-zA-ZáéíóúñÁÉÍÓÚÑ]{6,}$/.test(w.replace(/[.,;:()"]/g, '')));
+  if (pickIdx < 0) pickIdx = Math.min(words.length - 1, 2);
+  const answer = words[pickIdx].replace(/[.,;:()"]/g, '');
+  const sentence = words.map((w, idx) => (idx === pickIdx ? '______' : w)).join(' ');
+
+  const distractors = ['improvisación', 'velocidad', 'confianza', 'costumbre', 'afán'].filter((d) => d.toLowerCase() !== answer.toLowerCase());
+  const opts = [answer, distractors[modIndex % distractors.length], distractors[(modIndex + 1) % distractors.length]]
+    .sort((a, b) => ((a.length * 3 + a.charCodeAt(0)) % 7) - ((b.length * 3 + b.charCodeAt(0)) % 7));
+
+  return `
+    <section class="sst-iv-card sst-fill-card" data-fill-game data-answer="${esc(answer)}">
+      <div class="sst-iv-head">
+        <div>
+          <span class="sst-iv-badge">Juego · Completa la regla</span>
+          <h3 class="sst-iv-title">Arma la regla de oro del Módulo ${modIndex + 1}</h3>
+          <p class="sst-iv-sub">Toca la ficha correcta para completar la frase de seguridad.</p>
+        </div>
+        <span class="sst-iv-counter" data-fill-badge>1 reto</span>
+      </div>
+      <p class="sst-fill-sentence" data-fill-sent>${esc(sentence).replace('______', '<span class="sst-fill-blank" data-fill-slot>______</span>')}</p>
+      <div class="sst-fill-chips">
+        ${opts.map((o) => `<button type="button" class="sst-fill-chip" data-fill-opt="${esc(o)}">${esc(o)}</button>`).join('')}
+      </div>
+      <div class="sst-game-fb" data-fill-fb aria-live="polite"></div>
+    </section>`;
+}
+
+// =====================================================================
+// JUEGO NUEVO #2: "CONTRARRELOJ 15 s — VERDADERO O FALSO"
+// =====================================================================
+function renderSpeedQuizGame(course, modIndex) {
+  const mod = course.modules[modIndex];
+  const kps = Array.isArray(mod?.keyPoints) ? mod.keyPoints : [];
+  const real = retosFor(course, modIndex * 2 + 1, 2);
+  const items = real.length >= 2 ? real : [
+    {
+      q: kps[0] || `En ${course.title}, siempre se deben verificar los controles críticos antes de empezar.`,
+      ans: true,
+      why: 'Verdadero: esta regla evita accidentes graves en planta.'
+    },
+    {
+      q: `Si tienes experiencia en ${cleanModTitle(mod?.title || course.title)}, puedes omitir el permiso o la verificación cuando haya afán.`,
+      ans: false,
+      why: 'Falso: el afán y el exceso de confianza causan los peores accidentes.'
+    }
+  ];
+
+  return `
+    <section class="sst-iv-card sst-speed-card" data-speed-game>
+      <div class="sst-iv-head">
+        <div>
+          <span class="sst-iv-badge">Juego contrarreloj · 15 s</span>
+          <h3 class="sst-iv-title">⚡ Reflejos SST: ¿Verdadero o Falso?</h3>
+          <p class="sst-iv-sub">Responde rápido antes de que termine la barra de tiempo.</p>
+        </div>
+        <span class="sst-iv-counter" data-speed-badge>15 s</span>
+      </div>
+      <div class="sst-speed-bar"><span class="sst-speed-fill" data-speed-fill style="width:100%;"></span></div>
+      <div class="sst-game-stage" style="margin-top:0.75rem;">
+        <p class="sst-game-q" data-speed-q>${esc(items[0].q)}</p>
+        <div class="sst-game-actions">
+          <button type="button" class="sst-game-btn safe" data-speed-ans="true">✔ VERDADERO</button>
+          <button type="button" class="sst-game-btn unsafe" data-speed-ans="false">✕ FALSO</button>
+        </div>
+        <div class="sst-game-fb" data-speed-fb aria-live="polite"></div>
+      </div>
+      <script type="application/json" data-speed-data>${JSON.stringify(items).replace(/</g, '\\u003c')}</script>
+    </section>`;
+}
+
+export function bindExtraGames(scope) {
+  if (!scope) return;
+
+  // 1. Completa la regla
+  scope.querySelectorAll('[data-fill-game]').forEach((card) => {
+    if (card.dataset.fillBound) return;
+    card.dataset.fillBound = '1';
+    const ans = card.dataset.answer || '';
+    const slot = card.querySelector('[data-fill-slot]');
+    const fb = card.querySelector('[data-fill-fb]');
+    const badge = card.querySelector('[data-fill-badge]');
+    const chips = card.querySelectorAll('[data-fill-opt]');
+
+    chips.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pick = btn.dataset.fillOpt;
+        const ok = pick.toLowerCase() === ans.toLowerCase();
+        haptic(ok ? 20 : 35);
+        if (ok) {
+          if (slot) { slot.textContent = pick; slot.classList.add('ok'); }
+          chips.forEach((b) => (b.disabled = true));
+          btn.classList.add('is-right');
+          if (fb) { fb.className = 'sst-game-fb ok'; fb.innerHTML = '<strong>🏆 ¡Perfecto!</strong> Completaste la regla de oro correctamente.'; }
+          if (badge) { badge.textContent = '✓ Completado'; badge.classList.add('done'); }
+        } else {
+          btn.classList.add('is-wrong');
+          btn.disabled = true;
+          if (fb) { fb.className = 'sst-game-fb bad'; fb.innerHTML = '<strong>✕ Esa palabra no encaja.</strong> Prueba con otra ficha.'; }
+        }
+      });
+    });
+  });
+
+  // 2. Contrarreloj 15 s
+  scope.querySelectorAll('[data-speed-game]').forEach((card) => {
+    if (card.dataset.speedBound) return;
+    card.dataset.speedBound = '1';
+    const dataEl = card.querySelector('[data-speed-data]');
+    if (!dataEl) return;
+    let items = [];
+    try { items = JSON.parse(dataEl.textContent || '[]'); } catch { return; }
+    const qEl = card.querySelector('[data-speed-q]');
+    const fbEl = card.querySelector('[data-speed-fb]');
+    const badge = card.querySelector('[data-speed-badge]');
+    const fill = card.querySelector('[data-speed-fill]');
+    const btns = card.querySelectorAll('[data-speed-ans]');
+
+    let idx = 0;
+    let score = 0;
+    let left = 15;
+    let timer = null;
+    let locked = false;
+
+    const startTimer = () => {
+      if (timer) return;
+      timer = setInterval(() => {
+        left -= 1;
+        if (fill) fill.style.width = `${Math.max(0, Math.round((left / 15) * 100))}%`;
+        if (badge && idx < items.length) badge.textContent = `${Math.max(0, left)} s`;
+        if (left <= 0) {
+          clearInterval(timer);
+          btns.forEach((b) => (b.disabled = true));
+          if (fbEl) { fbEl.className = 'sst-game-fb bad'; fbEl.innerHTML = `<strong>⏱ Tiempo agotado.</strong> Lograste ${score} de ${items.length} aciertos.`; }
+        }
+      }, 1000);
+    };
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (locked || idx >= items.length || left <= 0) return;
+        locked = true;
+        startTimer();
+        const cur = items[idx];
+        const ok = (btn.dataset.speedAns === 'true') === cur.ans;
+        haptic(ok ? 18 : 35);
+        if (ok) score++;
+        idx++;
+        if (fbEl) {
+          fbEl.className = `sst-game-fb ${ok ? 'ok' : 'bad'}`;
+          fbEl.innerHTML = `<strong>${ok ? '⚡ ¡Rápido y correcto!' : '✕ Ojo:'}</strong> ${esc(cur.why)}`;
+        }
+        if (idx < items.length) {
+          const nextIdx = idx;
+          setTimeout(() => { if (qEl && items[nextIdx]) qEl.textContent = items[nextIdx].q; locked = false; }, 750);
+        } else {
+          clearInterval(timer);
+          btns.forEach((b) => (b.disabled = true));
+          if (badge) { badge.textContent = `⚡ ${score}/${items.length} listo`; badge.classList.add('done'); }
+          setTimeout(() => { if (qEl) qEl.innerHTML = `<strong>⚡ ¡Reto contrarreloj superado!</strong> ${score} de ${items.length} aciertos con ${left} s restantes.`; }, 800);
+        }
+      });
+    });
+  });
+}
+
+function cleanModTitle(t) {
+  return String(t || '').replace(/^\d+\.\s*/, '').trim();
+}
+
+function renderCustomMiniGame(course, cards, title) {
+  return `
+    <section class="sst-iv-card sst-game-card" data-minigame data-course="${esc(course.id)}">
+      <div class="sst-iv-head">
+        <div>
+          <span class="sst-iv-badge" style="--iv-dark:#4c1d95;--iv-soft:#ede9fe;">Mini-juego rápido · 30 s</span>
+          <h3 class="sst-iv-title">${esc(title)}</h3>
+          <p class="sst-iv-sub">Toca tu respuesta en cada situación para ganar la medalla del módulo.</p>
+        </div>
+        <span class="sst-iv-counter" data-game-score>0 / ${cards.length} aciertos</span>
+      </div>
+
+      <div class="sst-game-stage" data-game-stage>
+        <p class="sst-game-q" data-game-q>${esc(cards[0].q)}</p>
+        <div class="sst-game-actions">
+          <button type="button" class="sst-game-btn safe" data-game-ans="true">✅ Es SEGURO</button>
+          <button type="button" class="sst-game-btn unsafe" data-game-ans="false">⚠️ Es INSEGURO</button>
+        </div>
+        <div class="sst-game-fb" data-game-fb aria-live="polite"></div>
+      </div>
+
+      <script type="application/json" data-game-data>${JSON.stringify(cards).replace(/</g, '\\u003c')}</script>
+    </section>`;
+}
+
+export function bindFlashcards(scope) {
+  if (!scope) return;
+  scope.querySelectorAll('[data-flash-wrap]').forEach((wrap) => {
+    if (wrap.dataset.flashBound) return;
+    wrap.dataset.flashBound = '1';
+    const cards = [...wrap.querySelectorAll('[data-flash-card]')];
+    const countEl = wrap.querySelector('[data-flash-count]');
+    const flipped = new Set();
+
+    cards.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        const isFlipped = btn.classList.toggle('is-flipped');
+        btn.setAttribute('aria-pressed', isFlipped ? 'true' : 'false');
+        flipped.add(idx);
+        if (countEl) {
+          countEl.textContent = flipped.size >= cards.length
+            ? `✓ ${cards.length} / ${cards.length} dominadas`
+            : `${flipped.size} / ${cards.length} volteadas`;
+          if (flipped.size >= cards.length) countEl.classList.add('done');
+        }
+      });
+    });
+  });
+}
+
+
+// =====================================================================
+// INTERACCIÓN MÓVIL NATIVA: SWIPE CON EL DEDO + VIBRACIÓN HÁPTICA (ANDROID)
+// =====================================================================
+function haptic(ms = 16) {
+  try { navigator.vibrate?.(ms); } catch { /* noop */ }
+}
+
+let mobileGesturesBound = false;
+export function bindMobileInteractivity() {
+  if (mobileGesturesBound || typeof document === 'undefined') return;
+  mobileGesturesBound = true;
+
+  // Vibración háptica suave al tocar cualquier control interactivo
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-iv-pin], [data-iv-node], [data-flash-card], [data-game-ans], [data-seq-idx], [data-sga-idx], [data-nh3-dir], [data-elec-pick]')) {
+      haptic(15);
+    }
+  });
+
+  // Deslizar (Swipe izquierda/derecha) sobre la guía visual del módulo o el micro-video
+  let startX = 0;
+  let startY = 0;
+  let targetCard = null;
+
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    const card = e.target.closest('[data-iv-mod], [data-vid-player]');
+    if (!card) return;
+    targetCard = card;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    if (!targetCard || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    const card = targetCard;
+    targetCard = null;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+
+    haptic(18);
+    if (card.matches('[data-iv-mod]')) {
+      const btn = dx < 0 ? card.querySelector('[data-iv-next]') : card.querySelector('[data-iv-prev]');
+      if (btn && !btn.disabled) btn.click();
+    } else if (card.matches('[data-vid-player]')) {
+      const btn = dx < 0 ? card.querySelector('[data-vid-next]') : card.querySelector('[data-vid-prev]');
+      if (btn) btn.click();
+    }
+  }, { passive: true });
 }

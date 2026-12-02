@@ -26,7 +26,7 @@ export function renderPermitsGuide(container) {
           </div>
           <div style="padding:0.9rem; border:1px solid var(--iui-border); border-radius:0.625rem; background:var(--iui-surface-alt);">
             <strong>2. Tipo de Tarea Crítica</strong>
-            <p class="iui-xs iui-muted" style="margin:0.35rem 0 0;">Trabajo en caliente, Alturas (riesgo de caída de 2,0 m o más, Res. 4272 de 2021), Energías peligrosas (LOTO), Izaje de cargas, Espacios confinados o Químicos.</p>
+            <p class="iui-xs iui-muted" style="margin:0.35rem 0 0;">Trabajo en caliente, Alturas (riesgo de caída de más de 2 m, Res. 4272 de 2021), Energías peligrosas (LOTO), Izaje de cargas, Espacios confinados o Químicos.</p>
           </div>
           <div style="padding:0.9rem; border:1px solid var(--iui-border); border-radius:0.625rem; background:var(--iui-surface-alt);">
             <strong>3. ATS (Paso → Peligro → Control)</strong>

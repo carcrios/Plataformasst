@@ -310,8 +310,71 @@ export const API = {
 
   // ----- Tienda y pagos -----
   async getCatalog() {
+    if (!APP_CONFIG.APPS_SCRIPT_URL) {
+      const demoPrices = {
+        'observador-fuego': 150000, 'sustancias-quimicas': 150000, 'loto-bloqueo': 150000,
+        'trabajo-caliente': 150000, 'aparejador-cargas': 150000, andamiero: 180000,
+        'herramientas-electricas': 150000, 'manejo-amoniaco': 150000, 'manipulacion-alimentos': 180000,
+        'mecanica-basica': 150000, 'aislamiento-energias-avanzado': 170000,
+        'seguridad-soldadura-corte': 150000, 'riesgo-electrico-no-electricistas': 150000,
+        'almacenamiento-apilamiento-cargas': 150000, copasst: 150000,
+        'loto-operarios': 60000, 'comite-convivencia-laboral': 150000
+      };
+      return {
+        ok: true,
+        storeReady: false,
+        courses: COURSES.map((c) => ({ id: c.id, price: demoPrices[c.id] || 150000 })),
+        bundles: [
+          { id: 'paquete-operario-planta', name: 'Paquete Operario de Planta', courses: ['loto-bloqueo', 'trabajo-caliente', 'riesgo-electrico-no-electricistas', 'herramientas-electricas'], percent: 20, total: 600000, finalPrice: 480000 },
+          { id: 'paquete-mantenimiento', name: 'Paquete Mantenimiento Industrial', courses: ['loto-bloqueo', 'mecanica-basica', 'aislamiento-energias-avanzado', 'aparejador-cargas'], percent: 20, total: 620000, finalPrice: 496000 },
+          { id: 'paquete-comites-sst', name: 'Paquete Comités del SG-SST (COPASST y Convivencia)', courses: ['copasst', 'comite-convivencia-laboral'], percent: 20, total: 300000, finalPrice: 240000 }
+        ],
+        volumeTiers: [{ min: 30, percent: 20 }, { min: 10, percent: 10 }],
+        minSeats: 2
+      };
+    }
     const remote = await callAppsScript('getCatalog');
     return remote && remote.ok ? remote : null;
+  },
+
+  // Empresas
+  async previewSeats(payload) {
+    return requireServer('previewSeats', payload);
+  },
+  async createSeatOrder(payload) {
+    return requireServer('createSeatOrder', payload);
+  },
+  async redeemSeat(payload) {
+    return requireServer('redeemSeat', payload);
+  },
+  async companyDashboard() {
+    return requireServer('companyDashboard', {});
+  },
+  async createPqr(payload) {
+    return requireServer('createPqr', payload);
+  },
+  async adminListPqr() {
+    return requireServer('listPqr', {});
+  },
+  async adminAnswerPqr(radicado, respuesta) {
+    return requireServer('answerPqr', { radicado, respuesta });
+  },
+  async adminMetrics() {
+    return requireServer('getMetrics', {});
+  },
+  // Conteo anónimo del embudo (una vez por sesión del navegador para visitas y fichas)
+  track(event, onceKey) {
+    if (!APP_CONFIG.APPS_SCRIPT_URL) return;
+    try {
+      if (onceKey) {
+        const k = 'sst_tr_' + onceKey;
+        if (sessionStorage.getItem(k)) return;
+        sessionStorage.setItem(k, '1');
+      }
+    } catch {
+      /* noop */
+    }
+    callAppsScript('track', { event }).catch(() => {});
   },
 
   async createOrder(payload) {

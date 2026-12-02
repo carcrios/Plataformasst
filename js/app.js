@@ -3,11 +3,12 @@ import { API } from './api.js';
 import { Telemetry } from './telemetry.js';
 import { COURSES, LEGAL_CATEGORIES } from './catalog.js';
 import { esc, fmtCOP, fmtDate, fmtHours, root, toast } from './dom.js';
-import { renderLanding, renderCourseInfo, renderDashboard, renderCourse, renderExam, byId } from './student.js';
+import { renderLanding, renderCourseInfo, renderPlayableDemo, renderDashboard, renderCourse, renderExam, byId } from './student.js';
 import { buildVerifyUrl, generateCertificatePDF } from './certificate.js';
 import { renderStore, renderCheckout, renderPaymentReturn, renderOrders, cartCount } from './store.js';
 import { renderLegal } from './legal.js';
 import { renderPermitsGuide } from './permits-guide.js';
+import { renderCompanyStore, renderRedeem, renderCompanyPanel, renderAbout, renderPqr } from './company.js';
 
 const nav = () => document.getElementById('main-nav');
 const isDemo = () => !APP_CONFIG.APPS_SCRIPT_URL;
@@ -31,8 +32,8 @@ function setNav() {
   const cart = `Tienda${n ? ` <span class="sst-cart-count" aria-label="${n} en el carrito">${n}</span>` : ''}`;
   let links;
   if (isAdmin()) links = [['#catalog', 'Cursos'], ['#admin', 'Administración'], ['#system-ops', 'Sistema']];
-  else if (s) links = [['#catalog', 'Mis cursos'], ['#store', cart], ['#orders', 'Mis compras'], ['#certs', 'Constancias']];
-  else links = [['#catalog', 'Cursos'], ['#store', cart], ['#verify', 'Verificar constancia']];
+  else if (s) links = [['#catalog', 'Mis cursos'], ...(s.isCompanyManager ? [['#empresa', 'Mi empresa']] : []), ['#store', cart], ['#orders', 'Mis compras'], ['#certs', 'Constancias']];
+  else links = [['#catalog', 'Cursos'], ['#empresas', 'Empresas'], ['#permisos', 'Guía de permisos'], ['#store', cart], ['#verify', 'Verificar']];
   const here = '#' + (window.location.hash.replace(/^#/, '').split('/')[0] || 'catalog');
   nav().innerHTML =
     links.map(([href, label]) => `<a href="${href}" class="iui-nav-link${href === here ? ' active' : ''}" ${href === here ? 'aria-current="page"' : ''}>${label}</a>`).join('') +
@@ -42,7 +43,9 @@ function setNav() {
   document.getElementById('btn-logout')?.addEventListener('click', async () => {
     await API.logout();
     toast('Sesión cerrada.');
-    window.location.hash = '#catalog';
+    // Si ya estaba en #catalog no hay cambio de hash: se vuelve a dibujar a mano
+    if (window.location.hash === '#catalog') route();
+    else window.location.hash = '#catalog';
   });
   closeMenu();
 }
@@ -227,11 +230,16 @@ async function renderAdmin() {
   } catch (e) {
     listError = e.message;
   }
+  setTimeout(loadMetrics, 0);
+  setTimeout(loadPqr, 0);
   root().innerHTML = `
     <section>
       <h1 class="iui-h1">Administración</h1>
       ${demoBanner()}
       ${listError ? `<div class="iui-alert iui-alert-warning">No se pudo cargar la lista de alumnos: ${esc(listError)}</div>` : ''}
+      <div class="iui-card" style="margin-bottom:1rem;" id="metrics-card"><h2 class="iui-h3" style="margin-top:0;">Embudo de venta · últimos 30 días</h2><p class="iui-small iui-muted">Cargando…</p></div>
+      ${adminInsightsHtml(users)}
+      <div class="iui-card" style="margin-bottom:1rem;" id="pqr-card"><h2 class="iui-h3" style="margin-top:0;">PQR</h2><p class="iui-small iui-muted">Cargando…</p></div>
       <div class="iui-card" style="margin-bottom:1rem;">
         <h2 class="iui-h3">Registrar alumno</h2>
         <form id="reg-form" class="iui-form">
@@ -317,6 +325,147 @@ async function renderAdmin() {
       }
     })
   );
+}
+
+// ----- PQR radicadas -----
+async function loadPqr() {
+  const box = document.getElementById('pqr-card');
+  if (!box) return;
+  let r;
+  try {
+    r = await API.adminListPqr();
+  } catch (e) {
+    box.innerHTML = `<h2 class="iui-h3" style="margin-top:0;">PQR</h2><p class="iui-small iui-muted">${esc(e.message)}</p>`;
+    return;
+  }
+  const open = r.items.filter((x) => x.estado !== 'RESPONDIDA');
+  const late = (x) => x.estado !== 'RESPONDIDA' && x.vence && Date.parse(x.vence) < Date.now();
+  box.innerHTML = `
+    <h2 class="iui-h3" style="margin-top:0;">PQR · ${open.length} abierta${open.length === 1 ? '' : 's'}${open.some(late) ? ' · <span style="color:#b91c1c;">hay vencidas</span>' : ''}</h2>
+    ${r.items.length ? r.items.slice(0, 30).map((x) => `
+      <details class="sst-pqr" ${x.estado !== 'RESPONDIDA' ? 'open' : ''}>
+        <summary><strong>${esc(x.radicado)}</strong> · ${esc(x.tipo)} · ${esc(x.fullName)} · <span class="sst-st ${x.estado === 'RESPONDIDA' ? 'sst-st-ok' : late(x) ? 'sst-st-idle' : 'sst-st-progress'}">${esc(x.estado)}</span> · vence ${esc(fmtDate(x.vence))}</summary>
+        <p class="iui-small"><strong>${esc(x.asunto)}</strong> — ${esc(x.email)}</p>
+        <p class="iui-small" style="white-space:pre-wrap;">${esc(x.mensaje)}</p>
+        ${x.estado === 'RESPONDIDA'
+          ? `<p class="iui-small" style="white-space:pre-wrap;background:#f0fdf4;padding:0.6rem;border-radius:0.5rem;"><strong>Respuesta (${esc(fmtDate(x.respondidoAt))}):</strong> ${esc(x.respuesta)}</p>`
+          : `<form data-pqr="${esc(x.radicado)}"><textarea class="iui-input" name="respuesta" rows="4" required placeholder="Respuesta que recibirá el usuario por correo"></textarea>
+             <button class="iui-btn iui-btn-primary iui-btn-sm" type="submit" style="margin-top:0.4rem;">Enviar respuesta</button></form>`}
+      </details>`).join('') : '<p class="iui-small iui-muted">No hay solicitudes.</p>'}`;
+  box.querySelectorAll('form[data-pqr]').forEach((f) =>
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await API.adminAnswerPqr(f.dataset.pqr, new FormData(f).get('respuesta'));
+        toast('Respuesta enviada al correo del usuario.', 'success');
+        loadPqr();
+      } catch (ex) {
+        toast(ex.message, 'danger');
+      }
+    })
+  );
+}
+
+// ----- Embudo de venta (conteos anónimos por día) -----
+async function loadMetrics() {
+  const box = document.getElementById('metrics-card');
+  if (!box) return;
+  let m;
+  try {
+    m = await API.adminMetrics();
+  } catch (e) {
+    box.innerHTML = `<h2 class="iui-h3" style="margin-top:0;">Embudo de venta</h2><p class="iui-small iui-muted">${esc(e.message)}</p>`;
+    return;
+  }
+  const t = m.days.reduce((a, d) => ({ visitas: a.visitas + d.visitas, fichas: a.fichas + d.fichas, carrito: a.carrito + d.carrito, checkout: a.checkout + d.checkout, pagos: a.pagos + d.pagos, ventas: a.ventas + d.ventas }), { visitas: 0, fichas: 0, carrito: 0, checkout: 0, pagos: 0, ventas: 0 });
+  const step = (label, n, base) => `<div><strong>${n}</strong><span>${label}</span>${base ? `<em>${base ? Math.round((n / base) * 100) : 0} %</em>` : ''}</div>`;
+  const max = Math.max(1, ...m.days.map((d) => d.visitas));
+  box.innerHTML = `
+    <h2 class="iui-h3" style="margin-top:0;">Embudo de venta · últimos 30 días</h2>
+    <div class="sst-kpis sst-funnel">
+      ${step('Visitas', t.visitas)}${step('Vieron un curso', t.fichas, t.visitas)}${step('Agregaron al carrito', t.carrito, t.visitas)}${step('Fueron a pagar', t.checkout, t.visitas)}${step('Pagos aprobados', t.pagos, t.visitas)}
+      <div><strong>${fmtCOP(t.ventas)}</strong><span>Ventas</span></div>
+    </div>
+    <div class="sst-spark" aria-label="Visitas por día">${m.days.map((d) => `<i title="${esc(d.date)}: ${d.visitas} visitas, ${d.pagos} pagos" style="height:${Math.max(4, Math.round((d.visitas / max) * 100))}%"></i>`).join('')}</div>
+    <p class="iui-xs iui-muted" style="margin:0.5rem 0 0;">Conteos anónimos por día: no se guardan datos personales ni cookies de seguimiento. Los pagos salen de la hoja de pedidos.</p>`;
+}
+
+// ----- Panel de inteligencia comercial y renovaciones -----
+function adminInsightsHtml(users) {
+  const list = Array.isArray(users) ? users : [];
+  const courseCounts = {};
+  const companyCounts = {};
+  const expiring = [];
+  const now = Date.now();
+  const in45d = now + 45 * 86400000;
+  let totalEnrollments = 0;
+
+  list.forEach((u) => {
+    const comp = String(u.company || '').trim();
+    if (comp && !/^independiente$/i.test(comp)) {
+      companyCounts[comp] = (companyCounts[comp] || 0) + 1;
+    }
+    const allowed = Array.isArray(u.allowedCourses) ? u.allowedCourses : [];
+    const expMap = u.courseExpiry && typeof u.courseExpiry === 'object' ? u.courseExpiry : {};
+    allowed.forEach((cid) => {
+      if (cid === '*') return;
+      totalEnrollments++;
+      courseCounts[cid] = (courseCounts[cid] || 0) + 1;
+      const expTs = expMap[cid] ? Date.parse(expMap[cid]) : 0;
+      if (expTs && expTs >= now && expTs <= in45d) {
+        expiring.push({ fullName: u.fullName, email: u.email, company: comp || 'Independiente', course: byId[cid]?.title || cid, expiresAt: expMap[cid] });
+      }
+    });
+  });
+
+  const topCourses = Object.entries(courseCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const topCompanies = Object.entries(companyCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+
+  setTimeout(() => {
+    document.getElementById('btn-export-expiring')?.addEventListener('click', () => {
+      const rows = expiring.length ? expiring : list.map((u) => ({ fullName: u.fullName, email: u.email, company: u.company || 'Independiente', course: (u.allowedCourses || []).join(' | '), expiresAt: '' }));
+      const csv = '\uFEFF' + ['Nombre;Correo;Empresa;Curso;Vencimiento', ...rows.map((r) => [r.fullName, r.email, r.company, r.course, r.expiresAt].map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(';'))].join('\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = expiring.length ? 'renovaciones-45-dias.csv' : 'clientes-academia-sst.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast('Reporte CSV descargado para Excel.', 'success');
+    });
+  }, 0);
+
+  return `
+    <div class="iui-card" style="margin-bottom:1rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+        <div>
+          <h2 class="iui-h3" style="margin:0;">Tablero de decisiones comerciales</h2>
+          <p class="iui-xs iui-muted" style="margin:0.2rem 0 0;">Resumen automático para renovaciones, venta cruzada y priorización de cursos.</p>
+        </div>
+        <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" id="btn-export-expiring">⬇ ${expiring.length ? `Exportar ${expiring.length} por vencer` : 'Exportar clientes (Excel)'}</button>
+      </div>
+      <div class="sst-kpis">
+        <div><strong>${list.length}</strong><span>Alumnos</span></div>
+        <div><strong>${Object.keys(companyCounts).length}</strong><span>Empresas</span></div>
+        <div><strong>${totalEnrollments}</strong><span>Cupos activos</span></div>
+        <div><strong style="color:${expiring.length ? '#b45309' : 'inherit'};">${expiring.length}</strong><span>Vencen en ≤ 45 días</span></div>
+      </div>
+      ${topCourses.length || topCompanies.length ? `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1rem; margin-top:1rem;">
+          <div>
+            <strong class="iui-small">Cursos más demandados</strong>
+            <ul class="iui-xs" style="margin:0.4rem 0 0; padding-left:1.1rem; line-height:1.6;">
+              ${topCourses.length ? topCourses.map(([cid, n]) => `<li>${esc(byId[cid]?.title || cid)}: <strong>${n}</strong></li>`).join('') : '<li class="iui-muted">Sin inscripciones aún.</li>'}
+            </ul>
+          </div>
+          <div>
+            <strong class="iui-small">Empresas con más alumnos (Upsell)</strong>
+            <ul class="iui-xs" style="margin:0.4rem 0 0; padding-left:1.1rem; line-height:1.6;">
+              ${topCompanies.length ? topCompanies.map(([comp, n]) => `<li>${esc(comp)}: <strong>${n} alumno${n === 1 ? '' : 's'}</strong></li>`).join('') : '<li class="iui-muted">Sin empresas registradas aún.</li>'}
+            </ul>
+          </div>
+        </div>` : ''}
+    </div>`;
 }
 
 // ----- Expediente del alumno: talleres y proyecto final -----
@@ -469,7 +618,13 @@ function route() {
   const params = new URLSearchParams(window.location.search);
   if (params.has('id') && !params.has('verify')) return renderPaymentReturn();
 
+  if (name === 'demo') return renderPlayableDemo();
   if (name === 'permisos') return renderPermitsGuide();
+  if (name === 'empresas') return renderCompanyStore();
+  if (name === 'canjear') return renderRedeem();
+  if (name === 'pqr') return renderPqr();
+  if (name === 'nosotros') return renderAbout(APP_CONFIG);
+  if (name === 'empresa') return session() ? renderCompanyPanel() : (window.location.hash = '#login');
   if (name === 'verify') {
     return renderVerify(params.get('verify') || '');
   }
@@ -488,8 +643,12 @@ function route() {
 
   switch (name) {
     case 'login': return renderLogin();
-    case 'catalog': return session() ? renderDashboard() : renderLanding();
-    case 'info': return renderCourseInfo(arg);
+    case 'catalog':
+      if (!session()) API.track('visita', 'visita');
+      return session() ? renderDashboard() : renderLanding();
+    case 'info':
+      API.track('ficha', 'ficha-' + arg);
+      return renderCourseInfo(arg);
     case 'store': return renderStore();
     case 'checkout': return renderCheckout();
     case 'orders': return renderOrders();
@@ -505,6 +664,18 @@ function route() {
 
 function boot() {
   Telemetry.init();
+  // Modo oscuro (ideal para turnos nocturnos)
+  const applyTheme = (dark) => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const tb = document.getElementById('theme-toggle');
+    if (tb) tb.textContent = dark ? '☀️' : '🌙';
+  };
+  try { applyTheme(localStorage.getItem('sst_theme_v1') === 'dark'); } catch { /* noop */ }
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme !== 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('sst_theme_v1', next ? 'dark' : 'light'); } catch { /* noop */ }
+  });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   setNav();
   document.getElementById('menu-btn')?.addEventListener('click', () => {

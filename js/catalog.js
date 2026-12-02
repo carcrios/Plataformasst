@@ -545,6 +545,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "El botón de paro y el mando solo controlan: no aíslan la energía.",
+          "Lo que pudo reenergizar el equipo: otra persona, un automatismo, un temporizador o energía almacenada.",
+          "Lo correcto era aislar en el punto de aislamiento, bloquear con candado personal y verificar energía cero."
         ]
       },
       {
@@ -566,6 +571,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "El riesgo debe estar en la matriz de peligros y tener un procedimiento escrito (Decreto 1072 y Res. 0312).",
+          "Roles diferenciados: quien autoriza, quien aplica el bloqueo (autorizado) y los afectados.",
+          "Una brecha concreta con una acción, un responsable y una fecha."
         ]
       },
       {
@@ -587,6 +597,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Un equipo real, con su ubicación y la tarea concreta que se le hace.",
+          "Todas las energías, no solo la eléctrica: neumática, hidráulica, gravedad, resortes, térmica, química.",
+          "Dónde queda energía almacenada: acumuladores, cilindros, cargas elevadas, capacitores, piezas calientes."
         ]
       },
       {
@@ -608,6 +623,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Un dispositivo específico para cada punto: seccionador, breaker, válvula, enchufe.",
+          "Si un punto no admite candado, se instala el dispositivo o se modifica el equipo; la tarjeta sola no basta.",
+          "Candados personales con nombre o foto y una sola llave en poder del trabajador."
         ]
       },
       {
@@ -629,6 +649,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Aviso a operadores y afectados antes de apagar, y apagado con el procedimiento normal.",
+          "Aislar y bloquear cada fuente en orden, con candado y tarjeta en cada punto.",
+          "Liberar la energía residual y verificar energía cero, regresando el mando a apagado después de la prueba."
         ]
       },
       {
@@ -650,6 +675,11 @@ export const COURSES = [
             "help": "",
             "minWords": 15
           }
+        ],
+        "reference": [
+          "Prueba de arranque, manómetros en cero y medición eléctrica según la fuente.",
+          "Antes de retirar: herramientas fuera, guardas puestas, personas fuera de la zona.",
+          "Reenergizar en orden seguro y avisar a los afectados."
         ]
       },
       {
@@ -671,6 +701,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Bloqueo grupal: caja de bloqueo o pinza, con el candado de cada persona que interviene.",
+          "Cambio de turno: el entrante pone su candado antes de que el saliente retire el suyo.",
+          "Contratistas entrenados en el programa de la planta y bajo su autoridad."
         ]
       },
       {
@@ -692,6 +727,11 @@ export const COURSES = [
             "help": "Presupuesto, producción, cultura, contratistas...",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Elementos del programa: política, inventario de equipos, procedimientos específicos, dispositivos, entrenamiento, inspección y contratistas.",
+          "Una prioridad justificada por el riesgo, no por la facilidad.",
+          "Un obstáculo real con una forma concreta de manejarlo."
         ]
       },
       {
@@ -713,6 +753,11 @@ export const COURSES = [
             "help": "Cargos.",
             "minWords": 15
           }
+        ],
+        "reference": [
+          "Cada punto con código, ubicación exacta y dispositivo, igual en el papel y en campo.",
+          "El punto más fácil de olvidar y una forma de evitarlo (etiqueta física, foto, secuencia).",
+          "Elaborarlo y probarlo con el técnico que conoce el equipo y el operador."
         ]
       },
       {
@@ -734,6 +779,11 @@ export const COURSES = [
             "help": "",
             "minWords": 15
           }
+        ],
+        "reference": [
+          "El aislamiento correcto según la energía: válvula con descarga, alivio de presión, doble bloqueo y purga, brida ciega.",
+          "Cómo se libera o se contiene la energía almacenada, incluida la gravedad.",
+          "El dispositivo o la modificación necesaria para hacerlo bien."
         ]
       },
       {
@@ -755,6 +805,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Tareas reales que hoy se hacen \"rápido\" sin LOTO.",
+          "Una medida alternativa con protección equivalente y validada (guarda con interbloqueo, llave atrapada, herramienta).",
+          "Si no hay medida equivalente, LOTO completo planeado dentro de la producción."
         ]
       },
       {
@@ -776,6 +831,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Indicadores medibles: procedimientos vigentes, inspeccionados, personal entrenado, desviaciones cerradas.",
+          "Inspección anual observando una aplicación real, por alguien distinto de quien ejecuta, con registro.",
+          "El supervisor da ejemplo, no pide atajos y planea el tiempo de bloqueo en las paradas."
         ]
       }
     ],
@@ -822,7 +882,546 @@ export const COURSES = [
         "El retiro del bloqueo incluye la revisión del área y el aviso a los afectados.",
         "Un técnico que no conoce el equipo podría seguirlo sin preguntar."
       ]
-    }
+    },
+    "retos": [
+      {
+        "situation": "Vas a revisar una banda transportadora que se atascó. El operador de turno dice que ya apagaste el botón de paro, pero no ves candados en el tablero. Tu compañero te apura: \"es un atasco rápido, no hace falta bloquear\".",
+        "decision": "Pido al operador que espere, aíslo el seccionador, pongo mi candado y mi tarjeta, y verifico energía cero antes de meter las manos.",
+        "safe": true,
+        "why": "Decisión correcta. Aislar, bloquear y verificar protege sin importar cuánto dure la intervención."
+      },
+      {
+        "situation": "Vas a revisar una banda transportadora que se atascó. El operador de turno dice que ya apagaste el botón de paro, pero no ves candados en el tablero. Tu compañero te apura: \"es un atasco rápido, no hace falta bloquear\".",
+        "decision": "Acepto: el botón de paro ya detuvo la banda, así que puedo intervenir.",
+        "safe": false,
+        "why": "Decisión insegura. El botón de paro es un control de mando, no un aislamiento. La banda puede arrancar si alguien la reinicia desde el tablero, que es exactamente lo que pasó en el caso del curso."
+      },
+      {
+        "situation": "Estás en un cambio de turno. Tu compañero que entra aún no tiene su candado puesto en la prensa hidráulica, y tú ya quieres retirar el tuyo para irte.",
+        "decision": "Mantengo mi candado hasta que mi compañero ponga el suyo, y registramos el relevo por escrito.",
+        "safe": true,
+        "why": "Decisión correcta. El relevo ordenado elimina el momento sin protección del cambio de turno."
+      },
+      {
+        "situation": "Estás en un cambio de turno. Tu compañero que entra aún no tiene su candado puesto en la prensa hidráulica, y tú ya quieres retirar el tuyo para irte.",
+        "decision": "Dejo la llave puesta en mi candado para que él lo retire cuando ponga el suyo.",
+        "safe": false,
+        "why": "Decisión insegura. Una llave que circula rompe la regla de una persona, un candado, una llave."
+      },
+      {
+        "situation": "Al verificar energía cero en una prensa, presionas el arranque y nada se mueve. Sin embargo, el manómetro del acumulador hidráulico marca 1.500 psi.",
+        "decision": "Detengo la intervención, descargo el acumulador según el procedimiento y verifico de nuevo que el manómetro marque cero.",
+        "safe": true,
+        "why": "Decisión correcta. La energía residual hidráulica se libera y se mide antes de intervenir."
+      },
+      {
+        "situation": "Al verificar energía cero en una prensa, presionas el arranque y nada se mueve. Sin embargo, el manómetro del acumulador hidráulico marca 1.500 psi.",
+        "decision": "Como la máquina no arrancó, la considero segura y empiezo el mantenimiento.",
+        "safe": false,
+        "why": "Decisión insegura. La presión atrapada puede liberarse al abrir una línea. El equipo no está en energía cero."
+      },
+      {
+        "situation": "Llegan dos técnicos de un contratista a cambiar un reductor en la línea de envasado, que ya está bloqueada por tu equipo con una caja de bloqueo grupal. Dicen que no trajeron candados porque \"la línea ya está bloqueada por ustedes\".",
+        "decision": "Les entrego candados personales controlados, los instruyo y cada uno pone el suyo en la caja antes de empezar.",
+        "safe": true,
+        "why": "Decisión correcta. Cada persona que interviene, sea de la planta o contratista, necesita su propio candado."
+      },
+      {
+        "situation": "Llegan dos técnicos de un contratista a cambiar un reductor en la línea de envasado, que ya está bloqueada por tu equipo con una caja de bloqueo grupal. Dicen que no trajeron candados porque \"la línea ya está bloqueada por ustedes\".",
+        "decision": "Les pido que trabajen solo mientras mi equipo esté presente en la línea, para que estén cubiertos.",
+        "safe": false,
+        "why": "Decisión insegura. La protección no puede depender de que otras personas estén presentes; depende de su propio candado."
+      },
+      {
+        "situation": "Terminaste de ajustar los sensores de una llenadora y necesitas probar si quedaron bien. La máquina está bloqueada y tu compañero sugiere poner un puente en el tablero para energizar solo el sensor sin quitar los candados.",
+        "decision": "Despejo el área, recojo herramientas, retiro los bloqueos según el procedimiento, energizo y pruebo; después vuelvo a bloquear y verificar.",
+        "safe": true,
+        "why": "Decisión correcta. La prueba con energía se hace con una secuencia controlada y el bloqueo se aplica de nuevo antes de seguir trabajando."
+      },
+      {
+        "situation": "Terminaste de ajustar los sensores de una llenadora y necesitas probar si quedaron bien. La máquina está bloqueada y tu compañero sugiere poner un puente en el tablero para energizar solo el sensor sin quitar los candados.",
+        "decision": "Pongo el puente: así la máquina sigue bloqueada mientras pruebo el sensor.",
+        "safe": false,
+        "why": "Decisión insegura. Un puente anula el aislamiento sin que nadie lo sepa: la máquina queda energizada con candados que dan una falsa sensación de seguridad."
+      },
+      {
+        "situation": "Debes cambiar un sello en una prensa hidráulica. Bloqueaste el seccionador de la bomba y el plato superior quedó arriba. Un compañero dice que \"ya no hay energía porque la bomba está bloqueada\".",
+        "decision": "Bajo el plato a su posición inferior o lo calzo con soportes diseñados, alivio la presión, verifico el manómetro en cero y después entro.",
+        "safe": true,
+        "why": "Decisión correcta. La energía hidráulica y la gravedad se controlan aparte del bloqueo eléctrico."
+      },
+      {
+        "situation": "Debes cambiar un sello en una prensa hidráulica. Bloqueaste el seccionador de la bomba y el plato superior quedó arriba. Un compañero dice que \"ya no hay energía porque la bomba está bloqueada\".",
+        "decision": "Pongo un madero cualquiera bajo el plato y entro.",
+        "safe": false,
+        "why": "Decisión insegura. Un calzo improvisado puede ceder; se usan soportes diseñados para esa carga."
+      },
+      {
+        "situation": "Vas a destapar una boquilla en una línea neumática. La válvula de entrada de aire es de bola y ya la cerraste y bloqueaste con candado. El manómetro aguas abajo todavía marca 5 bar.",
+        "decision": "Descargo el aire por la válvula de purga prevista, verifico el manómetro en cero y acciono el mando para confirmar que nada se mueve.",
+        "safe": true,
+        "why": "Decisión correcta. El aire atrapado es energía residual que se libera de forma controlada."
+      },
+      {
+        "situation": "Vas a destapar una boquilla en una línea neumática. La válvula de entrada de aire es de bola y ya la cerraste y bloqueaste con candado. El manómetro aguas abajo todavía marca 5 bar.",
+        "decision": "Aflojo el racor con cuidado para que salga el aire.",
+        "safe": false,
+        "why": "Decisión insegura. El racor puede salir disparado o el cilindro moverse al liberar el aire."
+      },
+      {
+        "situation": "Un operador retira un atasco de la envasadora metiendo la mano con la máquina en pausa, \"como siempre\". No existe un análisis de servicio menor para esa tarea.",
+        "decision": "Detengo la tarea y explico que, sin un análisis aprobado con medidas equivalentes, se aplica LOTO completo. Reporto la situación para analizarla.",
+        "safe": true,
+        "why": "Decisión correcta. El servicio menor solo es excepción si está analizado y aprobado."
+      },
+      {
+        "situation": "Un operador retira un atasco de la envasadora metiendo la mano con la máquina en pausa, \"como siempre\". No existe un análisis de servicio menor para esa tarea.",
+        "decision": "Le pido que lo haga más rápido para estar menos tiempo expuesto.",
+        "safe": false,
+        "why": "Decisión insegura. La rapidez no controla el arranque."
+      },
+      {
+        "situation": "Vas a reparar un taladro de banco que se conecta con enchufe. Lo desconectas y dejas el enchufe en el piso, al otro lado de la mesa, mientras trabajas de espaldas.",
+        "decision": "Mantengo el enchufe bajo mi control exclusivo, a la vista y al alcance, o lo meto en una caja de bloqueo para enchufes con mi candado.",
+        "safe": true,
+        "why": "Decisión correcta. El enchufe vale como aislamiento solo bajo control exclusivo."
+      },
+      {
+        "situation": "Vas a reparar un taladro de banco que se conecta con enchufe. Lo desconectas y dejas el enchufe en el piso, al otro lado de la mesa, mientras trabajas de espaldas.",
+        "decision": "Está bien: el enchufe está fuera del tomacorriente.",
+        "safe": false,
+        "why": "Decisión insegura. Alguien puede conectarlo sin que usted lo vea."
+      },
+      {
+        "situation": "En la inspección anual, observas a un técnico aplicando el procedimiento de una llenadora. El procedimiento no menciona una línea de aire que se instaló el año pasado, y el técnico no la bloquea.",
+        "decision": "Detengo la intervención hasta bloquear la línea, registro la desviación y se actualiza y prueba el procedimiento antes de volver a usarlo.",
+        "safe": true,
+        "why": "Decisión correcta. La inspección sirve para corregir el procedimiento, no solo para registrar."
+      },
+      {
+        "situation": "En la inspección anual, observas a un técnico aplicando el procedimiento de una llenadora. El procedimiento no menciona una línea de aire que se instaló el año pasado, y el técnico no la bloquea.",
+        "decision": "Le digo al técnico que la bloquee esta vez y no cambio el procedimiento.",
+        "safe": false,
+        "why": "Decisión incompleta. El siguiente técnico seguirá el procedimiento desactualizado."
+      }
+    ]
+  },
+  {
+    "id": "loto-operarios",
+    "title": "LOTO para Operarios: Bloqueo Seguro en Palabras Sencillas",
+    "hours": 1,
+    "category": "prevencion_sst",
+    "regulation": "Decreto 1072 de 2015, Res. 0312 de 2019; referencia: OSHA 1910.147",
+    "legalNotice": "Formación teórica básica para operarios y personal afectado. No autoriza a aplicar bloqueos como trabajador autorizado: para eso se requiere el curso completo de LOTO, el entrenamiento práctico en su planta y la autorización de su empresa.",
+    "summary": "Por qué una máquina apagada todavía puede herir, qué significan el candado y la tarjeta, qué debe hacer usted cuando ve una máquina bloqueada, cómo avisar antes de limpiar o destrabar, y qué nunca se hace.",
+    "fieldCase": "Andrés, operario de una envasadora, vio que la máquina se atascó. La detuvo con el botón de paro y metió la mano para sacar un empaque. Un compañero, desde el otro lado, no lo vio y oprimió arrancar. La máquina le atrapó dos dedos.",
+    "checklist": [
+      "Antes de meter la mano en una máquina, pregunto: ¿está bloqueada con candado?",
+      "Si la máquina se atasca, aviso al técnico o al supervisor.",
+      "Nunca toco ni quito un candado o una tarjeta de otra persona.",
+      "No intento arrancar una máquina que tiene candado o tarjeta.",
+      "Respeto la zona cuando están trabajando en una máquina bloqueada.",
+      "Aviso si veo a alguien trabajando en una máquina sin candado.",
+      "Uso solo las herramientas de destrabe que mi empresa aprobó.",
+      "Si tengo duda, no lo hago: pregunto primero."
+    ],
+    "failureAnalysis": "El botón de paro no protege: cualquiera puede volver a arrancar la máquina. Andrés debía avisar al técnico para que la bloqueara con candado, o usar la herramienta y el procedimiento de destrabe que su empresa tiene aprobados.",
+    "onSiteClosure": "En su planta: pídale a su supervisor que le muestre una máquina bloqueada con candado y tarjeta, dónde están los puntos de bloqueo de su máquina y cuál es el procedimiento para destrabarla o limpiarla.",
+    "image": "",
+    "modules": [
+      {
+        "title": "Apagada no es lo mismo que segura",
+        "content": "\n        <p>Muchos accidentes pasan con la máquina <strong>quieta</strong>. La persona cree que está segura porque no se mueve, mete la mano y la máquina arranca.</p>\n        <p><strong>¿Por qué arranca una máquina que estaba quieta?</strong></p>\n        <ul>\n          <li>Otra persona oprime arrancar sin saber que usted está ahí.</li>\n          <li>La máquina tiene un sensor o un temporizador que la pone a andar sola.</li>\n          <li>Queda aire, aceite o resortes con fuerza guardada que mueven una pieza.</li>\n        </ul>\n        <p><strong>El botón de paro no lo protege.</strong> Solo da una orden a la máquina. Cualquiera puede volver a oprimir arrancar.</p>\n        <p>Lo único que lo protege es que la máquina esté <strong>bloqueada</strong>: la energía cortada en su origen y asegurada con un <strong>candado</strong> que solo se puede quitar con una llave.</p>\n        <p>Eso se llama <strong>LOTO</strong>: bloqueo y etiquetado. Lo hacen los técnicos y las personas autorizadas. Usted también tiene un papel muy importante, como verá en este curso.</p>\n      ",
+        "keyPoints": [
+          "Una máquina quieta puede arrancar en cualquier momento.",
+          "El botón de paro no protege: cualquiera puede volver a arrancar.",
+          "Solo protege una máquina bloqueada con candado."
+        ],
+        "practice": {
+          "q": "La máquina está quieta porque oprimieron el botón de paro. ¿Es seguro meter la mano?",
+          "options": [
+            "Sí, porque no se mueve",
+            "No, cualquiera puede volver a arrancarla",
+            "Sí, si es solo un momento"
+          ]
+        }
+      },
+      {
+        "title": "Las energías que lastiman",
+        "content": "\n        <p>Una máquina no solo tiene electricidad. Tiene varias fuerzas que pueden lastimarlo:</p>\n        <ul>\n          <li><strong>Electricidad</strong>: mueve los motores y puede dar una descarga.</li>\n          <li><strong>Aire comprimido</strong>: mueve pistones que golpean o aprietan.</li>\n          <li><strong>Aceite a presión</strong> (hidráulico): mueve prensas con mucha fuerza.</li>\n          <li><strong>Peso</strong>: una pieza levantada puede bajar sola.</li>\n          <li><strong>Calor o vapor</strong>: quema.</li>\n          <li><strong>Resortes y piezas que siguen girando</strong> después de apagar.</li>\n        </ul>\n        <p>Por eso, cuando un técnico bloquea una máquina, no basta con desconectarla. Tiene que cortar <strong>cada energía</strong> y sacar la fuerza que quedó guardada.</p>\n        <p><strong>Ejemplo:</strong> en una selladora, el técnico bloquea la electricidad, cierra el aire y espera a que las mordazas calientes se enfríen. Recién ahí es seguro meter la mano.</p>\n        <p>Usted no tiene que hacer ese bloqueo. Pero sí tiene que saber que <strong>\"desconectado\" no siempre quiere decir \"sin peligro\"</strong>.</p>\n      ",
+        "keyPoints": [
+          "Las máquinas tienen electricidad, aire, aceite, peso, calor y resortes.",
+          "Cada energía se corta y se bloquea por separado.",
+          "Desconectado no siempre quiere decir sin peligro."
+        ],
+        "practice": {
+          "q": "¿Qué energía puede mover un pistón aunque la máquina esté desconectada?",
+          "options": [
+            "La luz de la planta",
+            "Ninguna",
+            "El aire comprimido que quedó guardado"
+          ]
+        }
+      },
+      {
+        "title": "El candado y la tarjeta: qué significan",
+        "content": "\n        <p>Cuando vea un <strong>candado</strong> y una <strong>tarjeta</strong> en una máquina, quiere decir: <strong>\"Hay una persona trabajando aquí. Si la arranca, la puede matar.\"</strong></p>\n        <p><strong>El candado</strong> impide que se encienda. Cada trabajador autorizado tiene el suyo, con su nombre o su foto, y una sola llave que lleva con él.</p>\n        <p><strong>La tarjeta</strong> dice quién puso el bloqueo, cuándo y por qué. Es un aviso. La tarjeta sola no impide nada: por eso siempre va con el candado.</p>\n        <p><strong>A veces verá varios candados en la misma máquina</strong>, colgados de una pinza o de una caja. Quiere decir que hay varias personas trabajando. La máquina solo se puede arrancar cuando la última persona quite el suyo.</p>\n        <p><strong>Reglas que nunca se rompen:</strong></p>\n        <ul>\n          <li>Nunca quite, corte ni abra un candado que no es suyo.</li>\n          <li>Nunca quite una tarjeta.</li>\n          <li>Nunca intente arrancar una máquina con candado o tarjeta, ni \"para probar\".</li>\n          <li>No preste su candado si usted es trabajador autorizado.</li>\n        </ul>\n      ",
+        "keyPoints": [
+          "Candado y tarjeta quieren decir: hay alguien trabajando aquí.",
+          "Varios candados: varias personas; se arranca cuando la última quita el suyo.",
+          "Nunca quite un candado o una tarjeta que no es suya."
+        ],
+        "practice": {
+          "q": "¿Qué quiere decir un candado con tarjeta en una máquina?",
+          "options": [
+            "Que hay una persona trabajando y no se puede arrancar",
+            "Que la máquina está dañada para siempre",
+            "Que está prohibido limpiarla"
+          ]
+        }
+      },
+      {
+        "title": "Cuando la máquina se atasca",
+        "content": "\n        <p>Los atascos son el momento más peligroso para un operario. Hay prisa, la línea está parada y parece que \"solo es un momento\".</p>\n        <p><strong>Lo que NO se hace:</strong></p>\n        <ul>\n          <li>Meter la mano con la máquina solo en pausa o con el botón de paro.</li>\n          <li>Pasar por encima o por debajo de una guarda, o quitarla.</li>\n          <li>Empujar el producto con la mano mientras la máquina se mueve.</li>\n        </ul>\n        <p><strong>Lo que SÍ se hace:</strong></p>\n        <ol>\n          <li>Detenga la máquina.</li>\n          <li>Avise al técnico o al supervisor.</li>\n          <li>Si su empresa tiene un <strong>procedimiento aprobado de destrabe</strong> (con herramienta especial, guarda con seguro o llave), sígalo paso por paso.</li>\n          <li>Si no existe ese procedimiento, la máquina se bloquea con candado antes de meter la mano.</li>\n        </ol>\n        <p><strong>Pregunta de oro:</strong> \"Si alguien oprime arrancar ahora mismo, ¿me puede lastimar?\" Si la respuesta es sí, no meta la mano.</p>\n        <p>Perder cinco minutos de producción no es nada. Perder una mano es para toda la vida.</p>\n      ",
+        "keyPoints": [
+          "En un atasco no se mete la mano con la máquina solo en pausa.",
+          "Se avisa y se sigue el procedimiento de destrabe aprobado, o se bloquea.",
+          "Pregunta de oro: si alguien arranca ahora, ¿me puede lastimar?"
+        ],
+        "practice": {
+          "q": "La envasadora se atascó. ¿Qué hace primero?",
+          "options": [
+            "Saco el empaque rápido con la mano",
+            "Detengo la máquina y aviso al técnico",
+            "Quito la guarda para ver mejor"
+          ]
+        }
+      },
+      {
+        "title": "Limpieza y cambios de formato",
+        "content": "\n        <p>La limpieza y los cambios de formato también exigen meterse en la máquina: retirar piezas, lavar, ajustar guías o cambiar moldes.</p>\n        <p><strong>Antes de limpiar o cambiar formato:</strong></p>\n        <ul>\n          <li>Confirme con el técnico o el supervisor que la máquina está <strong>bloqueada</strong>, y vea el candado.</li>\n          <li>Si usted participa en el trabajo y su empresa lo autoriza, ponga <strong>su propio candado</strong> en la caja o pinza de bloqueo. Así nadie puede arrancar mientras usted está adentro.</li>\n          <li>Espere a que las piezas calientes se enfríen y las que giran se detengan solas.</li>\n        </ul>\n        <p><strong>Durante el trabajo:</strong> mantenga su zona ordenada, no deje herramientas dentro de la máquina y avise si llega alguien nuevo.</p>\n        <p><strong>Al terminar:</strong> retire herramientas y trapos, vuelva a poner las guardas y avise que terminó. El técnico revisa el área antes de quitar el bloqueo.</p>\n        <p><strong>Agua y químicos de limpieza:</strong> nunca lave tableros eléctricos ni motores con manguera. Si un tablero se moja, avise antes de encender.</p>\n      ",
+        "keyPoints": [
+          "Antes de limpiar o cambiar formato, vea el candado puesto.",
+          "Si su empresa lo autoriza, ponga su propio candado mientras está adentro.",
+          "Al terminar: herramientas fuera, guardas puestas y aviso."
+        ],
+        "practice": {
+          "q": "Va a limpiar la llenadora. ¿Qué debe ver antes de meterse?",
+          "options": [
+            "Que esté en modo pausa",
+            "Que el operador del otro turno ya se fue",
+            "El candado de bloqueo puesto"
+          ]
+        }
+      },
+      {
+        "title": "Cuando otros trabajan en su máquina",
+        "content": "\n        <p>Muchas veces el mantenimiento se hace en <strong>su</strong> máquina mientras usted espera. Usted es una <strong>persona afectada</strong>: no aplica el bloqueo, pero lo debe respetar.</p>\n        <p><strong>Lo que le corresponde:</strong></p>\n        <ul>\n          <li>Escuchar el aviso del técnico antes de que bloquee.</li>\n          <li>No intentar arrancar ni \"ayudar\" a probar la máquina.</li>\n          <li>Mantenerse fuera de la zona de trabajo.</li>\n          <li>Esperar el aviso del técnico antes de volver a operar.</li>\n        </ul>\n        <p><strong>Si la máquina parece lista pero todavía tiene candado:</strong> no está lista. Espere.</p>\n        <p><strong>Si el técnico se fue y dejó su candado:</strong> no lo quite y no lo pida a nadie. Avise al supervisor. Solo hay un procedimiento especial, con autorización y verificación, para retirar un candado de una persona ausente.</p>\n        <p><strong>Si alguien le pide arrancar \"para probar\"</strong> mientras hay candados puestos, no lo haga. La prueba la hace el técnico siguiendo su procedimiento.</p>\n      ",
+        "keyPoints": [
+          "Usted es persona afectada: respeta el bloqueo aunque no lo aplique.",
+          "No arranque ni pruebe una máquina con candados puestos.",
+          "Un candado olvidado no se quita: se avisa al supervisor."
+        ],
+        "practice": {
+          "q": "El técnico se fue a almorzar y dejó su candado en la máquina. ¿Qué hace?",
+          "options": [
+            "No lo toco y aviso al supervisor",
+            "Lo corto para seguir produciendo",
+            "Busco la llave en su casillero"
+          ]
+        }
+      },
+      {
+        "title": "Señales de peligro: cuándo parar y avisar",
+        "content": "\n        <p>Usted ve la máquina todos los días. Por eso puede notar algo raro antes que nadie.</p>\n        <p><strong>Pare y avise si ve:</strong></p>\n        <ul>\n          <li>A alguien con la mano o el cuerpo dentro de una máquina <strong>sin candado</strong>.</li>\n          <li>Una guarda quitada, rota o amarrada con alambre.</li>\n          <li>Un candado sin tarjeta o una tarjeta sin candado.</li>\n          <li>Un sensor de seguridad tapado o puenteado para que la máquina \"no se pare\".</li>\n          <li>Ruidos, olores a quemado, fugas de aire o aceite.</li>\n        </ul>\n        <p><strong>Cómo avisar:</strong> diga a la persona que se detenga, con respeto y claro: <em>\"Pare, esa máquina no está bloqueada\"</em>. Después avise al supervisor.</p>\n        <p><strong>Usted tiene derecho a parar</strong> un trabajo que ve peligroso. Hacerlo no es meterse en lo que no le importa: es cuidar la vida de su compañero. Las empresas serias no sancionan a quien avisa a tiempo.</p>\n        <p><strong>Reporte también los casi accidentes:</strong> una máquina que arrancó sola, una mano que casi queda atrapada. Esos reportes evitan el accidente de mañana.</p>\n      ",
+        "keyPoints": [
+          "Pare y avise si alguien trabaja dentro de una máquina sin candado.",
+          "Guardas quitadas o sensores puenteados se reportan de inmediato.",
+          "Usted tiene derecho a parar un trabajo peligroso y a reportar casi accidentes."
+        ],
+        "practice": {
+          "q": "Ve a un compañero metiendo la mano en una máquina sin candado. ¿Qué hace?",
+          "options": [
+            "Nada, no es mi problema",
+            "Le digo que pare y aviso al supervisor",
+            "Espero a ver si termina rápido"
+          ]
+        }
+      },
+      {
+        "title": "Repaso: las 8 reglas del operario",
+        "content": "\n        <p>Lleve estas reglas a su puesto de trabajo:</p>\n        <ol>\n          <li><strong>Apagado no es seguro.</strong> Solo protege el bloqueo con candado.</li>\n          <li><strong>Antes de meter la mano, pregunte:</strong> ¿está bloqueada? ¿Veo el candado?</li>\n          <li><strong>En un atasco, avise.</strong> Siga el procedimiento de destrabe aprobado o espere el bloqueo.</li>\n          <li><strong>Nunca quite un candado o una tarjeta</strong> que no es suya.</li>\n          <li><strong>Nunca arranque una máquina bloqueada</strong>, ni para probar.</li>\n          <li><strong>Para limpiar o cambiar formato</strong>, vea el candado y, si su empresa lo autoriza, ponga el suyo.</li>\n          <li><strong>Al terminar</strong>, herramientas fuera, guardas puestas y aviso al técnico.</li>\n          <li><strong>Si ve peligro, pare y avise.</strong> Es su derecho y su deber.</li>\n        </ol>\n        <p><strong>Lo que este curso no le da:</strong> no lo autoriza a bloquear máquinas como técnico. Si su trabajo lo requiere, su empresa le dará el curso completo de LOTO y el entrenamiento práctico.</p>\n      ",
+        "keyPoints": [
+          "Apagado no es seguro: pregunte siempre por el candado.",
+          "Nunca quite un candado ajeno ni arranque una máquina bloqueada.",
+          "Si ve peligro, pare y avise."
+        ],
+        "practice": {
+          "q": "¿Lo autoriza este curso a bloquear máquinas como técnico?",
+          "options": [
+            "Sí, desde que lo apruebe",
+            "Sí, si su supervisor está de acuerdo",
+            "No, para eso se necesita el curso completo y entrenamiento práctico"
+          ]
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "scenario": "Se atasca una bolsa en la selladora. Su supervisor le dice: \"Sáquela rápido, la línea está parada\".",
+        "options": [
+          "Meto la mano con la máquina en pausa.",
+          "Pido seguir el procedimiento de destrabe o que el técnico la bloquee antes.",
+          "Quito la guarda para alcanzarla mejor."
+        ]
+      },
+      {
+        "scenario": "Llega a su turno y la máquina tiene un candado y una tarjeta. Nadie está trabajando en ella y la producción está atrasada.",
+        "options": [
+          "Aviso al supervisor y espero.",
+          "Quito la tarjeta y arranco.",
+          "Pido a un compañero que corte el candado."
+        ]
+      },
+      {
+        "scenario": "Un técnico le pide que oprima arrancar \"para probar\" mientras él revisa por dentro.",
+        "options": [
+          "Lo oprimo porque él me lo pidió.",
+          "Lo oprimo solo un segundo.",
+          "No lo hago y le recuerdo que la prueba se hace con todos fuera y siguiendo su procedimiento."
+        ]
+      },
+      {
+        "scenario": "Va a lavar la mezcladora. El técnico dice que \"ya la apagó\" pero usted no ve ningún candado.",
+        "options": [
+          "Empiezo a lavar porque ya está apagada.",
+          "Pido que la bloqueen con candado y, si me autorizan, pongo el mío antes de entrar.",
+          "Lavo rápido y salgo."
+        ]
+      },
+      {
+        "scenario": "Ve que la guarda de una banda está amarrada con alambre y abierta para que \"no se pare la máquina\".",
+        "options": [
+          "Aviso al supervisor para que la reparen antes de seguir.",
+          "Trabajo con cuidado de no acercarme.",
+          "Le quito el alambre yo mismo y sigo operando."
+        ]
+      },
+      {
+        "scenario": "Terminó de limpiar la llenadora. Quedó un trapo adentro y la guarda está en el piso. El técnico va a quitar el bloqueo.",
+        "options": [
+          "Dejo así: el técnico revisará.",
+          "Saco el trapo, pongo la guarda y le aviso al técnico que terminé.",
+          "Me voy y que el siguiente turno lo arregle."
+        ]
+      }
+    ],
+    "exam": [
+      {
+        "q": "¿Qué lo protege cuando mete la mano en una máquina?",
+        "options": [
+          "Que esté bloqueada con su candado puesto",
+          "Que esté en pausa desde el panel",
+          "Que el botón de paro esté oprimido"
+        ]
+      },
+      {
+        "q": "¿Por qué una máquina quieta puede arrancar sola?",
+        "options": [
+          "Porque las máquinas viejas siempre fallan",
+          "Por un sensor, un temporizador o alguien",
+          "No puede: si está quieta, es segura"
+        ]
+      },
+      {
+        "q": "¿Cuál de estas es una energía que puede lastimarlo?",
+        "options": [
+          "La luz natural que entra por las ventanas",
+          "El ruido normal de la planta",
+          "El aire de un pistón"
+        ]
+      },
+      {
+        "q": "Una pieza pesada quedó levantada en la máquina. ¿Qué riesgo tiene?",
+        "options": [
+          "Que baje sola por su propio peso",
+          "Ninguno, si la máquina está apagada",
+          "Que haga mucho ruido al bajar"
+        ]
+      },
+      {
+        "q": "¿Qué quiere decir la tarjeta junto al candado?",
+        "options": [
+          "Que la máquina está a la venta",
+          "Quién bloqueó, cuándo y por qué",
+          "El horario de trabajo de la máquina"
+        ]
+      },
+      {
+        "q": "¿La tarjeta sola, sin candado, impide arrancar la máquina?",
+        "options": [
+          "Sí, porque es un aviso oficial",
+          "Sí, si la tarjeta es de color rojo",
+          "No: la tarjeta solo avisa del peligro"
+        ]
+      },
+      {
+        "q": "Hay tres candados en una caja de bloqueo. ¿Cuándo se puede arrancar la máquina?",
+        "options": [
+          "Cuando el último quite el suyo",
+          "Cuando se quite el primer candado",
+          "Cuando lo diga el operador del turno"
+        ]
+      },
+      {
+        "q": "¿Quién puede quitar un candado de bloqueo?",
+        "options": [
+          "Cualquier operario que tenga prisa",
+          "Quien lo puso, o con el procedimiento especial",
+          "El que encuentre una llave igual"
+        ]
+      },
+      {
+        "q": "En un atasco, ¿qué NO se hace?",
+        "options": [
+          "Avisar al técnico o al supervisor",
+          "Seguir el procedimiento de destrabe aprobado",
+          "Meter la mano con la máquina en pausa"
+        ]
+      },
+      {
+        "q": "¿Cuál es la pregunta de oro antes de meter la mano?",
+        "options": [
+          "Si arrancan ya, ¿me lastima?",
+          "¿Cuánto falta para la hora del almuerzo?",
+          "¿La máquina es nueva o es vieja?"
+        ]
+      },
+      {
+        "q": "Antes de limpiar una máquina, ¿qué debe ver?",
+        "options": [
+          "Que la luz del tablero esté apagada",
+          "El candado de bloqueo puesto",
+          "Que el supervisor esté cerca de usted"
+        ]
+      },
+      {
+        "q": "Al terminar la limpieza, ¿qué hace?",
+        "options": [
+          "Me voy rápido para no atrasar la línea",
+          "Arranco la máquina para probarla yo mismo",
+          "Saco herramientas, pongo guardas y aviso"
+        ]
+      },
+      {
+        "q": "Usted es \"persona afectada\". ¿Qué quiere decir?",
+        "options": [
+          "Que debe respetar el bloqueo",
+          "Que tuvo un accidente en la máquina",
+          "Que puede quitar los candados de otros"
+        ]
+      },
+      {
+        "q": "Un técnico olvidó su candado puesto y se fue. ¿Qué hace?",
+        "options": [
+          "Lo corto con una segueta",
+          "No lo toco y aviso al supervisor",
+          "Busco una llave igual en el taller"
+        ]
+      },
+      {
+        "q": "Ve a alguien trabajando dentro de una máquina sin candado. ¿Qué hace?",
+        "options": [
+          "Sigo con mi trabajo, no es mi máquina",
+          "Le tomo una foto para mostrarla después",
+          "Le digo que pare y aviso al supervisor"
+        ]
+      },
+      {
+        "q": "¿Qué le permite hacer este curso?",
+        "options": [
+          "Conocer y respetar el bloqueo, no aplicarlo",
+          "Bloquear cualquier máquina de la planta",
+          "Quitar los candados de otras personas"
+        ]
+      }
+    ],
+    "workshops": [],
+    "project": null,
+    "retos": [
+      {
+        "situation": "Se atasca una bolsa en la selladora. Su supervisor le dice: \"Sáquela rápido, la línea está parada\".",
+        "decision": "Pido seguir el procedimiento de destrabe o que el técnico la bloquee antes.",
+        "safe": true,
+        "why": "Decisión correcta. Cinco minutos de espera no valen una mano."
+      },
+      {
+        "situation": "Se atasca una bolsa en la selladora. Su supervisor le dice: \"Sáquela rápido, la línea está parada\".",
+        "decision": "Meto la mano con la máquina en pausa.",
+        "safe": false,
+        "why": "Decisión insegura. En pausa, la máquina puede arrancar."
+      },
+      {
+        "situation": "Llega a su turno y la máquina tiene un candado y una tarjeta. Nadie está trabajando en ella y la producción está atrasada.",
+        "decision": "Aviso al supervisor y espero.",
+        "safe": true,
+        "why": "Decisión correcta. Un candado solo lo quita quien lo puso, o con el procedimiento especial."
+      },
+      {
+        "situation": "Llega a su turno y la máquina tiene un candado y una tarjeta. Nadie está trabajando en ella y la producción está atrasada.",
+        "decision": "Pido a un compañero que corte el candado.",
+        "safe": false,
+        "why": "Decisión insegura. Nunca se corta un candado ajeno."
+      },
+      {
+        "situation": "Un técnico le pide que oprima arrancar \"para probar\" mientras él revisa por dentro.",
+        "decision": "No lo hago y le recuerdo que la prueba se hace con todos fuera y siguiendo su procedimiento.",
+        "safe": true,
+        "why": "Decisión correcta. Nadie arranca una máquina con personas adentro."
+      },
+      {
+        "situation": "Un técnico le pide que oprima arrancar \"para probar\" mientras él revisa por dentro.",
+        "decision": "Lo oprimo porque él me lo pidió.",
+        "safe": false,
+        "why": "Decisión insegura. Con alguien adentro, arrancar puede matarlo."
+      },
+      {
+        "situation": "Va a lavar la mezcladora. El técnico dice que \"ya la apagó\" pero usted no ve ningún candado.",
+        "decision": "Pido que la bloqueen con candado y, si me autorizan, pongo el mío antes de entrar.",
+        "safe": true,
+        "why": "Decisión correcta. Sin candado no se entra."
+      },
+      {
+        "situation": "Va a lavar la mezcladora. El técnico dice que \"ya la apagó\" pero usted no ve ningún candado.",
+        "decision": "Lavo rápido y salgo.",
+        "safe": false,
+        "why": "Decisión insegura. La rapidez no impide un arranque."
+      },
+      {
+        "situation": "Ve que la guarda de una banda está amarrada con alambre y abierta para que \"no se pare la máquina\".",
+        "decision": "Aviso al supervisor para que la reparen antes de seguir.",
+        "safe": true,
+        "why": "Decisión correcta. Una guarda puenteada es un accidente esperando."
+      },
+      {
+        "situation": "Ve que la guarda de una banda está amarrada con alambre y abierta para que \"no se pare la máquina\".",
+        "decision": "Trabajo con cuidado de no acercarme.",
+        "safe": false,
+        "why": "Decisión insegura. El peligro sigue ahí para todos."
+      },
+      {
+        "situation": "Terminó de limpiar la llenadora. Quedó un trapo adentro y la guarda está en el piso. El técnico va a quitar el bloqueo.",
+        "decision": "Saco el trapo, pongo la guarda y le aviso al técnico que terminé.",
+        "safe": true,
+        "why": "Decisión correcta. Herramientas fuera, guardas puestas y aviso."
+      },
+      {
+        "situation": "Terminó de limpiar la llenadora. Quedó un trapo adentro y la guarda está en el piso. El técnico va a quitar el bloqueo.",
+        "decision": "Me voy y que el siguiente turno lo arregle.",
+        "safe": false,
+        "why": "Decisión insegura. El trapo puede enredarse y la máquina queda sin protección."
+      }
+    ]
   },
   {
     "id": "trabajo-caliente",
@@ -1348,6 +1947,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Todos los trabajos que generan chispa, llama o calor, incluidos pulido y calentamiento.",
+          "Las áreas más peligrosas por sus combustibles, atmósferas o difícil vigilancia.",
+          "Por qué se omite el permiso: presión de tiempo, desconocimiento o un formato poco práctico."
         ]
       },
       {
@@ -1369,6 +1973,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "El responsable del área autoriza después de ir al sitio.",
+          "Un vigía entrenado, con extintor y sin otras tareas.",
+          "Cambios concretos en la asignación de roles para cumplir la NFPA 51B."
         ]
       },
       {
@@ -1390,6 +1999,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Un trabajo real con equipo, lugar y duración.",
+          "Combustibles en 11 metros, también en otros niveles y detrás de muros.",
+          "Primero la alternativa en frío o llevar la pieza al taller."
         ]
       },
       {
@@ -1411,6 +2025,11 @@ export const COURSES = [
             "help": "",
             "minWords": 20
           }
+        ],
+        "reference": [
+          "De dónde pueden venir gases o vapores: tuberías, drenajes, tanques, procesos vecinos.",
+          "Medición en varios puntos, incluidos los bajos, antes y durante el trabajo, con equipo probado.",
+          "Con cualquier lectura por encima de cero se detiene, se busca la fuente y se ventila."
         ]
       },
       {
@@ -1432,6 +2051,11 @@ export const COURSES = [
             "help": "",
             "minWords": 20
           }
+        ],
+        "reference": [
+          "Un recipiente real y lo que contuvo.",
+          "Aislar, vaciar, limpiar, ventilar o inertizar y medir antes de trabajar.",
+          "El riesgo concreto de omitir un paso: explosión por vapores residuales."
         ]
       },
       {
@@ -1453,6 +2077,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Secciones del permiso: área, mediciones, controles, vigía, firmas, vigilancia posterior y cierre.",
+          "Validez limitada a un turno y cierre firmado después de la vigilancia.",
+          "Un formato que se diligencia en el sitio."
         ]
       },
       {
@@ -1474,6 +2103,11 @@ export const COURSES = [
             "help": "",
             "minWords": 20
           }
+        ],
+        "reference": [
+          "Protecciones concretas y su ubicación: mantas, mamparas, sellos, humectación.",
+          "EPP del ejecutante: ropa ignífuga o de algodón, careta con filtro, guantes, botas.",
+          "Condiciones de suspensión: gases, viento, alarma, cambio en el área."
         ]
       },
       {
@@ -1495,6 +2129,11 @@ export const COURSES = [
             "help": "",
             "minWords": 20
           }
+        ],
+        "reference": [
+          "Al menos 60 minutos de vigilancia posterior, revisando otros niveles y el otro lado de muros, y el monitoreo adicional.",
+          "La vigilancia no se acorta por el cambio de turno: se releva en el sitio.",
+          "El cierre lo firma el responsable después de una inspección final."
         ]
       },
       {
@@ -1516,6 +2155,11 @@ export const COURSES = [
             "help": "",
             "minWords": 20
           }
+        ],
+        "reference": [
+          "Paneles, aislamientos, polvo o grasa en ductos ubicados en la planta.",
+          "Controles adicionales: conocer el núcleo, método en frío, retirar núcleo, vigilancia prolongada.",
+          "Averiguar el núcleo por ficha técnica, marca del fabricante o mantenimiento."
         ]
       },
       {
@@ -1537,6 +2181,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Cilindros de pie, asegurados, con capuchón, y oxígeno separado del gas combustible.",
+          "Válvulas antirretroceso y mangueras revisadas, prueba de fugas sin llama.",
+          "Masa conectada cerca de la soldadura para que la corriente no regrese por estructuras."
         ]
       },
       {
@@ -1558,6 +2207,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Un área designada construida y mantenida para soldar.",
+          "Desactivar detectores o rociadores solo de forma autorizada, limitada, compensada y restablecida.",
+          "A los contratistas se les informan los peligros de la planta y trabajan con su permiso."
         ]
       },
       {
@@ -1579,6 +2233,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Preguntas de auditoría que se verifican en campo, no solo en papel.",
+          "Indicadores medibles con una fuente clara.",
+          "Reportar conatos sin miedo: reconocer el reporte y buscar causas en el sistema."
         ]
       }
     ],
@@ -1625,7 +2284,129 @@ export const COURSES = [
         "Incluye el restablecimiento de detectores o rociadores si se desactivaron.",
         "El responsable del área podría decidir con este documento sin preguntar más."
       ]
-    }
+    },
+    "retos": [
+      {
+        "situation": "Debes cortar una tubería con pulidora. El supervisor dice que \"ya está vacía, la usaron con agua la semana pasada\", pero no sabes qué llevaba antes. No hay permiso firmado ni medición.",
+        "decision": "Detengo la tarea, pido el permiso y confirmo qué contuvo la tubería, que esté aislada, limpia y purgada, y que se mida la atmósfera interior antes de cortar.",
+        "safe": true,
+        "why": "Decisión correcta. Preparar y medir la tubería es lo que evita la explosión."
+      },
+      {
+        "situation": "Debes cortar una tubería con pulidora. El supervisor dice que \"ya está vacía, la usaron con agua la semana pasada\", pero no sabes qué llevaba antes. No hay permiso firmado ni medición.",
+        "decision": "Corto con cuidado: si llevaba agua, no hay peligro.",
+        "safe": false,
+        "why": "Decisión insegura. Sin saber qué contuvo, sin aislamiento ni medición, puede haber vapores inflamables, como en el caso del curso."
+      },
+      {
+        "situation": "Estás soldando cerca de una canaleta de cables. Hay una mampara metálica, pero detrás de ella ves cartones de empaque, y el vigía se fue a buscar un repuesto que pidió el mantenimiento.",
+        "decision": "Detengo el trabajo hasta que el vigía regrese y hasta retirar o cubrir con manta ignífuga los cartones y proteger la canaleta.",
+        "safe": true,
+        "why": "Decisión correcta. El trabajo se suspende si el vigía se retira o si aparece combustible sin proteger."
+      },
+      {
+        "situation": "Estás soldando cerca de una canaleta de cables. Hay una mampara metálica, pero detrás de ella ves cartones de empaque, y el vigía se fue a buscar un repuesto que pidió el mantenimiento.",
+        "decision": "Le pido a otro soldador que vigile de reojo mientras él trabaja en su propia tarea.",
+        "safe": false,
+        "why": "Decisión insegura. El vigía debe estar dedicado: alguien ocupado en otra tarea no vigila."
+      },
+      {
+        "situation": "Son las 5:30 p. m. El trabajo terminó y el ejecutante quiere cerrar el permiso de inmediato porque se acaba el turno. El vigía también quiere irse.",
+        "decision": "El vigía permanece el tiempo fijado (al menos 60 minutos), revisa niveles inferiores y superficies calientes, y luego se inspecciona y se cierra el permiso; si se requiere, se gestiona el relevo del vigía.",
+        "safe": true,
+        "why": "Decisión correcta. La vigilancia posterior es parte del trabajo; si alguien se va, debe haber relevo."
+      },
+      {
+        "situation": "Son las 5:30 p. m. El trabajo terminó y el ejecutante quiere cerrar el permiso de inmediato porque se acaba el turno. El vigía también quiere irse.",
+        "decision": "Cerramos el permiso: el equipo ya está apagado.",
+        "safe": false,
+        "why": "Decisión insegura. Muchos incendios empiezan después del trabajo, con escorias que arden sin llama durante largo rato."
+      },
+      {
+        "situation": "Al medir antes de soldar un soporte cerca de un foso de drenaje, el detector marca 0 % LEL a la altura de la cintura, pero no has medido dentro del foso, donde llegan residuos del área de solventes.",
+        "decision": "Mido también dentro del foso y en los puntos bajos, porque los vapores de solventes suelen ser más pesados que el aire.",
+        "safe": true,
+        "why": "Decisión correcta. Hay que medir en varios puntos y alturas, especialmente en fosos y drenajes."
+      },
+      {
+        "situation": "Al medir antes de soldar un soporte cerca de un foso de drenaje, el detector marca 0 % LEL a la altura de la cintura, pero no has medido dentro del foso, donde llegan residuos del área de solventes.",
+        "decision": "Tapo el foso con una lámina y empiezo, así las chispas no entran.",
+        "safe": false,
+        "why": "Decisión insegura. Tapar no elimina los vapores; primero hay que medir y controlar."
+      },
+      {
+        "situation": "Llevas veinte minutos soldando con el permiso en regla. En el área vecina, otro equipo empieza a limpiar un tanque con un solvente y se siente el olor.",
+        "decision": "Detengo el trabajo, aviso a quien autorizó el permiso y espero a que se vuelva a evaluar y medir el área antes de continuar.",
+        "safe": true,
+        "why": "Decisión correcta. Un cambio de condiciones suspende el permiso hasta una nueva evaluación."
+      },
+      {
+        "situation": "Llevas veinte minutos soldando con el permiso en regla. En el área vecina, otro equipo empieza a limpiar un tanque con un solvente y se siente el olor.",
+        "decision": "Sigo, porque mi permiso está vigente y firmado.",
+        "safe": false,
+        "why": "Decisión insegura. El permiso se aprobó con otras condiciones; un solvente cercano puede crear una atmósfera inflamable."
+      },
+      {
+        "situation": "Debes soldar un soporte sobre la pared de un cuarto frío hecho con paneles sándwich. Nadie sabe de qué es el núcleo y el supervisor dice que \"es metal, no se quema\".",
+        "decision": "Detengo, averiguo de qué es el núcleo y, si es combustible, buscamos una fijación mecánica o un método en frío.",
+        "safe": true,
+        "why": "Decisión correcta. Primero se conoce el material oculto y se elimina el calor si es posible."
+      },
+      {
+        "situation": "Debes soldar un soporte sobre la pared de un cuarto frío hecho con paneles sándwich. Nadie sabe de qué es el núcleo y el supervisor dice que \"es metal, no se quema\".",
+        "decision": "Sueldo y mojo la lámina con agua al terminar.",
+        "safe": false,
+        "why": "Decisión insegura. El agua sobre la lámina no apaga un núcleo que ya empezó a arder."
+      },
+      {
+        "situation": "Al encender el soplete de oxicorte se oye un silbido y la llama se mete en la boquilla.",
+        "decision": "Cierro primero el oxígeno, luego el gas, y no vuelvo a encender hasta revisar el equipo.",
+        "safe": true,
+        "why": "Decisión correcta. Es un retroceso de llama; se corta el oxígeno y se revisa el equipo."
+      },
+      {
+        "situation": "Al encender el soplete de oxicorte se oye un silbido y la llama se mete en la boquilla.",
+        "decision": "Abro más el gas para que la llama salga.",
+        "safe": false,
+        "why": "Decisión insegura. Puede llevar la llama hacia las mangueras y el cilindro."
+      },
+      {
+        "situation": "Para que el humo de la soldadura no active la alarma, un técnico desactivó los detectores de toda la nave sin avisar a nadie. El trabajo ya terminó.",
+        "decision": "Reporto la situación, se restablecen y verifican los detectores y se registra la desviación para corregir el procedimiento.",
+        "safe": true,
+        "why": "Decisión correcta. Toda desactivación debe ser formal, limitada y restablecida."
+      },
+      {
+        "situation": "Para que el humo de la soldadura no active la alarma, un técnico desactivó los detectores de toda la nave sin avisar a nadie. El trabajo ya terminó.",
+        "decision": "No es mi responsabilidad: los detectores son del área de mantenimiento.",
+        "safe": false,
+        "why": "Decisión insegura. Se debe reportar de inmediato para restablecerlos."
+      },
+      {
+        "situation": "Un contratista llega a soldar una baranda con su propio permiso de trabajo, firmado por su empresa. No ha hablado con el responsable del área.",
+        "decision": "No empieza hasta tener el permiso de la planta firmado por el responsable del área, después de evaluar el sitio juntos.",
+        "safe": true,
+        "why": "Decisión correcta. El contratista trabaja con el permiso de la planta y bajo su autoridad."
+      },
+      {
+        "situation": "Un contratista llega a soldar una baranda con su propio permiso de trabajo, firmado por su empresa. No ha hablado con el responsable del área.",
+        "decision": "Lo dejo empezar: ya tiene permiso.",
+        "safe": false,
+        "why": "Decisión insegura. No conoce los peligros del área ni tiene el permiso de la planta."
+      },
+      {
+        "situation": "En una parada de planta, dos contratistas sueldan en la misma estructura: uno en el piso superior y otro justo debajo, donde hay estibas de cartón.",
+        "decision": "Detengo y coordino: se retiran los combustibles de abajo, se sellan las aberturas, se asigna vigía en ambos niveles y se secuencian los trabajos.",
+        "safe": true,
+        "why": "Decisión correcta. En las paradas se coordinan los frentes para que la chispa de uno no caiga en el área del otro."
+      },
+      {
+        "situation": "En una parada de planta, dos contratistas sueldan en la misma estructura: uno en el piso superior y otro justo debajo, donde hay estibas de cartón.",
+        "decision": "Pongo un extintor adicional abajo y que sigan.",
+        "safe": false,
+        "why": "Decisión incompleta. Faltan retirar el cartón, sellar aberturas y coordinar los frentes."
+      }
+    ]
   },
   {
     "id": "observador-fuego",
@@ -2151,6 +2932,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Combustibles reales de la planta y dónde están.",
+          "Por qué una chispa puede encender ese material (tamaño, forma, polvo, vapores).",
+          "La forma de propagación: conducción, convección, radiación o contacto directo."
         ]
       },
       {
@@ -2172,6 +2958,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "El tipo de cada extintor y la clase de fuego que cubre.",
+          "Si corresponden a los combustibles del área.",
+          "El agente que nunca se usa en esa área (por ejemplo, agua en fuegos eléctricos o de aceite)."
         ]
       },
       {
@@ -2193,6 +2984,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Un trabajo real con su lugar y equipo.",
+          "La autoridad para detener el trabajo sin importar el cargo del ejecutante.",
+          "Ninguna otra tarea mientras vigila."
         ]
       },
       {
@@ -2214,6 +3010,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Combustibles en 11 metros, en otros niveles y al otro lado de muros.",
+          "Inspección del extintor: presión, sello, manguera, recarga vigente y tipo adecuado.",
+          "Una ubicación desde la que ve toda la zona de chispas."
         ]
       },
       {
@@ -2235,6 +3036,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Hacia dónde van las chispas y los puntos críticos que vigilará.",
+          "Situaciones que detienen el trabajo: humo, combustibles nuevos, gases, viento.",
+          "Si el ejecutante no se detiene: insistir con la señal acordada, avisar al responsable del área."
         ]
       },
       {
@@ -2256,6 +3062,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Pasos: alarma, posición con salida a la espalda, quitar el seguro, apuntar a la base, apretar y barrer.",
+          "Cuándo evacuar: fuego grande, humo denso, sin salida o extintor vacío.",
+          "Una forma concreta de practicar en la empresa."
         ]
       },
       {
@@ -2277,6 +3088,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Al menos 60 minutos, revisando todos los lugares, incluidos otros niveles y el otro lado.",
+          "Relevo en el sitio si cambia el turno.",
+          "Qué informa al cerrar: lo que vio, conatos, cambios en el área."
         ]
       },
       {
@@ -2298,6 +3114,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Ruta de evacuación y punto de encuentro del área.",
+          "Quemadura: agua a temperatura ambiente 10 a 20 minutos, sin hielo ni cremas, y ayuda médica.",
+          "Ropa en llamas: detenerse, tirarse al piso y rodar, o cubrir con manta."
         ]
       },
       {
@@ -2319,6 +3140,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Qué sistemas fijos hay y cómo confirma que están en servicio.",
+          "Dónde está el pulsador, a quién llama y qué dice: dónde, qué se quema, si hay personas.",
+          "Con detectores desactivados, vigilancia continua sin ninguna distracción."
         ]
       },
       {
@@ -2340,6 +3166,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Señal de alto acordada que funcione con careta y ruido.",
+          "Relevo en el sitio, explicando zonas, extintor, pulsador y tiempo restante.",
+          "Radio probado antes de empezar si está en otro nivel."
         ]
       },
       {
@@ -2361,6 +3192,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "EPP del vigía: ropa adecuada, protección visual con filtro, auditiva y respiratoria si aplica.",
+          "No mirar el arco sin filtro y ubicarse fuera del humo.",
+          "Riesgos de su ubicación (altura, cargas, tránsito) y cómo controlarlos."
         ]
       },
       {
@@ -2382,6 +3218,11 @@ export const COURSES = [
             "help": "",
             "minWords": 25
           }
+        ],
+        "reference": [
+          "Lugares donde el fuego puede pasar desapercibido: otro lado de muros, abajo, ductos, paneles.",
+          "Un vigía por cada zona que no se ve desde un solo punto.",
+          "Cómo detecta el fuego latente: olor, humo leve, decoloración, calor o termómetro infrarrojo."
         ]
       }
     ],
@@ -2428,7 +3269,129 @@ export const COURSES = [
         "Indica dónde está la alarma, qué se dice al reportar y cuándo se evacúa.",
         "Un vigía que no conoce el área podría seguirlo sin preguntar."
       ]
-    }
+    },
+    "retos": [
+      {
+        "situation": "Estás de vigía en un corte con pulidora. El soldador te pide que sostengas una lámina mientras él termina, porque \"son solo dos minutos\" y su ayudante se fue a almorzar.",
+        "decision": "Le digo que no puedo dejar de vigilar y le propongo detener el corte hasta que regrese su ayudante o llegue otra persona.",
+        "safe": true,
+        "why": "Decisión correcta. La dedicación exclusiva del vigía no se negocia."
+      },
+      {
+        "situation": "Estás de vigía en un corte con pulidora. El soldador te pide que sostengas una lámina mientras él termina, porque \"son solo dos minutos\" y su ayudante se fue a almorzar.",
+        "decision": "Sostengo la lámina: dos minutos no hacen diferencia.",
+        "safe": false,
+        "why": "Decisión insegura. En esos dos minutos nadie vigila las chispas; un conato empieza en segundos."
+      },
+      {
+        "situation": "Terminó el corte. Son las 4:00 p. m., el turno cambia y quieres irte. Recuerdas que hay una rejilla de piso cerca del área y no has bajado a revisar el cuarto de abajo.",
+        "decision": "Bajo a revisar el cuarto inferior, completo el tiempo de vigilancia y, si debo irme, entrego el puesto en persona a otro vigía.",
+        "safe": true,
+        "why": "Decisión correcta. La vigilancia posterior incluye los niveles inferiores y no termina con el cambio de turno."
+      },
+      {
+        "situation": "Terminó el corte. Son las 4:00 p. m., el turno cambia y quieres irte. Recuerdas que hay una rejilla de piso cerca del área y no has bajado a revisar el cuarto de abajo.",
+        "decision": "Le pido al guarda de seguridad que pase por el área cuando haga su ronda.",
+        "safe": false,
+        "why": "Decisión insegura. Una ronda ocasional no reemplaza la vigilancia continua de un vigía capacitado."
+      },
+      {
+        "situation": "Durante la vigilancia ves humo saliendo de una caja de cartón bajo la rejilla. Hay un extintor ABC a tres metros y el soldador sigue trabajando cerca, sin darse cuenta.",
+        "decision": "Hago la señal para detener el trabajo, aviso, tomo el extintor y ataco la base del fuego si sigue siendo pequeño; si crece, doy la alarma y evacúo.",
+        "safe": true,
+        "why": "Decisión correcta. Detener, avisar y actuar sobre el conato con seguridad, sin arriesgarse si crece."
+      },
+      {
+        "situation": "Durante la vigilancia ves humo saliendo de una caja de cartón bajo la rejilla. Hay un extintor ABC a tres metros y el soldador sigue trabajando cerca, sin darse cuenta.",
+        "decision": "Voy a buscar al supervisor para que decida qué hacer.",
+        "safe": false,
+        "why": "Decisión insegura. Mientras buscas al supervisor, el conato puede convertirse en incendio."
+      },
+      {
+        "situation": "Al llegar a tu puesto como vigía, revisas el extintor asignado: el pasador está puesto, pero el sello está roto y el extintor se siente liviano.",
+        "decision": "Aviso y no dejo empezar el trabajo hasta tener un extintor cargado y en buen estado.",
+        "safe": true,
+        "why": "Decisión correcta. Un extintor dudoso se cambia antes de empezar."
+      },
+      {
+        "situation": "Al llegar a tu puesto como vigía, revisas el extintor asignado: el pasador está puesto, pero el sello está roto y el extintor se siente liviano.",
+        "decision": "Empiezo la vigilancia y voy por otro extintor cuando el soldador haga una pausa.",
+        "safe": false,
+        "why": "Decisión insegura. Si el conato ocurre antes de la pausa, no tendrás con qué actuar."
+      },
+      {
+        "situation": "Intentas apagar un fuego en un estante con cartones. Ya vaciaste el extintor, las llamas siguen creciendo y el humo empieza a bajar del techo.",
+        "decision": "Salgo agachado por la ruta de evacuación, cierro la puerta si puedo, doy la alarma y reporto en el punto de encuentro.",
+        "safe": true,
+        "why": "Decisión correcta. Cuando el extintor no bastó, la prioridad es salir y dar la alarma."
+      },
+      {
+        "situation": "Intentas apagar un fuego en un estante con cartones. Ya vaciaste el extintor, las llamas siguen creciendo y el humo empieza a bajar del techo.",
+        "decision": "Voy por otro extintor al fondo de la bodega y vuelvo a intentarlo.",
+        "safe": false,
+        "why": "Decisión insegura. Con el fuego creciendo y el humo bajando, seguir combatiendo pone tu vida en riesgo."
+      },
+      {
+        "situation": "Estás de vigía y los detectores del área fueron desactivados para el trabajo. Te llega un mensaje urgente al celular de un familiar.",
+        "decision": "Pido detener el trabajo, atiendo el mensaje y retomamos cuando vuelvo a vigilar con atención completa.",
+        "safe": true,
+        "why": "Decisión correcta. Si el vigía debe atender otra cosa, el trabajo se detiene."
+      },
+      {
+        "situation": "Estás de vigía y los detectores del área fueron desactivados para el trabajo. Te llega un mensaje urgente al celular de un familiar.",
+        "decision": "Le pido al soldador que vigile mientras tanto.",
+        "safe": false,
+        "why": "Decisión insegura. El soldador con careta no puede vigilar su propia área de chispas."
+      },
+      {
+        "situation": "Ves humo saliendo de una bandeja de cartón cerca del trabajo. El extintor está a tu lado y nadie más lo ha visto.",
+        "decision": "Doy la señal de alto, aviso a la brigada o pido a alguien que dé la alarma y ataco el fuego con el extintor.",
+        "safe": true,
+        "why": "Decisión correcta. Alarma temprana y ataque inmediato al conato."
+      },
+      {
+        "situation": "Ves humo saliendo de una bandeja de cartón cerca del trabajo. El extintor está a tu lado y nadie más lo ha visto.",
+        "decision": "Intento apagarlo yo solo y aviso solo si no logro apagarlo.",
+        "safe": false,
+        "why": "Decisión insegura. Si el extintor no basta, se perdieron minutos valiosos."
+      },
+      {
+        "situation": "El soldador trabaja en un piso de rejilla y abajo hay una zona de empaque con cartón. Eres el único vigía, arriba junto al soldador.",
+        "decision": "Pido detener el trabajo hasta que se cubra la rejilla, se retire o proteja el cartón y haya un vigía abajo.",
+        "safe": true,
+        "why": "Decisión correcta. Cada zona de riesgo necesita un vigía que la vea."
+      },
+      {
+        "situation": "El soldador trabaja en un piso de rejilla y abajo hay una zona de empaque con cartón. Eres el único vigía, arriba junto al soldador.",
+        "decision": "Pongo un extintor abajo y sigo vigilando arriba.",
+        "safe": false,
+        "why": "Decisión incompleta. Un extintor sin vigía no detecta ni apaga nada."
+      },
+      {
+        "situation": "Durante la vigilancia posterior, notas con el dorso de la mano que un panel sándwich cerca del trabajo se siente cada vez más caliente, aunque no ves humo.",
+        "decision": "Informo de inmediato, pido apoyo de la brigada para revisar el panel y extiendo la vigilancia.",
+        "safe": true,
+        "why": "Decisión correcta. Una temperatura que sube es señal de fuego latente."
+      },
+      {
+        "situation": "Durante la vigilancia posterior, notas con el dorso de la mano que un panel sándwich cerca del trabajo se siente cada vez más caliente, aunque no ves humo.",
+        "decision": "No hay humo, así que cierro el permiso a la hora prevista.",
+        "safe": false,
+        "why": "Decisión insegura. Un panel que se calienta puede tener el núcleo ardiendo por dentro."
+      },
+      {
+        "situation": "Faltan 20 minutos para terminar la vigilancia posterior y llega tu relevo. Tú debes irte ya.",
+        "decision": "Le explico en el sitio qué zonas vigilar, dónde está el extintor y el pulsador, y cuánto falta; lo anotamos en el permiso.",
+        "safe": true,
+        "why": "Decisión correcta. El relevo se hace en el sitio y se registra."
+      },
+      {
+        "situation": "Faltan 20 minutos para terminar la vigilancia posterior y llega tu relevo. Tú debes irte ya.",
+        "decision": "Cierro el permiso: 40 minutos es suficiente.",
+        "safe": false,
+        "why": "Decisión insegura. La vigilancia posterior es de al menos 60 minutos."
+      }
+    ]
   },
   {
     "id": "sustancias-quimicas",
@@ -2763,7 +3726,69 @@ export const COURSES = [
       }
     ],
     "workshops": [],
-    "project": null
+    "project": null,
+    "retos": [
+      {
+        "situation": "En la bodega hay un bidón de ácido muriático sin etiqueta. Un operario quiere pasar el contenido a una botella de gaseosa vacía para llevarlo a limpiar los pisos de los baños.",
+        "decision": "Le pido que use un recipiente adecuado, compatible y etiquetado con la etiqueta SGA, y reporto el bidón sin etiqueta para identificarlo y rotularlo.",
+        "safe": true,
+        "why": "Decisión correcta. Recipientes adecuados y etiquetados evitan confusiones como la del caso del curso."
+      },
+      {
+        "situation": "En la bodega hay un bidón de ácido muriático sin etiqueta. Un operario quiere pasar el contenido a una botella de gaseosa vacía para llevarlo a limpiar los pisos de los baños.",
+        "decision": "Lo dejo hacerlo, siempre que marque la botella con un marcador.",
+        "safe": false,
+        "why": "Decisión insegura. Un envase de bebida puede confundirse y alguien podría tomar de él."
+      },
+      {
+        "situation": "Se derramó un solvente en el piso del laboratorio. El área huele fuerte, hay un compañero cerca sin guantes y en la mesa de al lado hay una plancha de calentamiento encendida.",
+        "decision": "Aviso, aíslo el área, apago la plancha si puedo hacerlo sin riesgo, ventilo, me pongo la protección de la FDS y contengo y absorbo con el kit; si el derrame es grande, evacúo y doy la alarma.",
+        "safe": true,
+        "why": "Decisión correcta. Primero controlar la ignición y la exposición, luego contener con el kit adecuado."
+      },
+      {
+        "situation": "Se derramó un solvente en el piso del laboratorio. El área huele fuerte, hay un compañero cerca sin guantes y en la mesa de al lado hay una plancha de calentamiento encendida.",
+        "decision": "Le echo agua para diluirlo y lo mando al sifón.",
+        "safe": false,
+        "why": "Decisión insegura. El agua puede extender el solvente, y nunca se envía un químico al desagüe."
+      },
+      {
+        "situation": "Vas a almacenar un nuevo producto de limpieza que contiene un ácido. En el único espacio libre del estante, justo al lado, hay galones de hipoclorito de sodio.",
+        "decision": "Consulto la matriz de compatibilidad y lo ubico en otra zona, separado del hipoclorito, con su contención.",
+        "safe": true,
+        "why": "Decisión correcta. La compatibilidad decide dónde se almacena, no el espacio disponible."
+      },
+      {
+        "situation": "Vas a almacenar un nuevo producto de limpieza que contiene un ácido. En el único espacio libre del estante, justo al lado, hay galones de hipoclorito de sodio.",
+        "decision": "Lo pongo ahí, porque los dos son productos de limpieza.",
+        "safe": false,
+        "why": "Decisión insegura. Un derrame podría mezclarlos y liberar gas cloro."
+      },
+      {
+        "situation": "Debes pasar thinner de un tambor metálico de 55 galones a una caneca metálica de 5 galones. El compañero quiere hacerlo directo, inclinando el tambor, en la zona de pintura sin ventilación.",
+        "decision": "Lo hacemos en un lugar ventilado, con bomba manual, bandeja de contención, recipientes conectados a tierra y unidos entre sí, y etiquetamos la caneca.",
+        "safe": true,
+        "why": "Decisión correcta. La puesta a tierra evita chispas por electricidad estática y la bandeja contiene los goteos."
+      },
+      {
+        "situation": "Debes pasar thinner de un tambor metálico de 55 galones a una caneca metálica de 5 galones. El compañero quiere hacerlo directo, inclinando el tambor, en la zona de pintura sin ventilación.",
+        "decision": "Lo hacemos con guantes de tela para no mancharnos.",
+        "safe": false,
+        "why": "Decisión insegura. Los guantes de tela absorben el solvente y lo mantienen contra la piel."
+      },
+      {
+        "situation": "Llega un producto nuevo para desengrasar las máquinas. La ficha de datos de seguridad que lo acompaña está solo en inglés y la etiqueta no tiene pictogramas.",
+        "decision": "Lo apartamos y pedimos al proveedor la etiqueta SGA y la FDS en español antes de usarlo.",
+        "safe": true,
+        "why": "Decisión correcta. La Res. 773 de 2021 exige productos etiquetados según el SGA y FDS en español disponibles."
+      },
+      {
+        "situation": "Llega un producto nuevo para desengrasar las máquinas. La ficha de datos de seguridad que lo acompaña está solo en inglés y la etiqueta no tiene pictogramas.",
+        "decision": "Lo usamos igual: si se vende, debe ser seguro.",
+        "safe": false,
+        "why": "Decisión insegura. Sin la información de peligros en español, nadie sabe qué protección usar ni qué hacer en una emergencia."
+      }
+    ]
   },
   {
     "id": "riesgo-electrico-no-electricistas",
@@ -3098,7 +4123,69 @@ export const COURSES = [
       }
     ],
     "workshops": [],
-    "project": null
+    "project": null,
+    "retos": [
+      {
+        "situation": "En la bodega, el interruptor del circuito de las estanterías se dispara por tercera vez en la mañana. Un compañero quiere abrir el tablero para \"subir el taco\" y revisar qué pasa adentro.",
+        "decision": "Lo detengo: un interruptor que se dispara repetidamente indica una falla. Desconectamos los equipos del circuito y reportamos al electricista.",
+        "safe": true,
+        "why": "Decisión correcta. Un disparo repetido no se insiste: se reporta."
+      },
+      {
+        "situation": "En la bodega, el interruptor del circuito de las estanterías se dispara por tercera vez en la mañana. Un compañero quiere abrir el tablero para \"subir el taco\" y revisar qué pasa adentro.",
+        "decision": "Lo dejo, porque solo va a subir el taco.",
+        "safe": false,
+        "why": "Decisión insegura. Abrir un tablero energizado sin ser calificado puede causar un arco eléctrico, como en el caso del curso."
+      },
+      {
+        "situation": "Un compañero recibe una descarga y sigue agarrando un equipo energizado de 120 V. Otro compañero corre a tirarlo del brazo para separarlo.",
+        "decision": "Lo detengo, corto la energía en la clavija o el interruptor y, si no es posible, lo separamos con un objeto seco no conductor; luego activamos la emergencia.",
+        "safe": true,
+        "why": "Decisión correcta. Primero cortar la energía; nunca tocar a una persona electrizada."
+      },
+      {
+        "situation": "Un compañero recibe una descarga y sigue agarrando un equipo energizado de 120 V. Otro compañero corre a tirarlo del brazo para separarlo.",
+        "decision": "Le echo agua para que suelte el equipo.",
+        "safe": false,
+        "why": "Decisión insegura. El agua conduce la electricidad y empeora la situación."
+      },
+      {
+        "situation": "Una extensión de la bodega tiene un empalme cubierto con cinta aislante. El supervisor dice que \"así funciona bien, déjala\".",
+        "decision": "La retiro de servicio, la marco como dañada y pido una extensión industrial en buen estado.",
+        "safe": true,
+        "why": "Decisión correcta. Una extensión empalmada se reemplaza."
+      },
+      {
+        "situation": "Una extensión de la bodega tiene un empalme cubierto con cinta aislante. El supervisor dice que \"así funciona bien, déjala\".",
+        "decision": "La sigo usando, porque la cinta aísla.",
+        "safe": false,
+        "why": "Decisión insegura. Un empalme con cinta puede calentarse, soltarse o dejar conductores expuestos."
+      },
+      {
+        "situation": "Debes lavar el piso del área de producción con manguera. Al lado hay un motor y una caja de conexiones con la tapa mal ajustada.",
+        "decision": "Pido que el electricista desenergice y proteja el motor y la caja antes de lavar, o lavo esa zona sin chorro directo, según el procedimiento.",
+        "safe": true,
+        "why": "Decisión correcta. El agua y las partes eléctricas expuestas no se mezclan."
+      },
+      {
+        "situation": "Debes lavar el piso del área de producción con manguera. Al lado hay un motor y una caja de conexiones con la tapa mal ajustada.",
+        "decision": "Cubro la caja con una bolsa plástica y lavo normalmente.",
+        "safe": false,
+        "why": "Decisión insegura. Una bolsa no garantiza la protección y la tapa sigue mal ajustada."
+      },
+      {
+        "situation": "Debes llevar una escalera de aluminio de seis metros por el patio. Sobre el camino pasa una línea eléctrica aérea de media tensión.",
+        "decision": "La llevo horizontal, entre dos personas, por una ruta que mantenga la distancia de seguridad con la línea.",
+        "safe": true,
+        "why": "Decisión correcta. Horizontal y lejos de la línea evita el contacto y el arco."
+      },
+      {
+        "situation": "Debes llevar una escalera de aluminio de seis metros por el patio. Sobre el camino pasa una línea eléctrica aérea de media tensión.",
+        "decision": "La llevo vertical para no golpear a nadie.",
+        "safe": false,
+        "why": "Decisión insegura. Una escalera vertical puede acercarse o tocar la línea."
+      }
+    ]
   },
   {
     "id": "herramientas-electricas",
@@ -3433,7 +4520,69 @@ export const COURSES = [
       }
     ],
     "workshops": [],
-    "project": null
+    "project": null,
+    "retos": [
+      {
+        "situation": "Necesitas cortar un perfil con pulidora en un espacio estrecho y la guarda estorba. Un compañero dice que \"la retiras un momento y la pones después\".",
+        "decision": "Busco otra forma de hacer el corte: reubicar la pieza, usar una herramienta más pequeña con su guarda o un método distinto.",
+        "safe": true,
+        "why": "Decisión correcta. La guarda no se retira; se cambia el método o la herramienta."
+      },
+      {
+        "situation": "Necesitas cortar un perfil con pulidora en un espacio estrecho y la guarda estorba. Un compañero dice que \"la retiras un momento y la pones después\".",
+        "decision": "La retiro solo para este corte y la vuelvo a poner.",
+        "safe": false,
+        "why": "Decisión insegura. Sin guarda, un disco que se rompe te alcanza directamente."
+      },
+      {
+        "situation": "Solo hay discos de 7 pulgadas y la pulidora es de 4,5 pulgadas. La velocidad máxima del disco es menor que la de la herramienta. Un compañero sugiere quitar la guarda para que quepa.",
+        "decision": "No lo montamos. Conseguimos el disco del diámetro correcto y con velocidad máxima igual o mayor que la de la herramienta.",
+        "safe": true,
+        "why": "Decisión correcta. Diámetro y velocidad deben coincidir con la herramienta."
+      },
+      {
+        "situation": "Solo hay discos de 7 pulgadas y la pulidora es de 4,5 pulgadas. La velocidad máxima del disco es menor que la de la herramienta. Un compañero sugiere quitar la guarda para que quepa.",
+        "decision": "Lo montamos con la guarda, aunque quede apretado.",
+        "safe": false,
+        "why": "Decisión insegura. El disco sigue siendo de un tamaño y una velocidad incompatibles."
+      },
+      {
+        "situation": "Vas a trabajar con un taladro en una zona de lavado. El tomacorriente no tiene protección diferencial y la extensión tiene un empalme con cinta.",
+        "decision": "Uso una herramienta inalámbrica o pido un circuito o adaptador con protección diferencial y una extensión industrial sin empalmes.",
+        "safe": true,
+        "why": "Decisión correcta. En zonas húmedas la protección diferencial y una extensión en buen estado son indispensables."
+      },
+      {
+        "situation": "Vas a trabajar con un taladro en una zona de lavado. El tomacorriente no tiene protección diferencial y la extensión tiene un empalme con cinta.",
+        "decision": "Trabajo con botas de caucho y sigo.",
+        "safe": false,
+        "why": "Decisión insegura. Las botas no reemplazan la protección diferencial ni corrigen el empalme."
+      },
+      {
+        "situation": "Debes perforar una lámina pequeña con un taladro de banco portátil. Tu compañero propone sostenerla con la mano porque \"es solo un hueco\".",
+        "decision": "La sujeto con una prensa o mordaza antes de perforar.",
+        "safe": true,
+        "why": "Decisión correcta. La pieza sujeta no gira con la broca."
+      },
+      {
+        "situation": "Debes perforar una lámina pequeña con un taladro de banco portátil. Tu compañero propone sostenerla con la mano porque \"es solo un hueco\".",
+        "decision": "La sostengo con la mano y uso una velocidad alta para que termine rápido.",
+        "safe": false,
+        "why": "Decisión insegura. La velocidad alta no evita que la broca se trabe."
+      },
+      {
+        "situation": "Vas a cortar baldosas de cerámica con una pulidora durante toda la mañana en una cocina sin ventilación. No hay agua ni aspiración disponible.",
+        "decision": "Pido un método de corte en húmedo o con aspiración, hago el corte en un lugar ventilado y uso la protección respiratoria adecuada.",
+        "safe": true,
+        "why": "Decisión correcta. Controlar el polvo en la fuente es lo más eficaz."
+      },
+      {
+        "situation": "Vas a cortar baldosas de cerámica con una pulidora durante toda la mañana en una cocina sin ventilación. No hay agua ni aspiración disponible.",
+        "decision": "Corto así y al final barro bien el polvo.",
+        "safe": false,
+        "why": "Decisión insegura. El polvo de sílice causa silicosis y barrer en seco lo esparce."
+      }
+    ]
   },
   {
     "id": "mecanica-basica",
@@ -3768,7 +4917,69 @@ export const COURSES = [
       }
     ],
     "workshops": [],
-    "project": null
+    "project": null,
+    "retos": [
+      {
+        "situation": "Ajustaste la tensión de una correa en V y quieres probar cómo suena el equipo. La guarda de la polea está en el piso, junto a la máquina, y el supervisor te apura.",
+        "decision": "Reinstalo la guarda completa, retiro herramientas, despejo el área y hago la prueba desde el control normal, observando desde un lugar seguro.",
+        "safe": true,
+        "why": "Decisión correcta. Ninguna prueba se hace sin guardas."
+      },
+      {
+        "situation": "Ajustaste la tensión de una correa en V y quieres probar cómo suena el equipo. La guarda de la polea está en el piso, junto a la máquina, y el supervisor te apura.",
+        "decision": "Pruebo rápido sin la guarda y la pongo después.",
+        "safe": false,
+        "why": "Decisión insegura. Así ocurrió el accidente del caso del curso."
+      },
+      {
+        "situation": "Vas a apretar un perno de la base de un motor y no tienes la llave del tamaño exacto. Hay un tubo de un metro en el taller que \"sirve de palanca\" con una llave ajustable.",
+        "decision": "Busco la llave del tamaño correcto y aprieto con la llave de torque al valor del fabricante.",
+        "safe": true,
+        "why": "Decisión correcta. La herramienta correcta y el torque especificado evitan accidentes y daños."
+      },
+      {
+        "situation": "Vas a apretar un perno de la base de un motor y no tienes la llave del tamaño exacto. Hay un tubo de un metro en el taller que \"sirve de palanca\" con una llave ajustable.",
+        "decision": "Aprieto \"a sentimiento\" con la ajustable, lo más fuerte que pueda.",
+        "safe": false,
+        "why": "Decisión insegura. Sin el torque correcto, el perno puede romperse o aflojarse con la vibración."
+      },
+      {
+        "situation": "Un rodamiento hace un ruido agudo y la carcasa está más caliente que de costumbre. El operador dice que \"es normal en esta máquina\" y pide no pararla hasta el fin del turno.",
+        "decision": "Mido con el termómetro infrarrojo desde fuera de la guarda, reporto la condición y se decide la parada según el riesgo.",
+        "safe": true,
+        "why": "Decisión correcta. Se mide sin riesgo, se reporta y se decide con información."
+      },
+      {
+        "situation": "Un rodamiento hace un ruido agudo y la carcasa está más caliente que de costumbre. El operador dice que \"es normal en esta máquina\" y pide no pararla hasta el fin del turno.",
+        "decision": "Lo dejo así porque el operador conoce la máquina.",
+        "safe": false,
+        "why": "Decisión insegura. Un cambio de ruido y temperatura es una señal de falla que puede terminar en una rotura o un incendio."
+      },
+      {
+        "situation": "Debes bajar un motor de 60 kilogramos de una base elevada. Tu compañero propone bajarlo entre los dos, a pulso.",
+        "decision": "Usamos un polipasto o una grúa con eslinga adecuada, dirigimos la carga con cuerda guía y nadie se pone debajo.",
+        "safe": true,
+        "why": "Decisión correcta. Para piezas pesadas, primero ayudas mecánicas."
+      },
+      {
+        "situation": "Debes bajar un motor de 60 kilogramos de una base elevada. Tu compañero propone bajarlo entre los dos, a pulso.",
+        "decision": "Lo empujamos para que caiga sobre unos cartones.",
+        "safe": false,
+        "why": "Decisión insegura. El motor puede rebotar, dañarse o golpear a alguien."
+      },
+      {
+        "situation": "Terminaste una reparación en una banda transportadora. Vas a retirar tu candado, pero no encuentras una llave de 13 mm que usaste dentro de la máquina.",
+        "decision": "Mantengo el bloqueo hasta encontrar la llave o verificar que no está dentro del equipo; luego completo la lista de entrega.",
+        "safe": true,
+        "why": "Decisión correcta. Contar las herramientas antes de entregar evita accidentes."
+      },
+      {
+        "situation": "Terminaste una reparación en una banda transportadora. Vas a retirar tu candado, pero no encuentras una llave de 13 mm que usaste dentro de la máquina.",
+        "decision": "Retiro el candado: ya aparecerá la llave.",
+        "safe": false,
+        "why": "Decisión insegura. Una herramienta olvidada dentro puede ser proyectada o dañar el equipo al arrancar."
+      }
+    ]
   },
   {
     "id": "aislamiento-energias-avanzado",
@@ -4103,7 +5314,69 @@ export const COURSES = [
       }
     ],
     "workshops": [],
-    "project": null
+    "project": null,
+    "retos": [
+      {
+        "situation": "Bloqueaste el motor eléctrico de una prensa hidráulica. Vas a soltar una manguera, pero el manómetro del acumulador marca 1.800 psi.",
+        "decision": "Descargo el acumulador por la válvula prevista según el procedimiento, libero la presión atrapada y verifico cero en los manómetros antes de soltar nada.",
+        "safe": true,
+        "why": "Decisión correcta. La energía almacenada se libera y se verifica antes de abrir."
+      },
+      {
+        "situation": "Bloqueaste el motor eléctrico de una prensa hidráulica. Vas a soltar una manguera, pero el manómetro del acumulador marca 1.800 psi.",
+        "decision": "Suelto la manguera despacio para que la presión salga poco a poco.",
+        "safe": false,
+        "why": "Decisión insegura. Un chorro fino a esa presión puede inyectar aceite en la piel, como en el caso del curso."
+      },
+      {
+        "situation": "Vas a trabajar bajo una compuerta elevada que se sostiene con un cilindro hidráulico. El supervisor dice que \"el cilindro aguanta, no hay que poner nada más\".",
+        "decision": "Bajo la compuerta o instalo los soportes o pasadores de seguridad diseñados para su peso, y luego aíslo el sistema hidráulico.",
+        "safe": true,
+        "why": "Decisión correcta. La energía gravitacional se controla con soportes diseñados para la carga."
+      },
+      {
+        "situation": "Vas a trabajar bajo una compuerta elevada que se sostiene con un cilindro hidráulico. El supervisor dice que \"el cilindro aguanta, no hay que poner nada más\".",
+        "decision": "Pongo un gato hidráulico como apoyo extra.",
+        "safe": false,
+        "why": "Decisión insegura. Un gato no es un soporte de seguridad diseñado para la carga."
+      },
+      {
+        "situation": "Una tubería de vapor debe abrirse para cambiar una válvula. Hay una sola válvula de cierre aguas arriba y el operador dice que \"con eso basta, siempre se ha hecho así\".",
+        "decision": "Pido aplicar doble bloqueo y purga, drenar, esperar a que enfríe y verificar presión y temperatura antes de abrir.",
+        "safe": true,
+        "why": "Decisión correcta. El vapor exige como mínimo doble bloqueo y purga."
+      },
+      {
+        "situation": "Una tubería de vapor debe abrirse para cambiar una válvula. Hay una sola válvula de cierre aguas arriba y el operador dice que \"con eso basta, siempre se ha hecho así\".",
+        "decision": "Cierro la válvula con candado y abro con cuidado.",
+        "safe": false,
+        "why": "Decisión insegura. Si la válvula deja pasar, el vapor saldrá al abrir la brida."
+      },
+      {
+        "situation": "Aplicaste doble bloqueo y purga en una línea de solvente. Después de vaciar lo atrapado, por la purga sigue saliendo un hilo constante de líquido.",
+        "decision": "Detengo el trabajo, informo y busco otro punto de aislamiento o un aislamiento positivo antes de abrir.",
+        "safe": true,
+        "why": "Decisión correcta. Si la purga sigue fluyendo, hay que corregir el aislamiento."
+      },
+      {
+        "situation": "Aplicaste doble bloqueo y purga en una línea de solvente. Después de vaciar lo atrapado, por la purga sigue saliendo un hilo constante de líquido.",
+        "decision": "Cierro la purga para que no se desperdicie solvente.",
+        "safe": false,
+        "why": "Decisión insegura. Cerrar la purga oculta la fuga y deja que el solvente llegue a la zona de trabajo."
+      },
+      {
+        "situation": "El electricista abrió el seccionador de un variador de frecuencia hace un minuto. Tu compañero quiere desconectar los cables del motor de inmediato porque \"ya está apagado\".",
+        "decision": "Esperamos el tiempo de descarga indicado en el variador y que el electricista verifique ausencia de tensión antes de tocar.",
+        "safe": true,
+        "why": "Decisión correcta. Se respeta el tiempo de descarga y se verifica con instrumento."
+      },
+      {
+        "situation": "El electricista abrió el seccionador de un variador de frecuencia hace un minuto. Tu compañero quiere desconectar los cables del motor de inmediato porque \"ya está apagado\".",
+        "decision": "Lo dejo, porque el seccionador está abierto.",
+        "safe": false,
+        "why": "Decisión insegura. Los capacitores del variador conservan tensión durante minutos."
+      }
+    ]
   },
   {
     "id": "seguridad-soldadura-corte",
@@ -4438,7 +5711,69 @@ export const COURSES = [
       }
     ],
     "workshops": [],
-    "project": null
+    "project": null,
+    "retos": [
+      {
+        "situation": "Vas a hacer oxicorte. Tus guantes están engrasados de la tarea anterior, el regulador de oxígeno está a la mano y nadie ha revisado las válvulas antirretroceso.",
+        "decision": "Cambio los guantes por unos limpios, reviso el equipo, verifico las válvulas antirretroceso y hago la prueba de fugas con agua jabonosa antes de abrir.",
+        "safe": true,
+        "why": "Decisión correcta. Sin grasa, con antirretroceso y sin fugas, el equipo se puede usar con seguridad."
+      },
+      {
+        "situation": "Vas a hacer oxicorte. Tus guantes están engrasados de la tarea anterior, el regulador de oxígeno está a la mano y nadie ha revisado las válvulas antirretroceso.",
+        "decision": "Empiezo con cuidado: la grasa es poca y el corte es corto.",
+        "safe": false,
+        "why": "Decisión insegura. Una pequeña cantidad de grasa en contacto con el oxígeno a presión basta para una combustión súbita, como en el caso del curso."
+      },
+      {
+        "situation": "Vas a soldar acero galvanizado en un cuarto pequeño sin ventilación. Tu compañero dice que con el tapabocas de tela es suficiente.",
+        "decision": "Pido extracción localizada o ventilación forzada, retiro el galvanizado de la zona de soldadura si es posible, y uso el respirador adecuado.",
+        "safe": true,
+        "why": "Decisión correcta. Primero eliminar la fuente y extraer el humo; el respirador adecuado completa la protección."
+      },
+      {
+        "situation": "Vas a soldar acero galvanizado en un cuarto pequeño sin ventilación. Tu compañero dice que con el tapabocas de tela es suficiente.",
+        "decision": "Abro la puerta del cuarto y suelo con la cabeza sobre la pieza para ver mejor.",
+        "safe": false,
+        "why": "Decisión insegura. Una puerta abierta no basta y con la cabeza sobre la pieza respiras directamente la columna de humo."
+      },
+      {
+        "situation": "Un compañero suelda con MIG cerca de tu puesto, sin mampara. Tú solo tienes un visor de vidrio común y te molesta el brillo del arco.",
+        "decision": "Le pido que detenga el trabajo hasta instalar una mampara entre los puestos y uso protección ocular adecuada si debo estar cerca.",
+        "safe": true,
+        "why": "Decisión correcta. Las mamparas protegen a quienes trabajan alrededor del arco."
+      },
+      {
+        "situation": "Un compañero suelda con MIG cerca de tu puesto, sin mampara. Tú solo tienes un visor de vidrio común y te molesta el brillo del arco.",
+        "decision": "Sigo trabajando sin mirar directamente el arco.",
+        "safe": false,
+        "why": "Decisión insegura. Los reflejos y la radiación UV pueden causar ojo de arco aunque no mires de frente."
+      },
+      {
+        "situation": "Debes soldar un soporte en el piso de una planta de lavado. El piso está mojado, tus guantes están húmedos por el sudor y la pinza de masa quedó conectada a una baranda a 15 metros del punto de soldadura.",
+        "decision": "Cambio a guantes secos, me aíslo del piso con una base seca, y reubico la pinza de masa lo más cerca posible del punto de soldadura.",
+        "safe": true,
+        "why": "Decisión correcta. Humedad y una masa lejana aumentan el riesgo de choque y de corrientes por caminos no previstos."
+      },
+      {
+        "situation": "Debes soldar un soporte en el piso de una planta de lavado. El piso está mojado, tus guantes están húmedos por el sudor y la pinza de masa quedó conectada a una baranda a 15 metros del punto de soldadura.",
+        "decision": "Me quito los guantes para no sentir la humedad y trabajar más cómodo.",
+        "safe": false,
+        "why": "Decisión insegura. Sin guantes aumentan el riesgo de choque y las quemaduras."
+      },
+      {
+        "situation": "Te piden soldar una pieza junto a una tina de desengrase con solvente clorado. El supervisor dice que es rápido y que la tina está tapada a medias.",
+        "decision": "Pido trasladar la pieza o alejar la tina y ventilar hasta eliminar los vapores, y solo entonces suelo.",
+        "safe": true,
+        "why": "Decisión correcta. No se suelda cerca de solventes clorados."
+      },
+      {
+        "situation": "Te piden soldar una pieza junto a una tina de desengrase con solvente clorado. El supervisor dice que es rápido y que la tina está tapada a medias.",
+        "decision": "Sueldo rápido con buena ventilación.",
+        "safe": false,
+        "why": "Decisión insegura. La radiación del arco descompone los vapores de solventes clorados en fosgeno, muy tóxico."
+      }
+    ]
   },
   {
     "id": "aparejador-cargas",
@@ -4773,7 +6108,69 @@ export const COURSES = [
       }
     ],
     "workshops": [],
-    "project": null
+    "project": null,
+    "retos": [
+      {
+        "situation": "Vas a izar un motor de 2 toneladas. La eslinga sintética pasa por un borde metálico sin protección y las ramas quedan muy abiertas. El operador dice que \"así siempre se ha hecho\".",
+        "decision": "Detengo, pongo cantoneras en los bordes, calculo la tensión con el ángulo real y uso eslingas más largas o un balancín para que las ramas queden a 60° o más.",
+        "safe": true,
+        "why": "Decisión correcta. Proteger bordes y controlar el ángulo evita la sobrecarga y el corte."
+      },
+      {
+        "situation": "Vas a izar un motor de 2 toneladas. La eslinga sintética pasa por un borde metálico sin protección y las ramas quedan muy abiertas. El operador dice que \"así siempre se ha hecho\".",
+        "decision": "Seguimos: la eslinga tiene más capacidad que el motor.",
+        "safe": false,
+        "why": "Decisión insegura. El borde puede cortarla y el ángulo cerrado puede duplicar la tensión, como en el caso del curso."
+      },
+      {
+        "situation": "Durante el izaje, la carga empieza a girar y se acerca a un trabajador que está debajo, mirando la maniobra de cerca.",
+        "decision": "Doy la señal de parada, alejo al trabajador del recorrido y controlamos el giro con los vientos.",
+        "safe": true,
+        "why": "Decisión correcta. Parada, nadie bajo la carga y control con vientos."
+      },
+      {
+        "situation": "Durante el izaje, la carga empieza a girar y se acerca a un trabajador que está debajo, mirando la maniobra de cerca.",
+        "decision": "Le pido al operador que suba más rápido para pasar por encima del trabajador.",
+        "safe": false,
+        "why": "Decisión insegura. Acelerar hace oscilar más la carga y la mantiene sobre la persona."
+      },
+      {
+        "situation": "Una eslinga tiene un corte pequeño en la funda. El supervisor dice que \"el corte es chiquito, todavía sirve para una carga liviana\".",
+        "decision": "La retiro de servicio, la marco y la inutilizo, y uso una eslinga en buen estado.",
+        "safe": true,
+        "why": "Decisión correcta. Una eslinga dañada no se degrada: se retira."
+      },
+      {
+        "situation": "Una eslinga tiene un corte pequeño en la funda. El supervisor dice que \"el corte es chiquito, todavía sirve para una carga liviana\".",
+        "decision": "La uso para la carga liviana de hoy.",
+        "safe": false,
+        "why": "Decisión insegura. Una eslinga dañada no tiene capacidad conocida."
+      },
+      {
+        "situation": "Debes levantar una bomba de 800 kg. No tiene orejas de izaje visibles y un compañero propone amarrar la eslinga a la tubería de descarga de la bomba.",
+        "decision": "Consulto el manual para ubicar los puntos de izaje del fabricante y el centro de gravedad, y hago la prueba de levante.",
+        "safe": true,
+        "why": "Decisión correcta. Se usan los puntos de izaje previstos y se verifica el equilibrio."
+      },
+      {
+        "situation": "Debes levantar una bomba de 800 kg. No tiene orejas de izaje visibles y un compañero propone amarrar la eslinga a la tubería de descarga de la bomba.",
+        "decision": "Uso dos eslingas en canasta por debajo de la base sin revisar el centro de gravedad.",
+        "safe": false,
+        "why": "Decisión incompleta. Sin conocer el centro de gravedad la bomba puede inclinarse o deslizarse."
+      },
+      {
+        "situation": "La grúa móvil está posicionada y la maniobra pasará cerca de una línea eléctrica aérea. Empieza a soplar un viento fuerte y la carga es una lámina grande.",
+        "decision": "Suspendemos la maniobra hasta que el viento esté dentro del límite del fabricante y revisamos las distancias a la línea.",
+        "safe": true,
+        "why": "Decisión correcta. Viento y líneas eléctricas son razones para detener la maniobra."
+      },
+      {
+        "situation": "La grúa móvil está posicionada y la maniobra pasará cerca de una línea eléctrica aérea. Empieza a soplar un viento fuerte y la carga es una lámina grande.",
+        "decision": "Seguimos rápido antes de que el viento empeore.",
+        "safe": false,
+        "why": "Decisión insegura. Una lámina grande con viento puede descontrolarse y acercarse a la línea."
+      }
+    ]
   },
   {
     "id": "almacenamiento-apilamiento-cargas",
@@ -5108,7 +6505,69 @@ export const COURSES = [
       }
     ],
     "workshops": [],
-    "project": null
+    "project": null,
+    "retos": [
+      {
+        "situation": "Ves que un montacargas golpeó el pie de una estantería y lo dejó visiblemente doblado. El operador dice que \"no pasa nada, eso aguanta\" y sigue cargando.",
+        "decision": "Pido detener la carga en esa zona, la señalizo, aviso al supervisor y se evalúa y descarga según la gravedad del daño.",
+        "safe": true,
+        "why": "Decisión correcta. El daño se reporta y la zona no se carga hasta repararla."
+      },
+      {
+        "situation": "Ves que un montacargas golpeó el pie de una estantería y lo dejó visiblemente doblado. El operador dice que \"no pasa nada, eso aguanta\" y sigue cargando.",
+        "decision": "Lo dejo así: el operador conoce el equipo.",
+        "safe": false,
+        "why": "Decisión insegura. Un pie doblado perdió resistencia, como en el caso del curso."
+      },
+      {
+        "situation": "Un compañero necesita una caja del tercer nivel y empieza a subir por los largueros de la estantería para alcanzarla.",
+        "decision": "Lo detengo y usamos una escalera móvil con plataforma o el equipo adecuado.",
+        "safe": true,
+        "why": "Decisión correcta. Nunca se sube por una estantería."
+      },
+      {
+        "situation": "Un compañero necesita una caja del tercer nivel y empieza a subir por los largueros de la estantería para alcanzarla.",
+        "decision": "Le paso una estiba para que se pare encima y alcance mejor.",
+        "safe": false,
+        "why": "Decisión insegura. Una estiba no es una plataforma de trabajo."
+      },
+      {
+        "situation": "Hay una caja muy pesada en la parte superior de una pila en el piso, sobre cajas más livianas que se ven aplastadas. La pila empieza a inclinarse.",
+        "decision": "Alejo a las personas, aviso y rehacemos la pila desde arriba, con lo pesado abajo y las capas trabadas.",
+        "safe": true,
+        "why": "Decisión correcta. La pila inestable se rehace con orden y sin personas cerca."
+      },
+      {
+        "situation": "Hay una caja muy pesada en la parte superior de una pila en el piso, sobre cajas más livianas que se ven aplastadas. La pila empieza a inclinarse.",
+        "decision": "Saco cajas de la base para bajar la altura.",
+        "safe": false,
+        "why": "Decisión insegura. Retirar de la base hace caer la pila."
+      },
+      {
+        "situation": "Tienes que mover a mano 40 bultos de 25 kg desde el piso hasta una mesa. Hay un estibador manual disponible, pero \"es más rápido cargarlos\".",
+        "decision": "Uso el estibador o una mesa elevadora y, si debo levantar, lo hago con buena técnica o entre dos.",
+        "safe": true,
+        "why": "Decisión correcta. Primero las ayudas mecánicas; después, buena técnica."
+      },
+      {
+        "situation": "Tienes que mover a mano 40 bultos de 25 kg desde el piso hasta una mesa. Hay un estibador manual disponible, pero \"es más rápido cargarlos\".",
+        "decision": "Los cargo de dos en dos para terminar antes.",
+        "safe": false,
+        "why": "Decisión insegura. Duplica el peso y supera el límite de referencia."
+      },
+      {
+        "situation": "Para ganar espacio, el supervisor pide apilar cajas hasta tocar el techo, justo debajo de los rociadores, y dejar dos estibas frente al gabinete contra incendio.",
+        "decision": "Explico que se debe respetar el despeje bajo los rociadores y dejar libre el gabinete, y buscamos otra ubicación.",
+        "safe": true,
+        "why": "Decisión correcta. Los rociadores y los equipos de emergencia se mantienen siempre despejados."
+      },
+      {
+        "situation": "Para ganar espacio, el supervisor pide apilar cajas hasta tocar el techo, justo debajo de los rociadores, y dejar dos estibas frente al gabinete contra incendio.",
+        "decision": "Lo hago: es temporal.",
+        "safe": false,
+        "why": "Decisión insegura. Lo \"temporal\" bloquea la protección contra incendio cuando más se necesita."
+      }
+    ]
   },
   {
     "id": "andamiero",
@@ -5443,7 +6902,69 @@ export const COURSES = [
       }
     ],
     "workshops": [],
-    "project": null
+    "project": null,
+    "retos": [
+      {
+        "situation": "Debes armar un andamio de 6 metros sobre tierra blanda. Un compañero propone apoyar los pies sobre ladrillos para \"ganar tiempo\".",
+        "decision": "Compacto o mejoro el terreno, uso durmientes y placas base, y nivelo y aplomo el primer nivel.",
+        "safe": true,
+        "why": "Decisión correcta. La base es lo que sostiene todo el andamio."
+      },
+      {
+        "situation": "Debes armar un andamio de 6 metros sobre tierra blanda. Un compañero propone apoyar los pies sobre ladrillos para \"ganar tiempo\".",
+        "decision": "Acepto los ladrillos porque el andamio no es tan alto.",
+        "safe": false,
+        "why": "Decisión insegura. Los ladrillos se parten o se hunden, como pasó en el caso del curso."
+      },
+      {
+        "situation": "Un trabajador quiere subir rápido a la plataforma trepando por las crucetas exteriores porque la escalera interna está al otro lado del andamio.",
+        "decision": "Le indico que use la escalera interna, con las manos libres y tres puntos de apoyo.",
+        "safe": true,
+        "why": "Decisión correcta. El acceso se hace por los medios diseñados para eso."
+      },
+      {
+        "situation": "Un trabajador quiere subir rápido a la plataforma trepando por las crucetas exteriores porque la escalera interna está al otro lado del andamio.",
+        "decision": "Le pido que suba con una herramienta en la mano para ganar tiempo.",
+        "safe": false,
+        "why": "Decisión insegura. Además de trepar por fuera, pierde los tres puntos de apoyo."
+      },
+      {
+        "situation": "Al revisar el andamio antes de empezar, notas que en un lado de la plataforma falta la baranda intermedia y no hay rodapié. Tiene tarjeta verde de ayer.",
+        "decision": "No lo uso, aviso a la persona competente para que complete las protecciones y vuelva a inspeccionar.",
+        "safe": true,
+        "why": "Decisión correcta. Faltar la baranda intermedia o el rodapié es una condición insegura."
+      },
+      {
+        "situation": "Al revisar el andamio antes de empezar, notas que en un lado de la plataforma falta la baranda intermedia y no hay rodapié. Tiene tarjeta verde de ayer.",
+        "decision": "Lo uso con cuidado de no acercarme a ese lado.",
+        "safe": false,
+        "why": "Decisión insegura. Una persona puede caer por debajo de la baranda superior."
+      },
+      {
+        "situation": "Para pasar un tubo largo, un compañero quiere retirar dos diagonales y un anclaje del andamio \"solo por un momento\".",
+        "decision": "Detengo la tarea y pido a la persona competente una solución que no comprometa la estructura.",
+        "safe": true,
+        "why": "Decisión correcta. Ningún usuario modifica el andamio; la persona competente decide."
+      },
+      {
+        "situation": "Para pasar un tubo largo, un compañero quiere retirar dos diagonales y un anclaje del andamio \"solo por un momento\".",
+        "decision": "Retiro solo el anclaje, que estorba menos.",
+        "safe": false,
+        "why": "Decisión insegura. El anclaje es lo que evita que el andamio se vuelque."
+      },
+      {
+        "situation": "Estás sobre un andamio móvil y necesitas trabajar dos metros más allá. Tu compañero propone empujarlo contigo arriba para no bajar.",
+        "decision": "Bajo con las herramientas, movemos el andamio empujando desde la base, ponemos los frenos y vuelvo a subir.",
+        "safe": true,
+        "why": "Decisión correcta. El andamio móvil nunca se mueve con personas o material arriba."
+      },
+      {
+        "situation": "Estás sobre un andamio móvil y necesitas trabajar dos metros más allá. Tu compañero propone empujarlo contigo arriba para no bajar.",
+        "decision": "Me agarro de la baranda mientras él lo empuja despacio.",
+        "safe": false,
+        "why": "Decisión insegura. Un desnivel o una rueda trabada pueden volcarlo con usted arriba."
+      }
+    ]
   },
   {
     "id": "manejo-amoniaco",
@@ -5778,7 +7299,69 @@ export const COURSES = [
       }
     ],
     "workshops": [],
-    "project": null
+    "project": null,
+    "retos": [
+      {
+        "situation": "En el cuarto de máquinas se siente olor a amoniaco. Un operario quiere entrar a ver de dónde viene y solo tiene el tapabocas de tela del turno.",
+        "decision": "Lo detengo, damos la alarma, evaluamos desde afuera con los detectores y solo entra el equipo de respuesta con la protección adecuada.",
+        "safe": true,
+        "why": "Decisión correcta. Nadie busca una fuga solo ni sin protección respiratoria adecuada."
+      },
+      {
+        "situation": "En el cuarto de máquinas se siente olor a amoniaco. Un operario quiere entrar a ver de dónde viene y solo tiene el tapabocas de tela del turno.",
+        "decision": "Lo dejo entrar rápido, para no perder tiempo en encontrar la fuga.",
+        "safe": false,
+        "why": "Decisión insegura. El tapabocas de tela no protege contra el amoniaco y la concentración es desconocida."
+      },
+      {
+        "situation": "Un trabajador recibe una salpicadura de amoniaco líquido en el antebrazo. Dice que \"no es nada, solo está frío\" y quiere seguir trabajando.",
+        "decision": "Lo llevo a la ducha de emergencia, retiramos la ropa contaminada, lavamos al menos 15 minutos y lo enviamos a valoración médica.",
+        "safe": true,
+        "why": "Decisión correcta. Lavado inmediato y prolongado, y atención médica."
+      },
+      {
+        "situation": "Un trabajador recibe una salpicadura de amoniaco líquido en el antebrazo. Dice que \"no es nada, solo está frío\" y quiere seguir trabajando.",
+        "decision": "Le pongo crema para quemaduras y una venda.",
+        "safe": false,
+        "why": "Decisión insegura. No se aplican cremas; primero se lava con abundante agua."
+      },
+      {
+        "situation": "Debes purgar aceite de un recipiente de baja presión. La válvula de bloqueo no está identificada, no hay procedimiento escrito en el sitio y tu compañero de turno está ocupado en otra área.",
+        "decision": "Espero a tener el procedimiento escrito, la válvula identificada, la protección completa y un segundo operador antes de purgar.",
+        "safe": true,
+        "why": "Decisión correcta. La purga es una tarea de alto riesgo que exige procedimiento, dos personas y protección."
+      },
+      {
+        "situation": "Debes purgar aceite de un recipiente de baja presión. La válvula de bloqueo no está identificada, no hay procedimiento escrito en el sitio y tu compañero de turno está ocupado en otra área.",
+        "decision": "Hago la purga solo con cuidado, como la he hecho otras veces.",
+        "safe": false,
+        "why": "Decisión insegura. Así ocurrió el accidente del caso del curso: sin procedimiento, sin segundo operador y sin la protección requerida."
+      },
+      {
+        "situation": "Suena la alarma alta de amoniaco. Ves una niebla blanca saliendo por una puerta del cuarto de máquinas hacia el parqueadero. La manga de viento indica que el viento va hacia la portería.",
+        "decision": "Me alejo de forma perpendicular al viento, evito la niebla y las zonas bajas, y voy al punto de encuentro ubicado en contra del viento.",
+        "safe": true,
+        "why": "Decisión correcta. Salir perpendicular al viento te saca del recorrido de la nube."
+      },
+      {
+        "situation": "Suena la alarma alta de amoniaco. Ves una niebla blanca saliendo por una puerta del cuarto de máquinas hacia el parqueadero. La manga de viento indica que el viento va hacia la portería.",
+        "decision": "Me refugio en el sótano del edificio de al lado hasta que pase.",
+        "safe": false,
+        "why": "Decisión insegura. La nube fría de amoniaco se acumula en zonas bajas como sótanos y fosos."
+      },
+      {
+        "situation": "Vas a cambiar una válvula en una línea de líquido. Aislaste la sección y bombeaste el amoniaco hasta que el manómetro marcó cero. Diez minutos después, el manómetro vuelve a marcar presión.",
+        "decision": "No abro: informo, reviso si hay líquido atrapado o una válvula que no cierra bien, y repito la evacuación hasta que la presión se mantenga en cero.",
+        "safe": true,
+        "why": "Decisión correcta. La presión debe mantenerse en cero antes de abrir."
+      },
+      {
+        "situation": "Vas a cambiar una válvula en una línea de líquido. Aislaste la sección y bombeaste el amoniaco hasta que el manómetro marcó cero. Diez minutos después, el manómetro vuelve a marcar presión.",
+        "decision": "Abro la brida de una vez, porque ya había estado en cero.",
+        "safe": false,
+        "why": "Decisión insegura. Si la presión sube, hay líquido atrapado o una válvula que pasa; abrir liberaría amoniaco."
+      }
+    ]
   },
   {
     "id": "manipulacion-alimentos",
@@ -6113,7 +7696,69 @@ export const COURSES = [
       }
     ],
     "workshops": [],
-    "project": null
+    "project": null,
+    "retos": [
+      {
+        "situation": "Acabas de cortar pollo crudo y tu compañero te pide que pases la misma tabla y el mismo cuchillo para picar la lechuga de la ensalada.",
+        "decision": "Uso una tabla y un cuchillo del color asignado a verduras, y lavo y desinfecto los que usé con el pollo.",
+        "safe": true,
+        "why": "Decisión correcta. Separar crudos y listos evita la contaminación cruzada."
+      },
+      {
+        "situation": "Acabas de cortar pollo crudo y tu compañero te pide que pases la misma tabla y el mismo cuchillo para picar la lechuga de la ensalada.",
+        "decision": "Los paso enjuagados con agua.",
+        "safe": false,
+        "why": "Decisión insegura. El agua sola no elimina la Salmonella, como en el caso del curso."
+      },
+      {
+        "situation": "Al empezar el turno, el termómetro de la nevera de carnes marca 9 °C. No sabes desde cuándo está así.",
+        "decision": "Lo reporto al supervisor, lo registro y se evalúan los alimentos según el tiempo fuera de temperatura antes de usarlos.",
+        "safe": true,
+        "why": "Decisión correcta. Se reporta, se registra y se decide con criterio sobre los alimentos."
+      },
+      {
+        "situation": "Al empezar el turno, el termómetro de la nevera de carnes marca 9 °C. No sabes desde cuándo está así.",
+        "decision": "Bajo el termostato y no digo nada.",
+        "safe": false,
+        "why": "Decisión incompleta. Hay que evaluar qué hacer con los alimentos que estuvieron en la zona de peligro."
+      },
+      {
+        "situation": "Amaneciste con diarrea, pero hoy hay mucho trabajo en la cocina y no quieres dejar solos a tus compañeros.",
+        "decision": "Informo al supervisor antes de empezar para que me reubiquen sin contacto con alimentos o me envíen a valoración.",
+        "safe": true,
+        "why": "Decisión correcta. Un manipulador con diarrea no manipula alimentos."
+      },
+      {
+        "situation": "Amaneciste con diarrea, pero hoy hay mucho trabajo en la cocina y no quieres dejar solos a tus compañeros.",
+        "decision": "Trabajo con guantes y me lavo más las manos.",
+        "safe": false,
+        "why": "Decisión insegura. Los guantes no evitan que contamine los alimentos."
+      },
+      {
+        "situation": "Quedó una olla grande de sopa caliente después del almuerzo. Un compañero propone taparla y dejarla en el mesón hasta la tarde para que se enfríe y luego guardarla.",
+        "decision": "La dividimos en recipientes poco profundos, la enfriamos rápido con baño de hielo y la refrigeramos rotulada.",
+        "safe": true,
+        "why": "Decisión correcta. El enfriamiento rápido en porciones pequeñas saca el alimento de la zona de peligro."
+      },
+      {
+        "situation": "Quedó una olla grande de sopa caliente después del almuerzo. Un compañero propone taparla y dejarla en el mesón hasta la tarde para que se enfríe y luego guardarla.",
+        "decision": "La metemos así, entera y caliente, en la nevera.",
+        "safe": false,
+        "why": "Decisión insegura. El centro de una olla grande tarda horas en enfriarse dentro de la nevera."
+      },
+      {
+        "situation": "En la tarde, cinco trabajadores que almorzaron en el casino llegan a enfermería con vómito y diarrea. Un compañero propone botar lo que sobró del almuerzo \"para evitar problemas\".",
+        "decision": "Aviso al supervisor, separo y rotulo los alimentos sospechosos y las muestras testigo, y se suspende su servicio para que se notifique a la secretaría de salud.",
+        "safe": true,
+        "why": "Decisión correcta. Conservar la evidencia permite investigar el brote y evitar otros."
+      },
+      {
+        "situation": "En la tarde, cinco trabajadores que almorzaron en el casino llegan a enfermería con vómito y diarrea. Un compañero propone botar lo que sobró del almuerzo \"para evitar problemas\".",
+        "decision": "Boto todo para que no le haga daño a nadie más.",
+        "safe": false,
+        "why": "Decisión insegura. Sin los alimentos ni las muestras testigo no se puede identificar la causa."
+      }
+    ]
   },
   {
     "id": "copasst",
@@ -6448,7 +8093,69 @@ export const COURSES = [
       }
     ],
     "workshops": [],
-    "project": null
+    "project": null,
+    "retos": [
+      {
+        "situation": "Eres integrante del COPASST. Llega la fecha de la reunión mensual y el presidente propone firmar el acta \"como si nos hubiéramos reunido\" porque todos están ocupados con un pedido grande.",
+        "decision": "Propongo reprogramar la reunión en la misma semana, aunque sea corta, y tratar al menos los compromisos pendientes y los accidentes del mes.",
+        "safe": true,
+        "why": "Decisión correcta. La reunión puede ser breve, pero debe ocurrir y quedar bien registrada."
+      },
+      {
+        "situation": "Eres integrante del COPASST. Llega la fecha de la reunión mensual y el presidente propone firmar el acta \"como si nos hubiéramos reunido\" porque todos están ocupados con un pedido grande.",
+        "decision": "Firmo: lo importante es que el acta esté para la auditoría.",
+        "safe": false,
+        "why": "Decisión incorrecta. Un acta falsa no solo es un incumplimiento grave; deja sin seguimiento los peligros reales, como en el caso con que empieza el curso."
+      },
+      {
+        "situation": "En una inspección encuentras que el tablero eléctrico de la zona de empaque está abierto, con cables expuestos y cajas apiladas al frente. El jefe del área dice que lo arreglan \"la otra semana\".",
+        "decision": "Lo clasifico como crítico, pido despejar y restringir el acceso de inmediato, aviso al responsable SST y registro el hallazgo con foto para seguimiento.",
+        "safe": true,
+        "why": "Decisión correcta. Un hallazgo crítico requiere control inmediato, comunicación y seguimiento hasta el cierre."
+      },
+      {
+        "situation": "En una inspección encuentras que el tablero eléctrico de la zona de empaque está abierto, con cables expuestos y cajas apiladas al frente. El jefe del área dice que lo arreglan \"la otra semana\".",
+        "decision": "Cierro yo mismo el tablero y acomodo los cables para no retrasar a nadie.",
+        "safe": false,
+        "why": "Decisión incorrecta. Manipular partes eléctricas sin ser personal calificado te expone a ti; lo correcto es restringir el acceso y escalar."
+      },
+      {
+        "situation": "Un operario sufrió una lesión en la mano con una máquina. El supervisor quiere cerrar la investigación con la conclusión \"acto inseguro: el trabajador no prestó atención\" y que lo capaciten de nuevo.",
+        "decision": "Pido revisar las causas básicas: estado de la guarda, reportes anteriores, presión de producción y procedimientos, y propongo acciones de ingeniería.",
+        "safe": true,
+        "why": "Decisión correcta. El aporte del COPASST es llegar a la raíz y priorizar los controles que eliminan o aíslan el peligro."
+      },
+      {
+        "situation": "Un operario sufrió una lesión en la mano con una máquina. El supervisor quiere cerrar la investigación con la conclusión \"acto inseguro: el trabajador no prestó atención\" y que lo capaciten de nuevo.",
+        "decision": "Acepto la conclusión: el trabajador metió la mano, así que la causa es él.",
+        "safe": false,
+        "why": "Decisión incorrecta. Quedarse en el acto inseguro impide ver por qué la máquina permitía meter la mano y por qué nadie corrigió la guarda."
+      },
+      {
+        "situation": "Llevas tres meses en el COPASST y todas las reuniones y las inspecciones te toca hacerlas fuera de tu turno, sin que te reconozcan ese tiempo.",
+        "decision": "Lo planteo en la reunión y queda en el acta: el empleador debe dar al menos cuatro horas semanales dentro de la jornada para el comité.",
+        "safe": true,
+        "why": "Decisión correcta. Es un derecho del integrante y una condición para que el comité funcione; dejarlo en el acta permite hacer seguimiento."
+      },
+      {
+        "situation": "Llevas tres meses en el COPASST y todas las reuniones y las inspecciones te toca hacerlas fuera de tu turno, sin que te reconozcan ese tiempo.",
+        "decision": "Renuncio al comité sin avisar a nadie.",
+        "safe": false,
+        "why": "Decisión incorrecta. Retirarse sin plantear el problema deja al comité incompleto y el problema sin resolver."
+      },
+      {
+        "situation": "Revisando los indicadores del trimestre, el comité ve que la mitad de los accidentes fueron cortes en las manos en el área de despiece, y que todos se registraron como \"falta de atención\".",
+        "decision": "Proponemos una inspección dirigida al área de despiece, revisar herramientas, guantes anticorte, ritmo de trabajo y procedimiento, y hacer seguimiento a las acciones.",
+        "safe": true,
+        "why": "Decisión correcta. Los indicadores sirven para priorizar dónde intervenir y buscar causas comunes."
+      },
+      {
+        "situation": "Revisando los indicadores del trimestre, el comité ve que la mitad de los accidentes fueron cortes en las manos en el área de despiece, y que todos se registraron como \"falta de atención\".",
+        "decision": "Proponemos una campaña de afiches sobre \"trabajar con atención\".",
+        "safe": false,
+        "why": "Decisión incompleta. La concentración de casos indica un problema del proceso, no solo de atención individual."
+      }
+    ]
   },
   {
     "id": "comite-convivencia-laboral",
@@ -6783,6 +8490,68 @@ export const COURSES = [
       }
     ],
     "workshops": [],
-    "project": null
+    "project": null,
+    "retos": [
+      {
+        "situation": "Una trabajadora presenta por escrito una queja contra su supervisor por gritos y descalificaciones frente al equipo. Un integrante propone citar a ambos mañana mismo a una reunión conjunta \"para arreglarlo rápido\".",
+        "decision": "Propongo registrar la queja, examinarla con reserva y escuchar a cada parte por separado antes de cualquier reunión de diálogo.",
+        "safe": true,
+        "why": "Decisión correcta. Seguir el orden del procedimiento protege a ambas partes y hace posible un acuerdo real."
+      },
+      {
+        "situation": "Una trabajadora presenta por escrito una queja contra su supervisor por gritos y descalificaciones frente al equipo. Un integrante propone citar a ambos mañana mismo a una reunión conjunta \"para arreglarlo rápido\".",
+        "decision": "Acepto: entre más rápido se enfrenten, más rápido se resuelve.",
+        "safe": false,
+        "why": "Decisión incorrecta. El procedimiento exige escuchar primero a cada parte por separado; saltarse ese paso fue el error del caso con que empieza el curso."
+      },
+      {
+        "situation": "Una trabajadora le cuenta al comité que un compañero le envía mensajes de contenido sexual y la tocó sin su consentimiento en el vestidor. Pide ayuda.",
+        "decision": "La escuchamos con respeto, le explicamos la ruta específica de la empresa y su derecho a acudir a la Fiscalía, y remitimos el caso con reserva.",
+        "safe": true,
+        "why": "Decisión correcta. El comité no es competente para acoso sexual, pero debe orientar y remitir sin revictimizar."
+      },
+      {
+        "situation": "Una trabajadora le cuenta al comité que un compañero le envía mensajes de contenido sexual y la tocó sin su consentimiento en el vestidor. Pide ayuda.",
+        "decision": "Le decimos que el comité no atiende ese tipo de casos y que busque a otra persona.",
+        "safe": false,
+        "why": "Decisión incorrecta. Aunque no sea competente, el comité debe orientarla y activar la ruta, no dejarla sin respuesta."
+      },
+      {
+        "situation": "En la cafetería, un compañero le pregunta a un integrante del comité: \"¿Es cierto que Juan se quejó del jefe de bodega? Cuéntame, que todos andan hablando\".",
+        "decision": "Le respondo que los asuntos del comité son confidenciales y no comento nada, ni para confirmar ni para negar.",
+        "safe": true,
+        "why": "Decisión correcta. La reserva aplica siempre, incluso para confirmar que existe un caso."
+      },
+      {
+        "situation": "En la cafetería, un compañero le pregunta a un integrante del comité: \"¿Es cierto que Juan se quejó del jefe de bodega? Cuéntame, que todos andan hablando\".",
+        "decision": "Le cuento lo básico, sin detalles, porque igual ya todos saben.",
+        "safe": false,
+        "why": "Decisión incorrecta. Confirmar o ampliar información rompe la confidencialidad, aunque se haga \"sin detalles\"."
+      },
+      {
+        "situation": "Un trabajador se queja porque su jefe le exige cumplir el horario y le hizo un llamado de atención por escrito, con respeto, por llegar tarde cuatro veces en el mes.",
+        "decision": "Lo escuchamos, revisamos los hechos y, si se confirma que fue una exigencia razonable con respeto, le explicamos por qué no constituye acoso.",
+        "safe": true,
+        "why": "Decisión correcta. El comité orienta incluso cuando no hay acoso, y puede ayudar a mejorar la comunicación."
+      },
+      {
+        "situation": "Un trabajador se queja porque su jefe le exige cumplir el horario y le hizo un llamado de atención por escrito, con respeto, por llegar tarde cuatro veces en el mes.",
+        "decision": "Archivamos la queja sin escucharlo, porque es evidente que no tiene razón.",
+        "safe": false,
+        "why": "Decisión incorrecta. Aunque probablemente no sea acoso, el trabajador merece ser escuchado y recibir una explicación."
+      },
+      {
+        "situation": "Hace dos meses el supervisor se comprometió por escrito a hacer las correcciones en privado. En el seguimiento mensual, la trabajadora cuenta que volvió a gritarle frente a todos dos veces.",
+        "decision": "Verificamos el incumplimiento, informamos a la alta dirección, cerramos el caso y le explicamos que puede acudir al inspector de trabajo o al juez.",
+        "safe": true,
+        "why": "Decisión correcta. Si la conducta persiste, el comité informa a la dirección dentro de los 15 días y orienta sobre las vías externas."
+      },
+      {
+        "situation": "Hace dos meses el supervisor se comprometió por escrito a hacer las correcciones en privado. En el seguimiento mensual, la trabajadora cuenta que volvió a gritarle frente a todos dos veces.",
+        "decision": "Damos el caso por cerrado porque ya se había firmado un compromiso.",
+        "safe": false,
+        "why": "Decisión incorrecta. El seguimiento existe precisamente para verificar el cumplimiento; la conducta persiste."
+      }
+    ]
   }
 ];

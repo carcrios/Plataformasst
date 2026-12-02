@@ -1,0 +1,576 @@
+/**
+ * Empresas: compra de cupos por cantidad (con descuento por volumen), canje de códigos por los
+ * trabajadores y panel del responsable SST con el avance y las constancias de su equipo.
+ */
+import { API } from './api.js';
+import { APP_CONFIG } from './config.js';
+import { COURSES } from './catalog.js';
+import { buildWompiCheckoutUrl } from './payments.js';
+import { esc, fmtCOP, fmtDate, fmtHours, root, toast } from './dom.js';
+import { buildVerifyUrl } from './certificate.js';
+
+const PENDING_KEY = 'sst_pending_order_v1';
+const LOADING = `<div class="iui-card"><span class="iui-spinner"></span> Cargando…</div>`;
+
+function legalChecks() {
+  return `
+    <label class="iui-checkbox-row" style="margin-bottom:0.5rem;">
+      <input type="checkbox" name="privacy" required />
+      <span class="iui-xs">Autorizo el tratamiento de datos según la <a href="#legal-privacy" target="_blank" rel="noopener">Política de Privacidad (Ley 1581/2012)</a>.</span>
+    </label>
+    <label class="iui-checkbox-row" style="margin-bottom:1rem;">
+      <input type="checkbox" name="terms" required />
+      <span class="iui-xs">Acepto los <a href="#legal-terms" target="_blank" rel="noopener">Términos de Uso</a> y la <a href="#legal-refunds" target="_blank" rel="noopener">política de devoluciones</a>.</span>
+    </label>`;
+}
+
+// ---------------------------------------------------------------------
+// Compra para empresas
+// ---------------------------------------------------------------------
+export async function renderCompanyStore() {
+  root().innerHTML = LOADING;
+  const cat = await API.getCatalog();
+  const prices = Object.fromEntries((cat?.courses || []).map((c) => [c.id, c.price]));
+  const tiers = cat?.volumeTiers || [{ min: 30, percent: 20 }, { min: 10, percent: 10 }];
+  const minSeats = cat?.minSeats || 2;
+  const ready = !!(cat && cat.storeReady);
+  const session = API.getSession();
+  const prefill = session?.role === 'student' ? session : {};
+  const tierText = [...tiers].sort((a, b) => a.min - b.min).map((t) => `<li><strong>${t.percent} %</strong> desde ${t.min} cupos</li>`).join('');
+
+  root().innerHTML = `
+    <section class="sst-co-hero">
+      <span class="sst-eyebrow">Para empresas</span>
+      <h1 class="sst-hero-title" style="font-size:clamp(1.6rem,3.5vw,2.4rem);">Capacite a su equipo y siga su avance desde un solo panel</h1>
+      <p class="sst-hero-sub">Compre los cupos que necesita, asígnelos a sus trabajadores con un código y vea quién avanzó, quién aprobó y descargue las constancias para sus auditorías.</p>
+      <ul class="sst-co-benefits">
+        <li>📊 Panel con el avance de cada trabajador</li>
+        <li>🎟️ Un código por cupo: usted decide a quién se lo da</li>
+        <li>📄 Reporte para auditoría en Excel y constancias verificables con QR</li>
+        <li>💸 Descuento por volumen<ul class="sst-co-tiers">${tierText}</ul></li>
+      </ul>
+    </section>
+
+    ${ready ? '' : `<div class="iui-alert iui-alert-warning">La tienda no está disponible en este momento. Puede preparar su cotización y escribirnos.</div>`}
+
+    <section class="sst-co-grid">
+      <div class="iui-card">
+        <h2 class="iui-h3" style="margin-top:0;">1. ¿Cuántos cupos de cada curso?</h2>
+        <div class="sst-co-list">
+          ${COURSES.map((c) => `
+            <label class="sst-co-row">
+              <span class="sst-co-course"><strong>${esc(c.title)}</strong><span class="iui-xs iui-muted">${fmtHours(c.hours)} · ${prices[c.id] ? fmtCOP(prices[c.id]) + ' por cupo' : ''}</span></span>
+              <input class="iui-input sst-co-qty" type="number" min="0" max="500" step="1" inputmode="numeric" value="0" data-course="${esc(c.id)}" aria-label="Cupos de ${esc(c.title)}" />
+            </label>`).join('')}
+        </div>
+      </div>
+
+      <div class="iui-card sst-co-summary">
+        <h2 class="iui-h3" style="margin-top:0;">2. Resumen</h2>
+        <div id="co-quote" class="sst-co-quote"><p class="iui-muted iui-small">Indique la cantidad de cupos.</p></div>
+        <h2 class="iui-h3">3. Datos de facturación y acceso</h2>
+        <p class="iui-xs iui-muted">Con esta cuenta usted administra los cupos. Si es nueva, le enviaremos un enlace al correo para crear la contraseña.</p>
+        <div id="co-error" class="iui-alert iui-alert-danger" style="display:none;"></div>
+        <form id="co-form">
+          <div class="iui-field"><label class="iui-label" for="ce-company">Empresa *</label><input class="iui-input" id="ce-company" name="company" required value="${esc(prefill.company && prefill.company !== 'Independiente' ? prefill.company : '')}" /></div>
+          <div class="iui-field"><label class="iui-label" for="ce-nit">NIT de la empresa (para cotización / facturación)</label><input class="iui-input" id="ce-nit" name="companyNit" placeholder="Ej: 900.123.456-7" /></div>
+          <div class="iui-field"><label class="iui-label" for="ce-name">Nombre del responsable *</label><input class="iui-input" id="ce-name" name="fullName" required value="${esc(prefill.fullName || '')}" /></div>
+          <div class="iui-field"><label class="iui-label" for="ce-doc">Documento *</label><input class="iui-input" id="ce-doc" name="documentId" required value="${esc(prefill.documentId || '')}" /></div>
+          <div class="iui-field"><label class="iui-label" for="ce-email">Correo *</label><input class="iui-input" id="ce-email" name="email" type="email" required value="${esc(prefill.email || '')}" /></div>
+          <div class="iui-field"><label class="iui-label" for="ce-pass">Contraseña (solo si ya tiene cuenta)</label><input class="iui-input" id="ce-pass" name="password" type="password" autocomplete="current-password" /></div>
+          <div class="iui-field"><label class="iui-label" for="ce-code">Cupón (opcional)</label><input class="iui-input" id="ce-code" name="discountCode" style="text-transform:uppercase;" /></div>
+          ${legalChecks()}
+          <button type="submit" class="iui-btn iui-btn-primary" id="ce-pay" style="width:100%;" ${ready ? '' : 'disabled'}>Continuar al pago seguro</button>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:0.55rem;">
+            <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" id="ce-pdf">📄 Cotización PDF</button>
+            <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" id="ce-wa">💬 Enviar por WhatsApp</button>
+          </div>
+          <p class="iui-xs iui-muted" style="margin-top:0.6rem;">Pago con Wompi: tarjeta, PSE, Nequi o Bancolombia. Al aprobarse, recibe los códigos por correo y en "Mi empresa".</p>
+        </form>
+      </div>
+    </section>`;
+
+  const seats = () => {
+    const out = {};
+    root().querySelectorAll('.sst-co-qty').forEach((i) => {
+      const n = Math.max(0, Math.min(500, Math.floor(Number(i.value) || 0)));
+      if (n > 0) out[i.dataset.course] = n;
+    });
+    return out;
+  };
+  const quote = () => {
+    const s = seats();
+    const total = Object.values(s).reduce((a, b) => a + b, 0);
+    const subtotal = Object.keys(s).reduce((a, id) => a + (prices[id] || 0) * s[id], 0);
+    const tier = [...tiers].sort((a, b) => b.min - a.min).find((t) => total >= t.min);
+    const pct = tier ? tier.percent : 0;
+    const next = [...tiers].sort((a, b) => a.min - b.min).find((t) => total < t.min);
+    const box = document.getElementById('co-quote');
+    if (!total) {
+      box.innerHTML = `<p class="iui-muted iui-small">Indique la cantidad de cupos.</p>`;
+      return;
+    }
+    box.innerHTML = `
+      <div class="sst-co-line"><span>${total} cupo${total === 1 ? '' : 's'}</span><span>${fmtCOP(subtotal)}</span></div>
+      ${pct ? `<div class="sst-co-line sst-co-disc"><span>Descuento por volumen ${pct} %</span><span>−${fmtCOP(Math.round((subtotal * pct) / 100))}</span></div>` : ''}
+      <div class="sst-co-line sst-co-total"><span>Total</span><span>${fmtCOP(Math.round((subtotal * (100 - pct)) / 100))}</span></div>
+      ${total < minSeats ? `<p class="iui-xs" style="color:#b45309;margin:0.4rem 0 0;">La compra para empresas es de mínimo ${minSeats} cupos.</p>` : ''}
+      ${next ? `<p class="iui-xs sst-co-next">Con ${next.min - total} cupo${next.min - total === 1 ? '' : 's'} más obtiene ${next.percent} % de descuento.</p>` : ''}
+      <p class="iui-xs iui-muted" style="margin:0.4rem 0 0;">El total final, con cupón si aplica, se confirma antes de pagar.</p>`;
+  };
+  root().querySelectorAll('.sst-co-qty').forEach((i) => i.addEventListener('input', quote));
+  quote();
+
+  const byId = Object.fromEntries(COURSES.map((c) => [c.id, c]));
+  const quoteData = () => {
+    const s = seats();
+    const rows = Object.keys(s).map((id) => ({
+      title: byId[id]?.title || id,
+      qty: s[id],
+      unit: prices[id] || 0,
+      sub: (prices[id] || 0) * s[id]
+    }));
+    const totalQty = rows.reduce((a, r) => a + r.qty, 0);
+    const subtotal = rows.reduce((a, r) => a + r.sub, 0);
+    const tier = [...tiers].sort((a, b) => b.min - a.min).find((t) => totalQty >= t.min);
+    const pct = tier ? tier.percent : 0;
+    const discount = Math.round((subtotal * pct) / 100);
+    const total = subtotal - discount;
+    return { rows, totalQty, subtotal, pct, discount, total };
+  };
+
+  document.getElementById('ce-pdf')?.addEventListener('click', () => {
+    const q = quoteData();
+    if (!q.totalQty) return toast('Indique la cantidad de cupos antes de descargar la cotización.', 'warning');
+    const jsPDF = window.jspdf?.jsPDF;
+    if (!jsPDF) return toast('No se pudo cargar el generador de PDF.', 'danger');
+    const doc = new jsPDF({ unit: 'mm', format: 'letter' });
+    const companyName = document.getElementById('ce-company')?.value.trim() || 'Cliente empresarial';
+    const companyNit = document.getElementById('ce-nit')?.value.trim() || '';
+    const resp = APP_CONFIG.responsable || {};
+    doc.setFontSize(16);
+    doc.setTextColor(11, 27, 51);
+    doc.text(APP_CONFIG.platformName || 'Academia SST Colombia', 18, 22);
+    doc.setFontSize(10);
+    doc.setTextColor(71, 85, 105);
+    doc.text(`Cotización formal de cupos · ${new Date().toLocaleDateString('es-CO')}`, 18, 29);
+    doc.text(`Cliente: ${companyName}${companyNit ? ' · NIT ' + companyNit : ''}`, 18, 36);
+    if (resp.razonSocial && !resp.razonSocial.includes('CONFIGURAR')) {
+      doc.text(`Emisor: ${resp.razonSocial} · NIT ${resp.nit || ''}`, 18, 42);
+    }
+    let y = 54;
+    doc.setFontSize(10);
+    doc.setTextColor(15, 23, 42);
+    doc.text('Curso', 18, y);
+    doc.text('Cupos', 135, y);
+    doc.text('Subtotal', 165, y);
+    y += 4;
+    doc.line(18, y, 196, y);
+    y += 7;
+    q.rows.forEach((r) => {
+      const lines = doc.splitTextToSize(r.title, 110);
+      doc.text(lines, 18, y);
+      doc.text(String(r.qty), 138, y);
+      doc.text(r.sub ? fmtCOP(r.sub) : 'A confirmar', 165, y);
+      y += Math.max(7, lines.length * 5.5 + 2);
+    });
+    y += 4;
+    doc.line(18, y, 196, y);
+    y += 8;
+    if (q.pct) {
+      doc.text(`Descuento por volumen (${q.pct} %): -${fmtCOP(q.discount)}`, 120, y);
+      y += 7;
+    }
+    doc.setFontSize(12);
+    doc.text(`TOTAL (${q.totalQty} cupos): ${q.total ? fmtCOP(q.total) : 'A confirmar'}`, 120, y);
+    doc.setFontSize(8.5);
+    doc.setTextColor(100, 116, 139);
+    doc.text('Validez de la cotización: 15 días calendario. Acceso a los cursos por 12 meses con constancia verificable por QR.', 18, y + 16);
+    doc.save(`Cotizacion-SST-${new Date().toISOString().slice(0, 10)}.pdf`);
+    toast('Cotización PDF descargada.', 'success');
+  });
+
+  document.getElementById('ce-wa')?.addEventListener('click', async () => {
+    const q = quoteData();
+    if (!q.totalQty) return toast('Indique la cantidad de cupos antes de enviar la cotización.', 'warning');
+    const companyName = document.getElementById('ce-company')?.value.trim();
+    const lines = q.rows.map((r) => `• ${r.qty}x ${r.title}`).join('\n');
+    const msg = `Hola, quiero cotizar cupos empresariales${companyName ? ' para ' + companyName : ''}:\n${lines}\nTotal: ${q.totalQty} cupos${q.total ? ' (' + fmtCOP(q.total) + ')' : ''}.`;
+    const num = String(APP_CONFIG.WHATSAPP_NUMBER || '').replace(/\D/g, '');
+    if (num.length >= 10) {
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    } else {
+      try {
+        await navigator.clipboard.writeText(msg);
+        toast('Resumen de cotización copiado al portapapeles para enviar por correo o WhatsApp.', 'success');
+      } catch {
+        toast('Descarga la cotización en PDF para compartirla con tu equipo de compras.', 'info');
+      }
+    }
+  });
+
+  document.getElementById('co-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = document.getElementById('co-error');
+    const btn = document.getElementById('ce-pay');
+    err.style.display = 'none';
+    const s = seats();
+    if (!Object.keys(s).length) {
+      err.textContent = 'Indique cuántos cupos quiere de al menos un curso.';
+      err.style.display = 'block';
+      return;
+    }
+    btn.disabled = true;
+    btn.innerHTML = `<span class="iui-spinner"></span> Preparando pago…`;
+    const fd = new FormData(e.target);
+    try {
+      API.track('checkout');
+      const order = await API.createSeatOrder({
+        seats: s,
+        discountCode: String(fd.get('discountCode') || '').trim().toUpperCase(),
+        consent: { privacyPolicy: fd.get('privacy') === 'on', termsOfUse: fd.get('terms') === 'on' },
+        buyer: {
+          company: String(fd.get('company') || '').trim(),
+          fullName: fd.get('fullName'),
+          documentId: fd.get('documentId'),
+          email: String(fd.get('email')).trim().toLowerCase(),
+          password: fd.get('password')
+        }
+      });
+      localStorage.setItem(PENDING_KEY, JSON.stringify({ reference: order.reference, at: Date.now() }));
+      window.location.href = buildWompiCheckoutUrl(order);
+    } catch (ex) {
+      err.textContent = ex.message;
+      err.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Continuar al pago seguro';
+    }
+  });
+}
+
+// ---------------------------------------------------------------------
+// Canje de un código (trabajador o responsable)
+// ---------------------------------------------------------------------
+function redeemForm(code = '', compact = false) {
+  return `
+    <form class="sst-redeem" data-redeem>
+      ${compact ? '' : `<div class="iui-field"><label class="iui-label">Código del cupo *</label><input class="iui-input" name="code" required placeholder="SST-XXXX-XXXX" style="text-transform:uppercase; letter-spacing:0.05em;" value="${esc(code)}" /></div>`}
+      ${compact ? `<input type="hidden" name="code" value="${esc(code)}" />` : ''}
+      <div class="iui-field"><label class="iui-label">Nombre completo del trabajador *</label><input class="iui-input" name="fullName" required /></div>
+      <div class="iui-field"><label class="iui-label">Documento *</label><input class="iui-input" name="documentId" required inputmode="numeric" /></div>
+      <div class="iui-field"><label class="iui-label">Correo del trabajador *</label><input class="iui-input" name="email" type="email" required />
+        <p class="iui-xs iui-muted" style="margin:0.3rem 0 0;">Ahí le llega el enlace para crear su contraseña.</p></div>
+      ${compact
+        ? `<label class="iui-checkbox-row" style="margin-bottom:0.85rem;">
+             <input type="checkbox" name="privacy" required />
+             <span class="iui-xs">Declaro que cuento con autorización del trabajador (en el marco del SG-SST) para registrar sus datos y asignarle esta capacitación.</span>
+           </label>
+           <input type="hidden" name="terms" value="on" />`
+        : legalChecks()}
+      <div class="iui-alert iui-alert-danger" data-err style="display:none;"></div>
+      <button type="submit" class="iui-btn iui-btn-primary">${compact ? 'Asignar cupo' : 'Activar mi curso'}</button>
+    </form>`;
+}
+
+function bindRedeem(scope, onDone) {
+  scope.querySelectorAll('[data-redeem]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const err = form.querySelector('[data-err]');
+      const btn = form.querySelector('button[type=submit]');
+      err.style.display = 'none';
+      btn.disabled = true;
+      try {
+        const r = await API.redeemSeat({
+          code: String(fd.get('code') || '').trim().toUpperCase(),
+          worker: { fullName: fd.get('fullName'), documentId: fd.get('documentId'), email: String(fd.get('email')).trim().toLowerCase() },
+          consent: { privacyPolicy: fd.get('privacy') === 'on', termsOfUse: fd.get('terms') === 'on' }
+        });
+        onDone(r);
+      } catch (ex) {
+        err.textContent = ex.message;
+        err.style.display = 'block';
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+export function renderRedeem() {
+  root().innerHTML = `
+    <section style="max-width:560px; margin:0 auto;">
+      <div class="iui-card">
+        <span class="sst-eyebrow">Cupo de empresa</span>
+        <h1 class="iui-h2" style="margin-top:0.4rem;">Active su curso con el código de su empresa</h1>
+        <p class="iui-small iui-muted">Escriba el código que le entregó su empresa (por ejemplo SST-AB12-CD34) y sus datos. El curso queda activo de inmediato por 12 meses.</p>
+        <div id="redeem-box">${redeemForm()}</div>
+      </div>
+    </section>`;
+  bindRedeem(root(), (r) => {
+    document.getElementById('redeem-box').innerHTML = `
+      <div class="iui-alert iui-alert-success"><strong>¡Listo!</strong> Se activó el curso "${esc(r.courseTitle)}".</div>
+      <p>${r.newAccount
+        ? 'Revise su correo: le enviamos un enlace para crear su contraseña. Después ingrese con su correo.'
+        : 'Ingrese con su correo y su contraseña de siempre: el curso ya aparece en "Mis cursos".'}</p>
+      <a class="iui-btn iui-btn-primary" href="#login">Ingresar</a>`;
+  });
+}
+
+// ---------------------------------------------------------------------
+// Panel de la empresa
+// ---------------------------------------------------------------------
+const STATUS = (r) =>
+  r.status !== 'ASIGNADO'
+    ? ['Sin asignar', 'sst-st-free']
+    : r.passed
+      ? ['Aprobado', 'sst-st-ok']
+      : r.modulesRead > 0
+        ? ['En curso', 'sst-st-progress']
+        : ['Sin iniciar', 'sst-st-idle'];
+
+function toCsv(rows) {
+  const head = ['Curso', 'Código', 'Estado', 'Trabajador', 'Documento', 'Correo', 'Módulos leídos', 'Módulos', 'Aprobó', 'Puntaje', 'Constancia', 'Verificación', 'Vigente hasta'];
+  const lines = rows.map((r) => [
+    r.courseTitle, r.code, STATUS(r)[0], r.worker?.fullName || '', r.worker?.documentId || '', r.worker?.email || '',
+    r.modulesRead ?? '', r.modulesTotal ?? '', r.passed ? 'Sí' : r.worker ? 'No' : '', r.score ?? '',
+    r.certificateCode || '', r.certificateCode ? buildVerifyUrl(r.certificateCode) : '', r.expiresAt ? fmtDate(r.expiresAt) : ''
+  ]);
+  return [head, ...lines].map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+}
+
+export async function renderCompanyPanel() {
+  root().innerHTML = LOADING;
+  let d;
+  try {
+    d = await API.companyDashboard();
+  } catch (e) {
+    root().innerHTML = `
+      <div class="iui-card" style="max-width:560px;margin:0 auto;">
+        <h1 class="iui-h3">Mi empresa</h1>
+        <p class="iui-muted">${esc(e.message)}</p>
+        <a class="iui-btn iui-btn-primary" href="#empresas">Comprar cupos para mi equipo</a>
+      </div>`;
+    return;
+  }
+  const s = d.summary;
+  const pct = (n) => (s.seats ? Math.round((n / s.seats) * 100) : 0);
+  const filters = [['todos', 'Todos'], ['libres', 'Sin asignar'], ['curso', 'En curso'], ['aprobados', 'Aprobados']];
+  const courses = [...new Set(d.rows.map((r) => r.courseTitle))];
+
+  root().innerHTML = `
+    <section>
+      <div class="sst-section-head">
+        <div>
+          <span class="sst-eyebrow">Mi empresa</span>
+          <h1 class="iui-h1" style="margin:0.35rem 0 0;">${esc(d.company || 'Panel de la empresa')}</h1>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="iui-btn iui-btn-secondary" id="co-csv">Descargar reporte (Excel)</button>
+          <a class="iui-btn iui-btn-primary" href="#empresas">Comprar más cupos</a>
+        </div>
+      </div>
+      <div class="sst-kpis">
+        <div><strong>${s.seats}</strong><span>Cupos</span></div>
+        <div><strong>${s.assigned}</strong><span>Asignados</span><i style="width:${pct(s.assigned)}%"></i></div>
+        <div><strong>${s.inProgress}</strong><span>En curso</span><i style="width:${pct(s.inProgress)}%"></i></div>
+        <div><strong>${s.passed}</strong><span>Aprobados</span><i style="width:${pct(s.passed)}%"></i></div>
+        <div><strong>${s.certificates}</strong><span>Constancias</span></div>
+      </div>
+      <div class="sst-co-filters">
+        ${filters.map(([k, l], i) => `<button class="sst-chip${i === 0 ? ' active' : ''}" data-f="${k}">${l}</button>`).join('')}
+        <select class="iui-select" id="co-course" aria-label="Filtrar por curso"><option value="">Todos los cursos</option>${courses.map((c) => `<option>${esc(c)}</option>`).join('')}</select>
+        <input class="iui-input" id="co-q" placeholder="Buscar trabajador o código" style="max-width:240px;" />
+      </div>
+      <div class="sst-co-table" id="co-rows"></div>
+      <p class="iui-xs iui-muted" style="margin-top:1rem;">También puede entregar el código a cada trabajador para que lo active él mismo en <strong>${esc(location.origin + location.pathname)}#canjear</strong>.</p>
+    </section>`;
+
+  let filter = 'todos';
+  const draw = () => {
+    const q = document.getElementById('co-q').value.trim().toLowerCase();
+    const course = document.getElementById('co-course').value;
+    const rows = d.rows.filter((r) => {
+      if (course && r.courseTitle !== course) return false;
+      if (filter === 'libres' && r.status === 'ASIGNADO') return false;
+      if (filter === 'curso' && !(r.status === 'ASIGNADO' && !r.passed)) return false;
+      if (filter === 'aprobados' && !r.passed) return false;
+      if (q && !(`${r.code} ${r.worker?.fullName || ''} ${r.worker?.documentId || ''} ${r.worker?.email || ''}`.toLowerCase().includes(q))) return false;
+      return true;
+    });
+    document.getElementById('co-rows').innerHTML = rows.length
+      ? rows.map((r) => {
+          const [label, cls] = STATUS(r);
+          const prog = r.modulesTotal ? Math.round((r.modulesRead / r.modulesTotal) * 100) : 0;
+          return `
+            <article class="sst-co-item">
+              <div class="sst-co-item-main">
+                <span class="sst-st ${cls}">${label}</span>
+                <strong>${esc(r.worker?.fullName || 'Cupo disponible')}</strong>
+                <span class="iui-xs iui-muted">${esc(r.courseTitle)} · <code>${esc(r.code)}</code>${r.worker ? ' · ' + esc(r.worker.documentId) : ''}</span>
+              </div>
+              <div class="sst-co-item-side">
+                ${r.worker
+                  ? `<div class="sst-co-bar" title="${r.modulesRead} de ${r.modulesTotal} módulos"><i style="width:${prog}%"></i></div>
+                     <span class="iui-xs iui-muted">${r.modulesRead}/${r.modulesTotal} módulos${r.passed ? ` · ${r.score} %` : r.attemptsUsed ? ` · ${r.attemptsUsed} intento(s)` : ''}</span>
+                     ${r.certificateCode ? `<a class="iui-xs" href="${esc(buildVerifyUrl(r.certificateCode))}" target="_blank" rel="noopener">Ver constancia ✓</a>` : ''}`
+                  : `<button class="iui-btn iui-btn-primary iui-btn-sm" data-assign="${esc(r.code)}">Asignar</button>
+                     <button class="iui-btn iui-btn-ghost iui-btn-sm" data-copy="${esc(r.code)}">Copiar código</button>`}
+              </div>
+              <div class="sst-co-assign" id="as-${esc(r.code)}" hidden></div>
+            </article>`;
+        }).join('')
+      : `<p class="iui-muted">No hay cupos con ese filtro.</p>`;
+
+    root().querySelectorAll('[data-copy]').forEach((b) =>
+      b.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(b.dataset.copy);
+          toast('Código copiado.', 'success');
+        } catch {
+          toast(b.dataset.copy);
+        }
+      })
+    );
+    root().querySelectorAll('[data-assign]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const box = document.getElementById('as-' + b.dataset.assign);
+        box.hidden = !box.hidden;
+        if (!box.hidden && !box.innerHTML) {
+          box.innerHTML = redeemForm(b.dataset.assign, true);
+          bindRedeem(box, (r) => {
+            toast(`Cupo asignado: ${r.courseTitle}. El trabajador recibirá un correo.`, 'success');
+            renderCompanyPanel();
+          });
+        }
+      })
+    );
+  };
+  root().querySelectorAll('[data-f]').forEach((b) =>
+    b.addEventListener('click', () => {
+      root().querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('active', x === b));
+      filter = b.dataset.f;
+      draw();
+    })
+  );
+  document.getElementById('co-course').addEventListener('change', draw);
+  document.getElementById('co-q').addEventListener('input', draw);
+  document.getElementById('co-csv').addEventListener('click', () => {
+    const blob = new Blob(['﻿' + toCsv(d.rows)], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Reporte_capacitacion_${(d.company || 'empresa').replace(/[^\w]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  draw();
+}
+
+// ---------------------------------------------------------------------
+// Quiénes somos
+// ---------------------------------------------------------------------
+export function renderAbout(cfg) {
+  const a = cfg.about || {};
+  const r = cfg.responsable || {};
+  const pending = (v) => !v || /CONFIGURAR/.test(v);
+  root().innerHTML = `
+    <section style="max-width:820px;margin:0 auto;">
+      <span class="sst-eyebrow">Quiénes somos</span>
+      <h1 class="iui-h1" style="margin-top:0.4rem;">${esc(cfg.platformName)}</h1>
+      <p class="sst-hero-sub" style="max-width:none;">${esc(a.mission || 'Formación en seguridad y salud en el trabajo pensada para plantas colombianas: casos reales, lenguaje claro y constancias verificables.')}</p>
+      <div class="sst-about-grid">
+        <article class="iui-card sst-about-person">
+          ${a.photo ? `<img src="${esc(a.photo)}" alt="${esc(a.trainerName || '')}" />` : `<div class="sst-about-avatar" aria-hidden="true">${esc((a.trainerName || 'SST').split(' ').map((w) => w[0]).slice(0, 2).join(''))}</div>`}
+          <div>
+            <h2 class="iui-h3" style="margin:0;">${esc(a.trainerName || '[Nombre del formador]')}</h2>
+            <p class="iui-small" style="margin:0.2rem 0;">${esc(a.trainerRole || 'Formador SST')}</p>
+            <p class="iui-xs iui-muted" style="margin:0;">${esc(a.trainerLicense || '[Licencia SST]')}</p>
+            ${a.bio ? `<p class="iui-small" style="margin-top:0.6rem;">${esc(a.bio)}</p>` : ''}
+          </div>
+        </article>
+        <article class="iui-card">
+          <h2 class="iui-h3" style="margin-top:0;">Lo que sí y lo que no hacemos</h2>
+          <ul class="iui-small" style="padding-left:1.1rem;line-height:1.6;">
+            <li>Damos formación <strong>teórica</strong> virtual con evaluación y constancia verificable.</li>
+            <li>La intensidad horaria se mide sobre el contenido real de cada curso.</li>
+            <li><strong>No</strong> reemplazamos certificaciones reguladas (alturas, espacios confinados, curso de 50 horas del SG-SST) ni el entrenamiento práctico en su planta.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="iui-card" style="margin-top:1rem;">
+        <h2 class="iui-h3" style="margin-top:0;">Datos del responsable</h2>
+        <dl class="sst-about-dl">
+          <dt>Razón social</dt><dd>${esc(r.razonSocial || '')}</dd>
+          <dt>NIT</dt><dd>${esc(r.nit || '')}</dd>
+          <dt>Dirección</dt><dd>${esc(r.domicilio || '')}</dd>
+          <dt>Correo</dt><dd>${pending(r.correo) ? esc(r.correo || '') : `<a href="mailto:${esc(r.correo)}">${esc(r.correo)}</a>`}</dd>
+          <dt>Teléfono</dt><dd>${esc(r.telefono || '')}</dd>
+        </dl>
+      </div>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.2rem;">
+        <a class="iui-btn iui-btn-primary" href="#catalog">Ver cursos</a>
+        <a class="iui-btn iui-btn-secondary" href="#empresas">Planes para empresas</a>
+        <a class="iui-btn iui-btn-ghost" href="#verify">Verificar una constancia</a>
+      </div>
+    </section>`;
+}
+
+// ---------------------------------------------------------------------
+// PQR con número de radicado
+// ---------------------------------------------------------------------
+export function renderPqr() {
+  const s = API.getSession();
+  const me = s && s.role === 'student' ? s : {};
+  root().innerHTML = `
+    <section style="max-width:640px;margin:0 auto;">
+      <div class="iui-card">
+        <span class="sst-eyebrow">Atención al cliente</span>
+        <h1 class="iui-h2" style="margin-top:0.4rem;">Peticiones, quejas, reclamos y sugerencias</h1>
+        <p class="iui-small iui-muted">Al enviar recibirá un <strong>número de radicado</strong> en pantalla y en su correo. Respondemos en máximo 15 días hábiles. También puede acudir a la <a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a>.</p>
+        <div id="pqr-box">
+          <form id="pqr-form">
+            <div class="iui-field"><label class="iui-label" for="pq-tipo">Tipo de solicitud *</label>
+              <select class="iui-select" id="pq-tipo" name="tipo" required>
+                <option value="">Seleccione…</option>
+                <option value="peticion">Petición</option><option value="queja">Queja</option><option value="reclamo">Reclamo</option>
+                <option value="sugerencia">Sugerencia</option><option value="datos">Datos personales (conocer, corregir o suprimir)</option>
+                <option value="retracto">Retracto o reversión del pago</option>
+              </select></div>
+            <div class="iui-field"><label class="iui-label" for="pq-name">Nombre completo *</label><input class="iui-input" id="pq-name" name="fullName" required value="${esc(me.fullName || '')}" /></div>
+            <div class="iui-field"><label class="iui-label" for="pq-doc">Documento</label><input class="iui-input" id="pq-doc" name="documentId" value="${esc(me.documentId || '')}" /></div>
+            <div class="iui-field"><label class="iui-label" for="pq-email">Correo para la respuesta *</label><input class="iui-input" id="pq-email" name="email" type="email" required value="${esc(me.email || '')}" /></div>
+            <div class="iui-field"><label class="iui-label" for="pq-phone">Teléfono</label><input class="iui-input" id="pq-phone" name="phone" inputmode="tel" /></div>
+            <div class="iui-field"><label class="iui-label" for="pq-asunto">Asunto *</label><input class="iui-input" id="pq-asunto" name="asunto" maxlength="150" required /></div>
+            <div class="iui-field"><label class="iui-label" for="pq-msg">Descripción *</label><textarea class="iui-input" id="pq-msg" name="mensaje" rows="6" maxlength="4000" required placeholder="Cuéntenos qué pasó. Si es sobre una compra, incluya el número de pedido."></textarea></div>
+            <label class="iui-checkbox-row" style="margin-bottom:1rem;"><input type="checkbox" name="consent" required />
+              <span class="iui-xs">Autorizo el tratamiento de mis datos para atender esta solicitud, según la <a href="#legal-privacy" target="_blank" rel="noopener">Política de Privacidad</a>.</span></label>
+            <div class="iui-alert iui-alert-danger" id="pq-err" style="display:none;"></div>
+            <button class="iui-btn iui-btn-primary" type="submit">Radicar solicitud</button>
+          </form>
+        </div>
+      </div>
+    </section>`;
+  document.getElementById('pqr-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const err = document.getElementById('pq-err');
+    const btn = e.target.querySelector('button[type=submit]');
+    err.style.display = 'none';
+    btn.disabled = true;
+    try {
+      const r = await API.createPqr({
+        tipo: fd.get('tipo'), fullName: fd.get('fullName'), documentId: fd.get('documentId'), email: String(fd.get('email')).trim().toLowerCase(),
+        phone: fd.get('phone'), asunto: fd.get('asunto'), mensaje: fd.get('mensaje'), consent: fd.get('consent') === 'on'
+      });
+      document.getElementById('pqr-box').innerHTML = `
+        <div class="iui-alert iui-alert-success"><strong>Solicitud radicada.</strong></div>
+        <p style="font-size:1.4rem;font-weight:800;margin:0.6rem 0;">${esc(r.radicado)}</p>
+        <p>Guarde este número. Le enviamos una copia a su correo y le responderemos a más tardar el <strong>${esc(fmtDate(r.vence))}</strong>.</p>
+        <a class="iui-btn iui-btn-secondary" href="#catalog">Volver al inicio</a>`;
+    } catch (ex) {
+      err.textContent = ex.message;
+      err.style.display = 'block';
+      btn.disabled = false;
+    }
+  });
+}

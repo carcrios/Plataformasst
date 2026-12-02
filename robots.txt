@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Reemplaza TU-DOMINIO por tu URL final al publicar en GitHub Pages
+Sitemap: https://TU-DOMINIO/sitemap.xml

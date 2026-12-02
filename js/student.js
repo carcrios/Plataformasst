@@ -3,10 +3,11 @@
 import { API } from './api.js';
 import { APP_CONFIG } from './config.js';
 import { COURSES, LEGAL_CATEGORIES } from './catalog.js';
-import { esc, fmtCOP, fmtDate, fmtHours, richText, readSeconds, cleanTitle, root, toast } from './dom.js';
+import { esc, fmtCOP, fmtDate, fmtHours, richText, readSeconds, wordCount, cleanTitle, root, toast } from './dom.js';
 import { addToCart, getCart } from './store.js';
-import { renderCourseScene, renderModuleVisual, renderModuleVideo, renderMiniGame, renderCourseSimulator, renderMasterySummary, bindInteractiveVisuals, coursePhoto } from './interactive-visuals.js';
+import { renderCourseScene, renderModuleVisual, renderModuleVideo, renderModuleActivity, renderMiniGame, renderCourseSimulator, renderMasterySummary, bindInteractiveVisuals, coursePhoto } from './interactive-visuals.js';
 import { renderPermitsGuide } from './permits-guide.js';
+import { generateSampleCertificatePDF } from './sample-certificate.js';
 
 export const byId = Object.fromEntries(COURSES.map((c) => [c.id, c]));
 const session = () => API.getSession();
@@ -33,6 +34,7 @@ const categoryShort = (c) => ({ regimen_especial: 'Requiere práctica reglamenta
 const categoryClass = (c) => LEGAL_CATEGORIES[c.category]?.badgeClass || 'iui-badge-neutral';
 // Sigla corta de cada curso para la franja de color de la tarjeta (única por curso).
 const COURSE_MARKS = {
+  'loto-operarios': 'LO',
   'loto-bloqueo': 'LOTO',
   'trabajo-caliente': 'TC',
   'observador-fuego': 'OF',
@@ -70,13 +72,14 @@ export async function renderLanding() {
         <p class="sst-hero-sub">Cursos virtuales con diagramas interactivos, simuladores de campo y casos reales de planta. Su equipo aprende de verdad, a su ritmo y con constancia verificable al aprobar.</p>
         <div class="sst-hero-cta">
           <button class="iui-btn iui-btn-primary sst-btn-lg" id="go-courses">Explorar los ${COURSES.length} cursos</button>
-          <a class="iui-btn iui-btn-secondary sst-btn-lg" href="#store">Paquetes para empresas</a>
+          <a class="iui-btn iui-btn-secondary sst-btn-lg" href="#demo">▶ Probar 1 módulo gratis</a>
+          <a class="iui-btn iui-btn-ghost sst-btn-lg" href="#empresas">Planes para empresas</a>
         </div>
       </div>
       <div class="sst-hero-card sst-hero-card-clean">
         <div class="sst-pro-panel sst-pro-panel-light">
           <div class="sst-pro-banner sst-pro-banner-tall">
-            <img src="./img/scenes/scene-mgmt.jpg" alt="Equipo SST en capacitación práctica" />
+            <img src="./img/scenes/hero-sst.jpg" alt="Ingeniero SST capacitando con tablet en planta industrial" />
             <div class="sst-pro-banner-overlay">
               <span class="sst-pro-dot"></span>
               <span>Aprende desde celular, tablet o computador</span>
@@ -178,6 +181,7 @@ export async function renderLanding() {
     ${waLink()}`;
 
   document.getElementById('go-courses').addEventListener('click', () => document.getElementById('cursos').scrollIntoView({ behavior: 'smooth' }));
+  document.getElementById('btn-sample-pdf')?.addEventListener('click', () => generateSampleCertificatePDF());
 
   // Filtros
   let cat = '';
@@ -220,7 +224,15 @@ function waLink() {
   return `<a class="sst-wa-float" href="https://wa.me/${n}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" aria-label="Cotizar para empresas por WhatsApp">Cotizar para empresas</a>`;
 }
 
+// Cursos de tareas de alto riesgo que incluyen el paso de permiso de trabajo y ATS
+const PERMIT_COURSES = new Set([
+  'loto-bloqueo', 'trabajo-caliente', 'observador-fuego', 'sustancias-quimicas', 'riesgo-electrico-no-electricistas',
+  'herramientas-electricas', 'mecanica-basica', 'aislamiento-energias-avanzado', 'seguridad-soldadura-corte',
+  'aparejador-cargas', 'andamiero', 'manejo-amoniaco'
+]);
+
 const COURSE_SHORT_DESC = {
+  'loto-operarios': 'Para operarios: por qué apagado no es seguro, qué significa el candado y qué hacer en un atasco.',
   'loto-bloqueo': 'Aprende a aislar, bloquear, etiquetar y verificar energía cero paso a paso.',
   'trabajo-caliente': 'Evalúa el área, mide atmósferas inflamables y controla chispas con permiso seguro.',
   'observador-fuego': 'Domina el rol del vigía, el uso de extintores y la guardia posterior de 60 minutos.',
@@ -276,6 +288,39 @@ function bindCartButtons(scope) {
       toast('Curso agregado al carrito.', 'success');
     })
   );
+}
+
+// =====================================================================
+// DEMO JUGABLE GRATIS SIN REGISTRO (#demo)
+// =====================================================================
+export function renderPlayableDemo() {
+  const c = byId['trabajo-caliente'] || COURSES[0];
+  if (!c) return (window.location.hash = '#catalog');
+  root().innerHTML = `
+    <article class="sst-info" style="max-width:860px; margin:0 auto;">
+      <a href="#catalog" class="iui-small">← Volver al catálogo</a>
+      <div style="margin:0.85rem 0 1rem;">
+        <span class="sst-eyebrow">Prueba gratuita sin registro · Muestra real</span>
+        <h1 class="iui-h1" style="margin:0.45rem 0 0.25rem;">Así se aprende en ${esc(c.title)}</h1>
+        <p class="iui-muted" style="margin:0;">Prueba el Recap interactivo, el simulador de gases y el mini-juego tal como lo viven tus trabajadores desde el celular.</p>
+      </div>
+      <div class="sst-case-box">
+        <p><strong>Caso real:</strong> ${esc(c.fieldCase || '')}</p>
+        ${c.failureAnalysis ? `<p class="sst-case-why"><strong>¿Qué falló?</strong> ${esc(c.failureAnalysis.replace(/^Falla raíz:\s*/i, ''))}</p>` : ''}
+      </div>
+      ${renderModuleVideo(c, 0)}
+      ${renderCourseSimulator(c.id)}
+      ${renderMiniGame(c)}
+      <section class="iui-card" style="margin-top:1.25rem; text-align:center; padding:1.5rem;">
+        <h2 class="iui-h2" style="margin-top:0;">¿Te gustó esta experiencia de aprendizaje?</h2>
+        <p class="iui-muted" style="max-width:56ch; margin:0 auto 1.1rem;">Obtén acceso completo por 12 meses a todos los módulos, escenarios, permiso de trabajo y constancia verificable con código QR.</p>
+        <div style="display:flex; gap:0.65rem; justify-content:center; flex-wrap:wrap;">
+          <a class="iui-btn iui-btn-primary sst-btn-lg" href="#info/${esc(c.id)}">Inscribirme a este curso</a>
+          <a class="iui-btn iui-btn-secondary sst-btn-lg" href="#empresas">Cotizar para mi empresa</a>
+        </div>
+      </section>
+    </article>`;
+  bindInteractiveVisuals(root());
 }
 
 // =====================================================================
@@ -355,7 +400,7 @@ function keyLine(m) {
 // PANEL DEL ALUMNO
 // =====================================================================
 function courseUnits(c) {
-  return c.modules.length * 2 + (c.scenarios || []).length + 1;
+  return c.modules.length * 2 + (c.scenarios || []).length + (c.workshops || []).length + (c.project ? 1 : 0) + 1;
 }
 
 function unitsDone(c, st) {
@@ -368,6 +413,9 @@ function unitsDone(c, st) {
     if (checked.has('practice:' + i)) n++;
   });
   (c.scenarios || []).forEach((_, i) => checked.has('scenario:' + i) && n++);
+  const works = st.works || {};
+  (c.workshops || []).forEach((_, i) => works['workshop:' + i] && n++);
+  if (c.project && works.project) n++;
   if (st.exam?.passed) n++;
   return n;
 }
@@ -435,7 +483,7 @@ function dashCard(c, st) {
       <h3 class="sst-course-title">${esc(c.title)}</h3>
       ${progressBar(pct, 'Avance del curso')}
       <p class="iui-xs iui-muted" style="margin:0.35rem 0 0;">${Math.round(pct)} % completado${st.expiresAt ? ` · Vigente hasta ${fmtDate(st.expiresAt)}` : ''}</p>
-      <div style="margin-top:0.85rem; display:flex; gap:0.5rem; flex-wrap:wrap;">${cta}<a class="iui-btn iui-btn-secondary" href="#course/${esc(c.id)}/m1">⚡ Repaso 60 s</a></div>
+      <div style="margin-top:0.85rem; display:flex; gap:0.5rem; flex-wrap:wrap;">${cta}</div>
     </article>`;
 }
 
@@ -469,7 +517,8 @@ function stepsOf(c) {
   const steps = [{ id: 'caso', title: 'Caso real' }];
   c.modules.forEach((m, i) => steps.push({ id: 'm' + i, title: cleanTitle(m.title), module: i }));
   if ((c.scenarios || []).length) steps.push({ id: 'escenarios', title: 'Escenarios de decisión' });
-  steps.push({ id: 'permiso', title: 'Permiso de trabajo y ATS' });
+  if (c.project) steps.push({ id: 'proyecto', title: 'Proyecto final' });
+  if (PERMIT_COURSES.has(c.id)) steps.push({ id: 'permiso', title: 'Permiso de trabajo y ATS' });
   steps.push({ id: 'cierre', title: 'Lista de verificación' });
   steps.push({ id: 'evaluacion', title: 'Evaluación final' });
   return steps;
@@ -479,8 +528,10 @@ function stepDone(c, step, st) {
   const read = new Set(st.modulesRead || []);
   const checked = new Set(st.checked || []);
   if (step.module !== undefined) {
-    return read.has(step.module) && checked.has('practice:' + step.module);
+    const works = st.works || {};
+    return read.has(step.module) && checked.has('practice:' + step.module) && (!c.workshops?.[step.module] || !!works['workshop:' + step.module]);
   }
+  if (step.id === 'proyecto') return !!st.works?.project;
   if (step.id === 'escenarios') return (c.scenarios || []).every((_, i) => checked.has('scenario:' + i));
   if (step.id === 'evaluacion') return !!st.exam?.passed;
   return !!st.visited?.[step.id];
@@ -603,15 +654,19 @@ function stepHtml(c, step, st) {
     return `
       <span class="sst-step-kicker">Módulo ${i + 1} de ${c.modules.length}</span>
       <h2 class="sst-step-title">${esc(cleanTitle(m.title))}</h2>
-      <div class="sst-mod-guide"><strong>¿Qué hacer aquí?</strong> 1) Mira el micro-video o toca las tarjetas · 2) Responde la práctica · 3) Toca <em>"Marcar como leído"</em>.</div>
+      <div class="sst-mod-meta">
+        <span>⏱ Unos ${Math.max(2, Math.round(wordCount(m.content) / 150))} min de lectura</span>
+        <button type="button" class="sst-listen" id="btn-listen" aria-pressed="false">🔊 Escuchar el módulo</button>
+      </div>
+      ${m.keyPoints?.length ? `
+        <section class="sst-essentials" aria-label="Lo esencial">
+          <h3>Lo esencial de este módulo</h3>
+          <ol>${m.keyPoints.map((k) => `<li>${esc(k)}</li>`).join('')}</ol>
+        </section>` : ''}
+      <div class="sst-reading" id="mod-reading">${readingCards(richText(m.content))}</div>
+      <div class="sst-mod-divider"><span>Repase y practique</span></div>
       ${renderModuleVideo(c, i)}
-      ${renderModuleVisual(c, i)}
-      ${i === 0 ? renderCourseSimulator(c.id) : ''}
-      ${i === 1 ? renderMiniGame(c) : ''}
-      <details class="sst-prose-details">
-        <summary>Abrir lectura completa de apoyo (opcional)</summary>
-        <div class="sst-prose">${richText(m.content)}</div>
-      </details>
+      ${renderModuleActivity(c, i)}
       ${m.practice ? `
         <div class="sst-practice" id="practice-box">
           <span class="sst-step-kicker">Pregunta de práctica · No afecta tu nota (solo para aprender)</span>
@@ -622,11 +677,12 @@ function stepHtml(c, step, st) {
                <button class="iui-btn iui-btn-primary iui-btn-sm" id="btn-practice">Verificar respuesta</button>`}
           <div id="practice-result" aria-live="polite"></div>
         </div>` : ''}
+      ${c.workshops?.[i] ? workHtml(c.workshops[i], st.works?.['workshop:' + i], 'workshop', i) : ''}
       <div class="sst-read-row">
         ${isRead
           ? `<span class="sst-ok">✓ Módulo leído</span>`
           : `<button class="iui-btn iui-btn-secondary" id="btn-read" disabled>Marcar como leído (<span id="read-left">${readSeconds(m.content)}</span> s)</button>
-             <span class="iui-small iui-muted">Tómate unos segundos para revisar el módulo; el botón se activará automáticamente.</span>`}
+             <span class="iui-small iui-muted">El botón se habilita después del tiempo mínimo de lectura del módulo.</span>`}
       </div>`;
   }
 
@@ -650,12 +706,11 @@ function stepHtml(c, step, st) {
 
   if (step.id === 'proyecto') {
     const p = c.project;
-    const saved = st.works?.project;
     return `
       <span class="sst-step-kicker">Aplicación en su planta</span>
       <h2 class="sst-step-title">${esc(p.title)}</h2>
       <p>${esc(p.intro)}</p>
-      ${workHtml({ title: '', prompt: '', fields: p.sections }, saved, 'project', 0, p.rubric)}`;
+      ${workHtml({ title: '', prompt: '', fields: p.sections }, st.works?.project, 'project', 0, p.rubric)}`;
   }
 
   if (step.id === 'permiso') {
@@ -681,6 +736,8 @@ function stepHtml(c, step, st) {
     [`Prácticas respondidas`, c.modules.filter((_, i) => checked.has('practice:' + i)).length, c.modules.length],
     [`Escenarios respondidos`, (c.scenarios || []).filter((_, i) => checked.has('scenario:' + i)).length, (c.scenarios || []).length]
   ];
+  if ((c.workshops || []).length) reqs.push([`Talleres entregados`, c.workshops.filter((_, i) => st.works?.['workshop:' + i]).length, c.workshops.length]);
+  if (c.project) reqs.push([`Proyecto final entregado`, st.works?.project ? 1 : 0, 1]);
   const complete = reqs.every(([, a, b]) => a >= b);
   const ex = st.exam || {};
   const left = Math.max(0, (ex.maxAttempts || 3) - (ex.attemptsUsed || 0));
@@ -769,26 +826,131 @@ function bindStep(c, step, st) {
   );
   document.getElementById('btn-issue')?.addEventListener('click', (e) => requestCertificate(c.id, e.currentTarget));
   bindWork(c, step);
+  bindListen();
 }
 
 // ---------------------------------------------------------------------
 // Talleres aplicados y proyecto final
 // ---------------------------------------------------------------------
+// Divide el texto del módulo en tarjetas: cada párrafo que empieza en negrita abre una sección nueva
+// con esa negrita como título. Así la lectura se ve por partes cortas, también en el celular.
+function readingCards(html) {
+  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
+  const sections = [];
+  let cur = { title: '', parts: [] };
+  [...doc.body.firstChild.children].forEach((el) => {
+    const first = el.firstChild;
+    const lead = el.tagName === 'P' && first && first.nodeType === 1 && first.tagName === 'STRONG' ? first.textContent.trim() : '';
+    const after = lead ? (first.nextSibling?.textContent || '') : '';
+    const isNorm = /^(Decreto|Resoluci[oó]n|Ley|RETIE|OSHA|ANSI|NFPA|ISO|NTC|ASME|EN )/.test(lead);
+    if (lead && lead.length <= 90 && (/[.:?]$/.test(lead) || (isNorm && /^\s*[(.:,]/.test(after)))) {
+      if (cur.title || cur.parts.length) sections.push(cur);
+      first.remove();
+      const rest = el.innerHTML.trim();
+      cur = { title: lead.replace(/[.:]$/, ''), parts: rest ? [`<p>${rest.replace(/^\s*[.:,]\s*/, '').replace(/^([a-záéíóúñ])/, (m) => m.toUpperCase())}</p>`] : [] };
+    } else {
+      cur.parts.push(el.outerHTML);
+    }
+  });
+  if (cur.title || cur.parts.length) sections.push(cur);
+  return sections
+    .map((sec) => `<section class="sst-read-card">${sec.title ? `<h3>${esc(sec.title)}</h3>` : ''}<div class="sst-prose">${sec.parts.join('')}</div></section>`)
+    .join('');
+}
+
+// Lectura en voz alta del módulo completo (voz del navegador, en español). Se lee por frases
+// para que el navegador no corte los textos largos.
+function bindListen() {
+  const btn = document.getElementById('btn-listen');
+  const box = document.getElementById('mod-reading');
+  if (!btn || !box) return;
+  if (!('speechSynthesis' in window)) {
+    btn.hidden = true;
+    return;
+  }
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  const reset = () => {
+    btn.textContent = '🔊 Escuchar el módulo';
+    btn.setAttribute('aria-pressed', 'false');
+  };
+  btn.addEventListener('click', () => {
+    if (synth.speaking) {
+      synth.cancel();
+      return reset();
+    }
+    const title = document.querySelector('.sst-step-title')?.textContent || '';
+    const text = title + '. ' + box.innerText.replace(/\s+/g, ' ');
+    const chunks = text.match(/[^.!?:;]+[.!?:;]*/g) || [text];
+    const voice = synth.getVoices().find((v) => /^es(-|_)(CO|419|MX|US)/i.test(v.lang)) || synth.getVoices().find((v) => /^es/i.test(v.lang));
+    chunks.forEach((t, k) => {
+      const u = new SpeechSynthesisUtterance(t.trim());
+      u.lang = voice?.lang || 'es-CO';
+      if (voice) u.voice = voice;
+      u.rate = 0.95;
+      if (k === chunks.length - 1) u.onend = reset;
+      synth.speak(u);
+    });
+    btn.textContent = '⏹ Detener lectura';
+    btn.setAttribute('aria-pressed', 'true');
+  });
+  window.addEventListener('hashchange', () => synth.cancel(), { once: true });
+}
+
+// Dictado por voz para los talleres (Chrome en Android y en computador)
+function micButton(name) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  return SR ? `<button type="button" class="sst-mic" data-mic="${name}" aria-label="Dictar por voz">🎤 Dictar</button>` : '';
+}
+function bindMics(form, update) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  form.querySelectorAll('[data-mic]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const ta = form.querySelector(`textarea[name="${b.dataset.mic}"]`);
+      const rec = new SR();
+      rec.lang = 'es-CO';
+      rec.interimResults = false;
+      rec.continuous = false;
+      b.classList.add('on');
+      b.textContent = '● Escuchando…';
+      rec.onresult = (e) => {
+        const said = [...e.results].map((r) => r[0].transcript).join(' ');
+        ta.value = (ta.value.trim() + ' ' + said).trim();
+        update();
+      };
+      rec.onend = () => {
+        b.classList.remove('on');
+        b.textContent = '🎤 Dictar';
+      };
+      rec.onerror = () => toast('No se pudo usar el micrófono. Revise el permiso del navegador.', 'warning');
+      rec.start();
+    });
+  });
+}
+
 const countWords = (t) => String(t || '').trim().split(/\s+/).filter(Boolean).length;
 
 function workHtml(w, saved, kind, index, rubric) {
   const answers = saved?.answers || [];
   return `
     <form class="sst-work" data-kind="${kind}" data-index="${index}">
-      ${w.title ? `<span class="sst-step-kicker">Ejercicio práctico · Escribe con tus palabras (sin nota)</span><h3 class="sst-work-title">${esc(w.title)}</h3>` : ''}
+      ${w.title ? `<span class="sst-step-kicker">Taller aplicado · se guarda en su expediente</span><h3 class="sst-work-title">${esc(w.title)}</h3>` : ''}
       ${w.prompt ? `<p class="iui-small iui-muted" style="margin:0;">${esc(w.prompt)}</p>` : ''}
+      <p class="sst-work-help">Escriba como lo diría en una charla de seguridad, con ejemplos de su trabajo. No se califica la ortografía. Si le resulta más fácil, use el botón 🎤 o el micrófono del teclado del celular.</p>
       ${saved ? `<p class="iui-small sst-ok">✓ Entregado el ${esc(fmtDate(saved.savedAt))}. Puede corregirlo y guardarlo de nuevo.</p>` : ''}
+      ${saved && w.reference?.length ? `
+        <div class="sst-work-ref">
+          <strong>Compare su respuesta. Una buena respuesta considera:</strong>
+          <ul>${w.reference.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
+          <span class="iui-xs">Si le faltó algo, complételo y guarde de nuevo: su expediente queda con la última versión.</span>
+        </div>` : ''}
       ${w.fields.map((f, j) => `
         <label class="sst-work-field">
           <span class="sst-work-label">${esc(f.label)}</span>
           ${f.help ? `<span class="iui-xs iui-muted">${esc(f.help)}</span>` : ''}
-          <textarea class="iui-input" rows="3" data-min="5" name="f${j}">${esc(answers[j] || '')}</textarea>
-          <span class="sst-wordcount iui-xs" data-for="f${j}"></span>
+          <textarea class="iui-input" rows="${f.minWords >= 40 ? 6 : 4}" data-min="${f.minWords}" name="f${j}">${esc(answers[j] || '')}</textarea>
+          <span class="sst-work-tools"><span class="sst-wordcount iui-xs" data-for="f${j}"></span>${micButton('f' + j)}</span>
         </label>`).join('')}
       ${rubric ? `
         <fieldset class="sst-rubric">
@@ -814,6 +976,7 @@ function bindWork(c, step) {
       });
     update();
     form.addEventListener('input', update);
+    bindMics(form, update);
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (isAdmin()) return toast('Vista de administrador: las entregas no se registran.', 'info');

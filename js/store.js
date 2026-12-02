@@ -35,6 +35,7 @@ export function addToCart(id) {
   }
   if (!c.items.includes(id)) c.items.push(id);
   saveCart(c);
+  API.track('carrito');
 }
 
 export function cartCount() {
@@ -75,6 +76,10 @@ export async function renderStore() {
       <h1 class="iui-h1">Tienda de cursos SST</h1>
       <p class="iui-muted">Precios en pesos colombianos (COP). Puede agregar cursos sueltos o un paquete con descuento. El cupón se aplica al pagar.</p>
       ${cat.storeReady ? '' : `<div class="iui-alert iui-alert-warning">La tienda se habilita cuando el administrador termine la configuración de pagos.</div>`}
+      <a class="sst-co-banner" href="#empresas">
+        <span><strong>¿Compra para su empresa?</strong> Cupos por cantidad con descuento por volumen y un panel para seguir el avance de su equipo.</span>
+        <span class="iui-btn iui-btn-primary iui-btn-sm">Ver planes →</span>
+      </a>
 
       <h2 class="iui-h2" style="margin-top:1.5rem;">Paquetes con descuento</h2>
       <div class="iui-grid">
