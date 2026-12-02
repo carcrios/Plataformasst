@@ -36,19 +36,53 @@ export async function renderCompanyStore() {
   const ready = !!(cat && cat.storeReady);
   const session = API.getSession();
   const prefill = session?.role === 'student' ? session : {};
-  const tierText = [...tiers].sort((a, b) => a.min - b.min).map((t) => `<li><strong>${t.percent} %</strong> desde ${t.min} cupos</li>`).join('');
+  const tierBadges = [...tiers].sort((a, b) => a.min - b.min).map((t) => `<span class="sst-co-tier-pill"><strong>${t.percent} %</strong> desde ${t.min} cupos</span>`).join('');
 
   root().innerHTML = `
-    <section class="sst-co-hero">
-      <span class="sst-eyebrow">Para empresas</span>
-      <h1 class="sst-hero-title" style="font-size:clamp(1.6rem,3.5vw,2.4rem);">Capacite a su equipo y siga su avance desde un solo panel</h1>
-      <p class="sst-hero-sub">Compre los cupos que necesita, asígnelos a sus trabajadores con un código y vea quién avanzó, quién aprobó y descargue las constancias para sus auditorías.</p>
-      <ul class="sst-co-benefits">
-        <li>📊 Panel con el avance de cada trabajador</li>
-        <li>🎟️ Un código por cupo: usted decide a quién se lo da</li>
-        <li>📄 Reporte para auditoría en Excel y constancias verificables con QR</li>
-        <li>💸 Descuento por volumen<ul class="sst-co-tiers">${tierText}</ul></li>
-      </ul>
+    <section class="sst-co-hero sst-co-hero-pro">
+      <div class="sst-co-hero-head">
+        <span class="sst-eyebrow sst-co-eyebrow">Soluciones corporativas · SG-SST</span>
+        <h1 class="sst-hero-title sst-co-title">Capacite a su equipo y siga su avance desde un solo panel</h1>
+        <p class="sst-hero-sub sst-co-sub">Compre los cupos que necesita, asígnelos con un código a sus trabajadores, controle quién aprobó y descargue evidencias auditables al instante.</p>
+      </div>
+      <div class="sst-co-cards">
+        <div class="sst-co-bcard">
+          <span class="sst-co-bico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          </span>
+          <div>
+            <strong>Control en tiempo real</strong>
+            <span>Vea el avance y estado de aprobación de cada trabajador.</span>
+          </div>
+        </div>
+        <div class="sst-co-bcard">
+          <span class="sst-co-bico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+          </span>
+          <div>
+            <strong>Un código por cupo</strong>
+            <span>Asigne los cupos al instante a quien usted decida.</span>
+          </div>
+        </div>
+        <div class="sst-co-bcard">
+          <span class="sst-co-bico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+          </span>
+          <div>
+            <strong>Listo para auditorías</strong>
+            <span>Reporte descargable en Excel y constancias con código QR.</span>
+          </div>
+        </div>
+        <div class="sst-co-bcard sst-co-bcard-accent">
+          <span class="sst-co-bico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          </span>
+          <div>
+            <strong>Descuento por volumen</strong>
+            <div class="sst-co-tier-pills">${tierBadges}</div>
+          </div>
+        </div>
+      </div>
     </section>
 
     ${ready ? '' : `<div class="iui-alert iui-alert-warning">La tienda no está disponible en este momento. Puede preparar su cotización y escribirnos.</div>`}
