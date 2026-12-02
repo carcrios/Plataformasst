@@ -12,6 +12,41 @@
 }
 
 /* ---------- Navegación ---------- */
+.sst-brand-logo-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.sst-brand-logo {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
+}
+.sst-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.12;
+}
+.sst-brand-title {
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+.sst-brand-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--iui-text-secondary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 .iui-nav-link {
   color: var(--iui-text-secondary);
   text-decoration: none;
