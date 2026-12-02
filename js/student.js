@@ -5,7 +5,7 @@ import { APP_CONFIG } from './config.js';
 import { COURSES, LEGAL_CATEGORIES } from './catalog.js';
 import { esc, fmtCOP, fmtDate, fmtHours, richText, readSeconds, wordCount, cleanTitle, root, toast } from './dom.js';
 import { addToCart, getCart } from './store.js';
-import { renderCourseScene, renderModuleVisual, renderModuleVideo, renderModuleActivity, renderProblemSolution, renderMiniGame, renderCourseSimulator, renderMasterySummary, bindInteractiveVisuals, coursePhoto } from './interactive-visuals.js';
+import { renderCourseScene, renderModuleVisual, renderModuleVideo, renderModuleActivity, renderMiniGame, renderCourseSimulator, renderMasterySummary, bindInteractiveVisuals, coursePhoto } from './interactive-visuals.js';
 import { renderPermitsGuide } from './permits-guide.js';
 import { generateSampleCertificatePDF } from './sample-certificate.js';
 
@@ -308,7 +308,6 @@ export function renderPlayableDemo() {
         <p><strong>Caso real:</strong> ${esc(c.fieldCase || '')}</p>
         ${c.failureAnalysis ? `<p class="sst-case-why"><strong>¿Qué falló?</strong> ${esc(c.failureAnalysis.replace(/^Falla raíz:\s*/i, ''))}</p>` : ''}
       </div>
-      ${renderProblemSolution(c)}
       ${renderModuleVideo(c, 0)}
       ${renderCourseSimulator(c.id)}
       ${renderMiniGame(c)}
@@ -642,7 +641,6 @@ function stepHtml(c, step, st) {
       <span class="sst-step-kicker">Para empezar</span>
       <h2 class="sst-step-title">Un caso real</h2>
       <div class="sst-case-box"><p>${esc(c.fieldCase || '')}</p>${c.failureAnalysis ? `<p class="sst-case-why"><strong>¿Qué falló?</strong> ${esc(c.failureAnalysis.replace(/^Falla raíz:\s*/i, ''))}</p>` : ''}</div>
-      ${renderProblemSolution(c)}
       ${renderCourseScene(c.id)}
       <p>Tenga este caso presente mientras estudia: cada módulo explica una de las barreras que habrían evitado el accidente.</p>
       <div class="iui-alert ${c.category === 'regimen_especial' ? 'iui-alert-warning' : 'iui-alert-info'}">${esc(c.legalNotice)}</div>`;
