@@ -588,7 +588,7 @@ const COURSE_CARD_PHOTOS = {
   'aparejador-cargas': './img/scenes/scene-load.jpg',
   'almacenamiento-apilamiento-cargas': './img/scenes/course-bodega.jpg',
   copasst: './img/scenes/scene-mgmt.jpg',
-  'observador-fuego': './img/scenes/scene-fire.jpg',
+  'observador-fuego': './img/scenes/course-observador-fuego.jpg',
   'seguridad-soldadura-corte': './img/scenes/course-soldadura.jpg',
   'mecanica-basica': './img/scenes/course-mecanica.jpg',
   'aislamiento-energias-avanzado': './img/scenes/course-aislamiento-avanzado.jpg',
@@ -1121,26 +1121,57 @@ export function renderCourseSimulator(courseId) {
         <div class="sst-iv-head">
           <div>
             <span class="sst-iv-badge">Simulador práctico</span>
-            <h3 class="sst-iv-title">Detector de Gases Combustibles (% LEL)</h3>
-            <p class="sst-iv-sub">Mueve el deslizador y cambia el entorno para practicar cuándo se autoriza y cuándo se detiene el trabajo.</p>
+            <h3 class="sst-iv-title">Detector Portátil de Gases (% LEL y O₂)</h3>
+            <p class="sst-iv-sub">Arrastra el detector por la pantalla (o toca cualquier punto) para medir gases en zonas altas, medias y bajas. Si encuentras fuga, ventila y vuelve a medir.</p>
           </div>
-          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Dominado' : 'Interactúa para practicar'}</span>
+          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Dominado' : 'Mide las 3 zonas'}</span>
         </div>
         <div class="sst-sim-body">
-          <div class="sst-sim-controls">
-            <label class="sst-sim-label">Entorno de medición:
+          <div class="sst-gas-toolbar">
+            <label class="sst-sim-label sst-gas-env-label">Escenario industrial:
               <select class="iui-select" data-lel-env>
-                <option value="area">Área abierta / planta</option>
-                <option value="tank">Interior de tanque o tubería</option>
+                <option value="area">Área abierta / taller de planta</option>
+                <option value="tank">Interior de tanque (3 niveles)</option>
+                <option value="pipe">Tubería y brida antes de cortar</option>
               </select>
             </label>
-            <label class="sst-sim-label">Lectura simulada: <strong data-lel-val>0 % LEL</strong>
-              <input type="range" min="0" max="20" step="1" value="0" data-lel-range class="sst-sim-range" />
-            </label>
+            <div class="sst-gas-actions">
+              <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" data-lel-vent>Ventilar / purgar</button>
+              <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-lel-sound aria-pressed="false">Alarma: OFF</button>
+            </div>
           </div>
+
+          <div class="sst-gas-stage" data-lel-stage role="application" aria-label="Escena interactiva para mover el detector de gases">
+            <div class="sst-gas-scene" data-lel-scene></div>
+            <div class="sst-gas-hint" data-lel-hint>Arrastra el detector o toca un punto para medir</div>
+            <div class="sst-gas-device ok" data-lel-probe style="left:50%;top:54%;" tabindex="0" aria-label="Detector portátil de gases arrastrable">
+              <div class="sst-gas-led" data-lel-led></div>
+              <div class="sst-gas-brand">MULTI-GAS SST</div>
+              <div class="sst-gas-lcd">
+                <div class="sst-gas-lcd-row"><span>LEL</span><strong data-lel-lcd-lel>0%</strong></div>
+                <div class="sst-gas-lcd-row"><span>O₂</span><strong data-lel-lcd-o2>20.9%</strong></div>
+              </div>
+              <div class="sst-gas-grille"><span></span><span></span><span></span></div>
+              <div class="sst-gas-reticle" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="sst-gas-bottom">
+            <div class="sst-gas-zones" data-lel-zones></div>
+            <div class="sst-gas-quick">
+              <span class="iui-xs iui-muted">Mover rápido:</span>
+              <button type="button" class="sst-gas-qbtn" data-lel-jump="0">Zona alta</button>
+              <button type="button" class="sst-gas-qbtn" data-lel-jump="1">Zona media</button>
+              <button type="button" class="sst-gas-qbtn" data-lel-jump="2">Zona baja</button>
+            </div>
+          </div>
+
           <div class="sst-sim-meter ok" data-lel-meter aria-live="polite">
-            <div class="sst-sim-readout" data-lel-readout>0 % LEL</div>
-            <div class="sst-sim-status" data-lel-status>SEGURO — Se puede autorizar si los demás controles están completos.</div>
+            <div class="sst-gas-meter-top">
+              <div class="sst-sim-readout" data-lel-readout>0 % LEL · 20,9 % O₂</div>
+              <span class="sst-gas-spot" data-lel-spot>Punto: Zona de trabajo ventilada</span>
+            </div>
+            <div class="sst-sim-status" data-lel-status>SEGURO (0 % LEL · 20,9 % O₂) — Apto para autorizar si se cumplen los demás controles.</div>
           </div>
         </div>
       </section>`;
@@ -1184,18 +1215,63 @@ export function renderCourseSimulator(courseId) {
         <div class="sst-iv-head">
           <div>
             <span class="sst-iv-badge">Simulador práctico</span>
-            <h3 class="sst-iv-title">Termómetro de Zona de Peligro Alimentario</h3>
-            <p class="sst-iv-sub">Desliza la temperatura del alimento y verifica si está en zona segura o en zona de proliferación bacteriana.</p>
+            <h3 class="sst-iv-title">Termómetro Digital Arrastrable en Cocina y Cuarto Frío (BPM)</h3>
+            <p class="sst-iv-sub">Arrastra el termómetro de punción (o toca cada alimento) para medir los 4 puntos críticos e identificar la Zona de Peligro (5 °C – 59 °C).</p>
           </div>
-          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Dominado' : 'Prueba el termómetro'}</span>
+          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Dominado' : '0 / 4 puntos medidos'}</span>
         </div>
         <div class="sst-sim-body">
-          <label class="sst-sim-label">Temperatura medida: <strong data-temp-val>4 °C</strong>
-            <input type="range" min="0" max="80" step="1" value="4" data-temp-range class="sst-sim-range" />
-          </label>
+          <div class="sst-gas-stage sst-temp-stage" data-temp-stage role="application" aria-label="Escena interactiva de cocina para medir temperaturas con termómetro">
+            <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="sst-gas-svg" aria-hidden="true">
+              <rect width="640" height="360" fill="#0f172a"/>
+              <rect x="0" y="230" width="640" height="130" fill="#1e293b"/>
+              <line x1="0" y1="230" x2="640" y2="230" stroke="#475569" stroke-width="2"/>
+              <!-- 1. Cuarto frío -->
+              <rect x="28" y="48" width="136" height="170" rx="10" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2.5"/>
+              <rect x="44" y="96" width="104" height="34" rx="5" fill="#bae6fd" opacity="0.22"/>
+              <rect x="44" y="144" width="104" height="34" rx="5" fill="#bae6fd" opacity="0.22"/>
+              <text x="96" y="74" text-anchor="middle" fill="#bae6fd" font-size="11.5" font-weight="800">CUARTO FRÍO</text>
+              <text x="96" y="206" text-anchor="middle" fill="#7dd3fc" font-size="10.5">Lácteos y carnes</text>
+              <!-- 2. Mesón descongelación (Zona de peligro) -->
+              <rect x="190" y="182" width="136" height="48" rx="6" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+              <ellipse cx="258" cy="172" rx="44" ry="18" fill="#fca5a5" stroke="#ef4444" stroke-width="2"/>
+              <text x="258" y="138" text-anchor="middle" fill="#fecaca" font-size="11.5" font-weight="800">MESÓN AMBIENTE</text>
+              <text x="258" y="152" text-anchor="middle" fill="#fca5a5" font-size="10">Pollo descongelando</text>
+              <!-- 3. Baño maría -->
+              <rect x="352" y="168" width="124" height="62" rx="8" fill="#334155" stroke="#f59e0b" stroke-width="2.5"/>
+              <rect x="364" y="178" width="100" height="24" rx="4" fill="#d97706" opacity="0.7"/>
+              <text x="414" y="146" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="800">BAÑO MARÍA</text>
+              <text x="414" y="160" text-anchor="middle" fill="#fcd34d" font-size="10">Sopa en servicio</text>
+              <!-- 4. Plancha / Cocción -->
+              <rect x="498" y="172" width="118" height="58" rx="8" fill="#3f1d1d" stroke="#f97316" stroke-width="2.5"/>
+              <ellipse cx="557" cy="172" rx="38" ry="14" fill="#b45309" stroke="#fdba74" stroke-width="2"/>
+              <text x="557" y="138" text-anchor="middle" fill="#fed7aa" font-size="11.5" font-weight="800">PLANCHA COCCIÓN</text>
+              <text x="557" y="152" text-anchor="middle" fill="#fdba74" font-size="10">Pechuga asada</text>
+              <text x="320" y="310" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="600">Arrastra la sonda del termómetro sobre cada estación para verificar cadena fría y caliente</text>
+            </svg>
+            <div class="sst-gas-hint" data-temp-hint>Arrastra el termómetro o toca un alimento</div>
+            <div class="sst-gas-device sst-temp-probe ok" data-temp-probe style="left:15%;top:42%;" tabindex="0" aria-label="Termómetro digital arrastrable">
+              <div class="sst-gas-led"></div>
+              <div class="sst-gas-brand">TERMÓMETRO BPM</div>
+              <div class="sst-gas-lcd">
+                <div class="sst-gas-lcd-row"><span>TEMP</span><strong data-temp-lcd>3 °C</strong></div>
+              </div>
+              <div class="sst-temp-needle" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="sst-gas-bottom">
+            <div class="sst-gas-zones" data-temp-zones></div>
+            <div class="sst-gas-quick">
+              <span class="iui-xs iui-muted">Medir:</span>
+              <button type="button" class="sst-gas-qbtn" data-temp-jump="0">Cuarto frío</button>
+              <button type="button" class="sst-gas-qbtn" data-temp-jump="1">Mesón</button>
+              <button type="button" class="sst-gas-qbtn" data-temp-jump="2">Baño maría</button>
+              <button type="button" class="sst-gas-qbtn" data-temp-jump="3">Plancha</button>
+            </div>
+          </div>
           <div class="sst-sim-meter ok" data-temp-meter aria-live="polite">
-            <div class="sst-sim-readout" data-temp-readout>4 °C — REFRIGERACIÓN SEGURA</div>
-            <div class="sst-sim-status" data-temp-status>Por debajo de 4 °C se frena el crecimiento bacteriano.</div>
+            <div class="sst-sim-readout" data-temp-readout>3 °C — REFRIGERACIÓN SEGURA (≤ 4 °C)</div>
+            <div class="sst-sim-status" data-temp-status>Cadena de frío adecuada: frena la multiplicación bacteriana.</div>
           </div>
         </div>
       </section>`;
@@ -1236,79 +1312,137 @@ export function renderCourseSimulator(courseId) {
       <section class="sst-iv-card sst-sim-card" data-sim="nh3" data-course="${esc(courseId)}" style="--iv-accent:#0284c7;--iv-soft:#e0f2fe;--iv-dark:#0c4a6e;">
         <div class="sst-iv-head">
           <div>
-            <span class="sst-iv-badge">Simulador de emergencia NH₃</span>
-            <h3 class="sst-iv-title">Decide tu ruta de evacuación según el viento</h3>
-            <p class="sst-iv-sub">Hay una fuga de amoníaco en el tanque central y el viento sopla hacia el <strong>ESTE (→)</strong>. ¿Hacia dónde evacúas?</p>
+            <span class="sst-iv-badge">Simulador táctico NH₃</span>
+            <h3 class="sst-iv-title">Mapa de Fuga de Amoniaco con Veleta Dinámica</h3>
+            <p class="sst-iv-sub">Observa hacia dónde sopla el viento y arrastra al operario (o toca el mapa) hasta un <strong>Punto de Encuentro seguro</strong> sin cruzar la nube tóxica.</p>
           </div>
-          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Dominado' : 'Elige la ruta'}</span>
+          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Dominado' : '0 / 3 escenarios'}</span>
         </div>
-        <div class="sst-nh3-compass">
-          <button type="button" class="sst-nh3-dir" data-nh3-dir="N" data-ok="true">⬆️ NORTE (Perpendicular)</button>
-          <div class="sst-nh3-mid">
-            <button type="button" class="sst-nh3-dir" data-nh3-dir="W" data-ok="true">⬅️ OESTE (Contra el viento)</button>
-            <div class="sst-nh3-center">⚠️ FUGA NH₃<br/><span>Viento →</span></div>
-            <button type="button" class="sst-nh3-dir" data-nh3-dir="E" data-ok="false">➡️ ESTE (A favor del viento)</button>
+        <div class="sst-sim-body">
+          <div class="sst-gas-toolbar">
+            <label class="sst-sim-label sst-gas-env-label">Dirección del viento (veleta):
+              <select class="iui-select" data-nh3-wind>
+                <option value="E">Escenario 1: Viento hacia el ESTE (→)</option>
+                <option value="S">Escenario 2: Viento hacia el SUR (↓)</option>
+                <option value="NW">Escenario 3: Viento hacia el NOROESTE (↖)</option>
+              </select>
+            </label>
+            <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" data-nh3-reset>Reiniciar posición</button>
           </div>
-          <button type="button" class="sst-nh3-dir" data-nh3-dir="S" data-ok="true">⬇️ SUR (Perpendicular)</button>
+          <div class="sst-gas-stage sst-nh3-stage" data-nh3-stage role="application" aria-label="Mapa interactivo de evacuación por fuga de amoníaco">
+            <div class="sst-gas-scene" data-nh3-scene></div>
+            <div class="sst-gas-hint" data-nh3-hint>Arrastra al operario hacia un punto seguro (contra o perpendicular al viento)</div>
+            <div class="sst-nh3-worker ok" data-nh3-worker style="left:50%;top:50%;" tabindex="0" aria-label="Operario arrastrable">
+              <span class="sst-nh3-wico">👷</span>
+              <span class="sst-nh3-wppm" data-nh3-ppm>0 ppm</span>
+            </div>
+          </div>
+          <div class="sst-sim-meter" data-nh3-out aria-live="polite" style="margin-top:0.7rem;">Mueve al operario lejos de la nube de NH₃ hasta uno de los Puntos de Encuentro seguros.</div>
         </div>
-        <div class="sst-sim-meter" data-nh3-out aria-live="polite">Toca la dirección que tomarías para salir de la nube tóxica.</div>
       </section>`;
   }
 
   if (type === 'inspect') {
-    const checks = [
-      { id: 'c1', text: 'La guarda metálica del disco fue retirada para cortar más rápido.', hazard: true },
-      { id: 'c2', text: 'El cable tiene doble aislamiento intacto y clavija con polo a tierra.', hazard: false },
-      { id: 'c3', text: 'Hay un empalme con cinta aislante cerca del enchufe.', hazard: true },
-      { id: 'c4', text: 'El área está despejada y el operario usa careta facial + orejeras.', hazard: false }
-    ];
     return `
       <section class="sst-iv-card sst-sim-card" data-sim="inspect" data-course="${esc(courseId)}" style="--iv-accent:#0f766e;--iv-soft:#ccfbf1;--iv-dark:#134e4a;">
         <div class="sst-iv-head">
           <div>
-            <span class="sst-iv-badge">Simulador preoperacional</span>
-            <h3 class="sst-iv-title">Inspección antes de encender el equipo</h3>
-            <p class="sst-iv-sub">Marca las <strong>condiciones inseguras</strong> que debes corregir antes de presionar "Encender".</p>
+            <span class="sst-iv-badge">Simulador visual preoperacional</span>
+            <h3 class="sst-iv-title">Inspección Táctil en Banco de Trabajo (Pulidora)</h3>
+            <p class="sst-iv-sub">Toca directamente las <strong>3 fallas críticas</strong> sobre el dibujo para colocar etiqueta <strong>"Fuera de Servicio"</strong> antes de probar el arranque.</p>
           </div>
-          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Dominado' : 'Detecta los fallos'}</span>
+          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Dominado' : '0 / 3 fallas marcadas'}</span>
         </div>
-        <div class="sst-insp-list">
-          ${checks.map((c) => `
-            <label class="sst-insp-item">
-              <input type="checkbox" data-insp-hz="${c.hazard ? '1' : '0'}" />
-              <span>${esc(c.text)}</span>
-            </label>`).join('')}
+        <div class="sst-sim-body">
+          <div class="sst-gas-stage sst-bench-stage" data-insp-stage>
+            <svg viewBox="0 0 640 320" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
+              <rect width="640" height="320" fill="#0f172a"/>
+              <rect x="30" y="210" width="580" height="22" rx="4" fill="#475569"/>
+              <rect x="65" y="232" width="18" height="72" fill="#334155"/>
+              <rect x="557" y="232" width="18" height="72" fill="#334155"/>
+              <!-- Cuerpo pulidora -->
+              <rect x="225" y="135" width="145" height="44" rx="10" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
+              <rect x="370" y="144" width="64" height="26" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+              <rect x="276" y="102" width="14" height="34" rx="4" fill="#334155"/>
+              <!-- Disco fisurado sin guarda -->
+              <circle cx="195" cy="158" r="46" fill="#64748b" stroke="#cbd5e1" stroke-width="3"/>
+              <circle cx="195" cy="158" r="12" fill="#1e293b"/>
+              <path d="M 195 112 L 204 134 L 188 148" fill="none" stroke="#ef4444" stroke-width="3"/>
+              <path d="M 146 122 A 54 54 0 0 1 240 122" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 5"/>
+              <text x="195" y="88" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="800">SIN GUARDA / DISCO FISURADO</text>
+              <!-- Cable con empalme cinta -->
+              <path d="M 434 157 C 480 157, 488 196, 540 196" fill="none" stroke="#94a3b8" stroke-width="6"/>
+              <rect x="472" y="172" width="32" height="14" rx="3" fill="#ef4444" transform="rotate(24 488 179)"/>
+              <text x="498" y="150" text-anchor="middle" fill="#fca5a5" font-size="11.5" font-weight="800">CABLE EMPALMADO</text>
+              <!-- Clavija sin polo a tierra -->
+              <rect x="540" y="182" width="36" height="28" rx="4" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/>
+              <line x1="576" y1="190" x2="594" y2="190" stroke="#e2e8f0" stroke-width="3"/>
+              <line x1="576" y1="202" x2="594" y2="202" stroke="#e2e8f0" stroke-width="3"/>
+              <text x="562" y="256" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="800">SIN POLO A TIERRA</text>
+              <!-- Careta facial segura -->
+              <rect x="70" y="148" width="54" height="58" rx="14" fill="#0ea5e9" opacity="0.28" stroke="#38bdf8" stroke-width="2"/>
+              <text x="97" y="256" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">CARETA FACIAL OK</text>
+            </svg>
+            <button type="button" class="sst-bench-pin" data-insp-pin="guard" data-hazard="1" style="left:31%;top:42%;">1. Sin guarda / disco</button>
+            <button type="button" class="sst-bench-pin" data-insp-pin="cable" data-hazard="1" style="left:76%;top:57%;">2. Empalme cinta</button>
+            <button type="button" class="sst-bench-pin" data-insp-pin="plug" data-hazard="1" style="left:87%;top:64%;">3. Sin tierra</button>
+            <button type="button" class="sst-bench-pin safe-pin" data-insp-pin="ppe" data-hazard="0" style="left:15%;top:56%;">Careta OK</button>
+          </div>
+          <div class="sst-gas-actions" style="margin-top:0.75rem;">
+            <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-insp-run>Verificar y probar arranque</button>
+            <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-insp-reset>Limpiar etiquetas</button>
+          </div>
+          <div class="sst-sim-meter" data-insp-out aria-live="polite" style="margin-top:0.65rem;">Toca las 3 fallas críticas en el banco de trabajo para etiquetarlas como "Fuera de Servicio".</div>
         </div>
-        <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-insp-run style="margin-top:0.75rem;">Verificar y probar arranque</button>
-        <div class="sst-sim-meter" data-insp-out aria-live="polite" style="margin-top:0.65rem;">Selecciona únicamente las condiciones inseguras y presiona Verificar.</div>
       </section>`;
   }
 
   if (type === 'elec') {
-    const cases = [
-      { q: 'Se disparó un breaker dentro de un tablero cerrado de 440 V y no eres electricista.', act: 'stop', why: 'Correcto: nunca abras tableros energizados ni repongas breakers sin habilitación. Reporta a mantenimiento eléctrico.' },
-      { q: 'Vas a conectar un ventilador industrial y notas el cable pelado con hilos de cobre a la vista.', act: 'stop', why: 'Correcto: desconecta, etiqueta como "Fuera de servicio" y reporta. Jamás operes cables dañados.' },
-      { q: 'El tablero está cerrado, señalizado y con el área frontal despejada para emergencias.', act: 'ok', why: 'Correcto: esa es la condición segura que todo trabajador debe ayudar a mantener en planta.' }
-    ];
     return `
       <section class="sst-iv-card sst-sim-card" data-sim="elec" data-course="${esc(courseId)}" style="--iv-accent:#2563eb;--iv-soft:#dbeafe;--iv-dark:#1e3a8a;">
         <div class="sst-iv-head">
           <div>
-            <span class="sst-iv-badge">Simulador de decisión eléctrica</span>
-            <h3 class="sst-iv-title">¿Operar o Detener y Reportar?</h3>
-            <p class="sst-iv-sub">Evalúa 3 situaciones reales frente al riesgo eléctrico para personal no electricista.</p>
+            <span class="sst-iv-badge">Simulador visual RETIE</span>
+            <h3 class="sst-iv-title">Inspección Visual de Riesgo Eléctrico en Planta</h3>
+            <p class="sst-iv-sub">Toca las <strong>3 condiciones eléctricas peligrosas</strong> en la escena para señalizar <strong>"Detener y Reportar"</strong> (sin tocar partes energizadas).</p>
           </div>
-          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Dominado' : '0 / 3 decisiones'}</span>
+          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Dominado' : '0 / 3 peligros detectados'}</span>
         </div>
-        <div class="sst-game-stage">
-          <p class="sst-game-q" data-elec-q>${esc(cases[0].q)}</p>
-          <div class="sst-game-actions">
-            <button type="button" class="sst-game-btn safe" data-elec-pick="ok">✅ Condición segura</button>
-            <button type="button" class="sst-game-btn unsafe" data-elec-pick="stop">🛑 Detener y reportar</button>
+        <div class="sst-sim-body">
+          <div class="sst-gas-stage sst-bench-stage" data-elec-stage>
+            <svg viewBox="0 0 640 320" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
+              <rect width="640" height="320" fill="#0f172a"/>
+              <rect x="0" y="232" width="640" height="88" fill="#1e293b"/>
+              <!-- Tablero 440 V abierto -->
+              <rect x="74" y="54" width="128" height="156" rx="6" fill="#334155" stroke="#ef4444" stroke-width="3"/>
+              <rect x="90" y="76" width="96" height="110" fill="#0f172a"/>
+              <rect x="104" y="92" width="24" height="32" fill="#f59e0b"/>
+              <rect x="140" y="92" width="24" height="32" fill="#ef4444"/>
+              <path d="M 134 142 L 122 162 L 136 162 L 126 180" fill="none" stroke="#facc15" stroke-width="3"/>
+              <text x="138" y="42" text-anchor="middle" fill="#fca5a5" font-size="11.5" font-weight="800">TABLERO 440 V ABIERTO</text>
+              <!-- Cajas bloqueando el frente -->
+              <rect x="234" y="170" width="94" height="62" rx="4" fill="#b45309" stroke="#fcd34d" stroke-width="2"/>
+              <text x="281" y="205" text-anchor="middle" fill="#fef3c7" font-size="10.5" font-weight="800">ESTIBA / CAJAS</text>
+              <text x="281" y="156" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">OBSTRUYE ACCESO</text>
+              <!-- Charco de agua + cable pelado -->
+              <ellipse cx="476" cy="264" rx="108" ry="26" fill="#0284c7" opacity="0.45" stroke="#38bdf8" stroke-width="2"/>
+              <path d="M 380 248 Q 450 278 552 252" fill="none" stroke="#ef4444" stroke-width="5"/>
+              <text x="476" y="226" text-anchor="middle" fill="#fca5a5" font-size="11.5" font-weight="800">CABLE PELADO EN PISO HÚMEDO</text>
+              <!-- Señalización correcta -->
+              <polygon points="552,66 588,128 516,128" fill="#facc15" stroke="#0f172a" stroke-width="3"/>
+              <text x="552" y="116" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="900">⚡</text>
+              <text x="552" y="148" text-anchor="middle" fill="#86efac" font-size="10.5" font-weight="700">SEÑAL RETIE OK</text>
+            </svg>
+            <button type="button" class="sst-bench-pin" data-elec-pin="panel" data-hazard="1" style="left:22%;top:42%;">1. Tablero abierto</button>
+            <button type="button" class="sst-bench-pin" data-elec-pin="blocked" data-hazard="1" style="left:44%;top:62%;">2. Acceso obstruido</button>
+            <button type="button" class="sst-bench-pin" data-elec-pin="wet" data-hazard="1" style="left:74%;top:80%;">3. Cable en agua</button>
+            <button type="button" class="sst-bench-pin safe-pin" data-elec-pin="sign" data-hazard="0" style="left:86%;top:32%;">Señal OK</button>
           </div>
-          <div class="sst-game-fb" data-elec-fb aria-live="polite"></div>
+          <div class="sst-gas-actions" style="margin-top:0.75rem;">
+            <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-elec-run>Validar reporte a Mantenimiento Eléctrico</button>
+          </div>
+          <div class="sst-sim-meter" data-elec-out aria-live="polite" style="margin-top:0.65rem;">Toca los 3 peligros eléctricos en la escena (nunca intentes manipular ni reponer breakers sin habilitación).</div>
         </div>
-        <script type="application/json" data-elec-data>${JSON.stringify(cases).replace(/</g, '\\u003c')}</script>
       </section>`;
   }
 
@@ -1511,6 +1645,112 @@ export function renderCourseSimulator(courseId) {
       steps: ['Apagar, aislar y bloquear la energía del equipo (LOTO)', 'Confirmar detención total de ejes, bandas y poleas', 'Usar la herramienta adecuada sin mangas ni guantes sueltos', 'Reinstalar todas las guardas antes de retirar el bloqueo']
     }
   };
+  if (type === 'loto' || type === 'mecanica') {
+    return `
+      <section class="sst-iv-card sst-sim-card" data-sim="loto-board" data-course="${esc(courseId)}" style="--iv-accent:#dc2626;--iv-soft:#fee2e2;--iv-dark:#7f1d1d;">
+        <div class="sst-iv-head">
+          <div>
+            <span class="sst-iv-badge">Simulador táctil industrial</span>
+            <h3 class="sst-iv-title">Tablero LOTO Interactivo: Bloqueo, Purga y Energía Cero</h3>
+            <p class="sst-iv-sub">Ejecuta físicamente los <strong>5 controles del tablero</strong> en el orden correcto hasta verificar <strong>0 V · 0 PSI</strong> antes de intervenir el equipo.</p>
+          </div>
+          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Energía Cero verificada' : '0 / 5 pasos'}</span>
+        </div>
+        <div class="sst-sim-body">
+          <div class="sst-loto-board" data-loto-board>
+            <div class="sst-loto-gauges">
+              <div class="sst-loto-gauge danger" data-loto-g-power><span>MOTOR</span><strong data-loto-v-power>EN MARCHA</strong></div>
+              <div class="sst-loto-gauge danger" data-loto-g-volt><span>VOLTÍMETRO</span><strong data-loto-v-volt>440 V</strong></div>
+              <div class="sst-loto-gauge danger" data-loto-g-psi><span>MANÓMETRO</span><strong data-loto-v-psi>90 PSI</strong></div>
+            </div>
+            <div class="sst-loto-controls">
+              <button type="button" class="sst-loto-ctrl" data-loto-step="0">
+                <span class="sst-loto-ico stop">⏻</span>
+                <strong>Paro normal</strong>
+                <small>Detener motor</small>
+              </button>
+              <button type="button" class="sst-loto-ctrl" data-loto-step="1">
+                <span class="sst-loto-ico sw">⚡</span>
+                <strong>Seccionador OFF</strong>
+                <small>Aislar 440 V</small>
+              </button>
+              <button type="button" class="sst-loto-ctrl" data-loto-step="2">
+                <span class="sst-loto-ico lock">🔒</span>
+                <strong>Candado + Tarjeta</strong>
+                <small>Bloqueo personal</small>
+              </button>
+              <button type="button" class="sst-loto-ctrl" data-loto-step="3">
+                <span class="sst-loto-ico valve">💨</span>
+                <strong>Válvula de purga</strong>
+                <small>Liberar 90 PSI</small>
+              </button>
+              <button type="button" class="sst-loto-ctrl" data-loto-step="4">
+                <span class="sst-loto-ico test">✓</span>
+                <strong>Probar arranque</strong>
+                <small>Verificar 0 V / 0 PSI</small>
+              </button>
+            </div>
+          </div>
+          <div class="sst-gas-actions" style="margin-top:0.65rem;">
+            <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-loto-reset>Reiniciar tablero</button>
+          </div>
+          <div class="sst-sim-meter danger" data-loto-out aria-live="polite" style="margin-top:0.65rem;"><strong>EQUIPO ENERGIZADO (440 V · 90 PSI):</strong> Comienza deteniendo el equipo con el botón de Paro normal.</div>
+        </div>
+      </section>`;
+  }
+
+  if (type === 'svb' || type === 'brigada') {
+    return `
+      <section class="sst-iv-card sst-sim-card" data-sim="rcp-dea" data-course="${esc(courseId)}" style="--iv-accent:#dc2626;--iv-soft:#fee2e2;--iv-dark:#7f1d1d;">
+        <div class="sst-iv-head">
+          <div>
+            <span class="sst-iv-badge">Simulador táctil SVB</span>
+            <h3 class="sst-iv-title">Simulador de RCP (100–120 CPM) y Parches DEA</h3>
+            <p class="sst-iv-sub"><strong>Fase 1:</strong> presiona rítmicamente el centro del pecho hasta completar 10 compresiones en ritmo óptimo (100–120/min). <strong>Fase 2:</strong> ubica los 2 parches del DEA y aplica la descarga segura.</p>
+          </div>
+          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Dominado' : 'Fase 1: Compresiones'}</span>
+        </div>
+        <div class="sst-sim-body">
+          <div class="sst-rcp-grid">
+            <div class="sst-rcp-stage" data-rcp-stage>
+              <svg viewBox="0 0 320 260" class="sst-rcp-svg" aria-hidden="true">
+                <rect width="320" height="260" rx="12" fill="#0f172a"/>
+                <!-- Silueta torso adulto -->
+                <circle cx="160" cy="36" r="24" fill="#334155" stroke="#64748b" stroke-width="2"/>
+                <path d="M 92 78 Q 160 62 228 78 L 244 236 Q 160 246 76 236 Z" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+                <!-- Línea esternón -->
+                <line x1="160" y1="86" x2="160" y2="184" stroke="#475569" stroke-dasharray="4 4"/>
+                <!-- Zonas parches DEA -->
+                <rect x="102" y="88" width="40" height="32" rx="6" fill="#0ea5e9" opacity="0.22" stroke="#38bdf8" stroke-width="2" data-rcp-pad-svg="right"/>
+                <rect x="192" y="156" width="38" height="44" rx="6" fill="#0ea5e9" opacity="0.22" stroke="#38bdf8" stroke-width="2" data-rcp-pad-svg="left"/>
+              </svg>
+              <button type="button" class="sst-rcp-chest" data-rcp-press aria-label="Presionar centro del pecho para compresión RCP">
+                <span>COMPRIMIR</span>
+                <small>Centro del pecho</small>
+              </button>
+              <button type="button" class="sst-rcp-pad" data-rcp-pad="right" style="left:38%;top:40%;" hidden>Parche 1<br/><small>Subclav. der.</small></button>
+              <button type="button" class="sst-rcp-pad" data-rcp-pad="left" style="left:66%;top:68%;" hidden>Parche 2<br/><small>Axilar izq.</small></button>
+            </div>
+            <div class="sst-rcp-panel">
+              <div class="sst-rcp-stats">
+                <div class="sst-rcp-stat"><span>CADENCIA</span><strong data-rcp-cpm>0 CPM</strong></div>
+                <div class="sst-rcp-stat"><span>COMPRESIONES</span><strong data-rcp-count>0 / 10</strong></div>
+              </div>
+              <div class="sst-gas-actions">
+                <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" data-rcp-metro aria-pressed="false">Metrónomo 110: OFF</button>
+                <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-rcp-reset>Reiniciar</button>
+              </div>
+              <div class="sst-rcp-dea-box" data-rcp-dea-box hidden>
+                <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" data-rcp-clear disabled>1. Gritar "¡Todos despejen!"</button>
+                <button type="button" class="iui-btn iui-btn-primary iui-btn-sm sst-rcp-shock" data-rcp-shock disabled>⚡ 2. Aplicar Descarga DEA</button>
+              </div>
+              <div class="sst-sim-meter" data-rcp-out aria-live="polite">Presiona el centro del pecho a un ritmo constante de <strong>100 a 120 compresiones por minuto</strong> (profundidad 5–6 cm).</div>
+            </div>
+          </div>
+        </div>
+      </section>`;
+  }
+
   const seq = sequences[type] || sequences.loto;
   const shuffled = seq.steps.map((text, idx) => ({ text, idx })).sort((a, b) => ((a.idx * 7 + 3) % 5) - ((b.idx * 7 + 3) % 5));
 
@@ -1577,42 +1817,355 @@ export function renderMasterySummary(course, st) {
 export function bindSimulators(scope) {
   if (!scope) return;
 
-  // 1. Detector LEL
+  // 1. Detector portátil arrastrable (% LEL y O2)
   scope.querySelectorAll('[data-sim="lel"]').forEach((card) => {
     const courseId = card.dataset.course;
-    const range = card.querySelector('[data-lel-range]');
     const env = card.querySelector('[data-lel-env]');
-    const valEl = card.querySelector('[data-lel-val]');
+    const stage = card.querySelector('[data-lel-stage]');
+    const sceneEl = card.querySelector('[data-lel-scene]');
+    const probe = card.querySelector('[data-lel-probe]');
+    const hint = card.querySelector('[data-lel-hint]');
+    const lcdLel = card.querySelector('[data-lel-lcd-lel]');
+    const lcdO2 = card.querySelector('[data-lel-lcd-o2]');
     const readout = card.querySelector('[data-lel-readout]');
+    const spotEl = card.querySelector('[data-lel-spot]');
     const status = card.querySelector('[data-lel-status]');
     const meter = card.querySelector('[data-lel-meter]');
+    const zonesEl = card.querySelector('[data-lel-zones]');
+    const ventBtn = card.querySelector('[data-lel-vent]');
+    const soundBtn = card.querySelector('[data-lel-sound]');
     const badge = card.querySelector('[data-sim-badge]');
 
-    const update = (interacted) => {
-      const v = Number(range.value);
-      const isTank = env.value === 'tank';
-      valEl.textContent = `${v} % LEL`;
-      readout.textContent = `${v} % LEL`;
-      meter.classList.remove('ok', 'warn', 'danger');
-      if (v === 0) {
-        meter.classList.add('ok');
-        status.textContent = 'SEGURO (0 % LEL) — Apto para autorizar si se cumplen los demás controles.';
-      } else if (isTank || v >= 10) {
-        meter.classList.add('danger');
-        status.textContent = isTank
-          ? 'PROHIBIDO — En tanques y tuberías se exige 0 % LEL. Purgar, ventilar y volver a medir.'
-          : 'DETENER DE INMEDIATO (≥ 10 % LEL) — Riesgo de explosión. Suspender permiso y evacuar.';
-      } else {
-        meter.classList.add('warn');
-        status.textContent = 'PROHIBIDO PARA TRABAJO EN CALIENTE (1–9 % LEL) — Hay vapores inflamables: localizar la fuente, ventilar y medir hasta lograr 0 % LEL.';
-      }
-      if (interacted) {
-        setMastery(courseId, 'sim');
-        if (badge) { badge.textContent = '✓ Dominado'; badge.classList.add('done'); }
+    const SCENARIOS = {
+      area: {
+        isConfined: false,
+        start: { x: 50, y: 54 },
+        spots: [
+          { id: 'high', label: 'Brida superior (gas liviano)', x: 22, y: 24, lel: 12, o2: 20.6, r: 22, note: 'Microfuga de gas liviano en brida aérea.' },
+          { id: 'mid', label: 'Mesa de corte (zona media)', x: 50, y: 54, lel: 0, o2: 20.9, r: 22, note: 'Zona ventilada de trabajo.' },
+          { id: 'low', label: 'Sumidero / drenaje (vapores pesados)', x: 78, y: 80, lel: 15, o2: 19.8, r: 24, note: 'Vapores pesados de solventes acumulados al ras del piso.' }
+        ],
+        svg: () => `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="sst-gas-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="gasWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="72%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient>
+              <radialGradient id="gasCloudRed"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.48"/><stop offset="65%" stop-color="#f97316" stop-opacity="0.18"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+            </defs>
+            <rect width="640" height="360" fill="url(#gasWall)"/>
+            <rect x="0" y="268" width="640" height="92" fill="#334155"/>
+            <line x1="0" y1="268" x2="640" y2="268" stroke="#64748b" stroke-width="2"/>
+            <!-- Tubería aérea con brida (arriba izquierda) -->
+            <rect x="0" y="72" width="235" height="22" rx="4" fill="#64748b" stroke="#94a3b8" stroke-width="1.5"/>
+            <rect x="128" y="62" width="12" height="42" rx="2" fill="#f59e0b" stroke="#fde68a" stroke-width="1.5"/>
+            <rect x="142" y="62" width="12" height="42" rx="2" fill="#f59e0b" stroke="#fde68a" stroke-width="1.5"/>
+            <text x="140" y="48" text-anchor="middle" fill="#fed7aa" font-size="12" font-weight="700">BRIDA DE GAS (ALTA)</text>
+            <!-- Mesa de trabajo centro -->
+            <rect x="255" y="196" width="130" height="14" rx="3" fill="#475569" stroke="#94a3b8"/>
+            <rect x="268" y="210" width="10" height="58" fill="#475569"/>
+            <rect x="362" y="210" width="10" height="58" fill="#475569"/>
+            <text x="320" y="182" text-anchor="middle" fill="#bbf7d0" font-size="12" font-weight="700">ZONA DE CORTE / SOLDADURA</text>
+            <!-- Sumidero / drenaje abajo derecha -->
+            <rect x="448" y="274" width="104" height="26" rx="4" fill="#0f172a" stroke="#f97316" stroke-width="2"/>
+            <line x1="466" y1="274" x2="466" y2="300" stroke="#64748b" stroke-width="3"/>
+            <line x1="484" y1="274" x2="484" y2="300" stroke="#64748b" stroke-width="3"/>
+            <line x1="502" y1="274" x2="502" y2="300" stroke="#64748b" stroke-width="3"/>
+            <line x1="520" y1="274" x2="520" y2="300" stroke="#64748b" stroke-width="3"/>
+            <line x1="538" y1="274" x2="538" y2="300" stroke="#64748b" stroke-width="3"/>
+            <text x="500" y="324" text-anchor="middle" fill="#fed7aa" font-size="12" font-weight="700">SUMIDERO / DRENAJE (BAJA)</text>
+            <!-- Nubes de vapor (se desvanecen al ventilar) -->
+            <g data-lel-clouds>
+              <circle cx="141" cy="86" r="56" fill="url(#gasCloudRed)" class="sst-gas-cloud"/>
+              <circle cx="500" cy="282" r="64" fill="url(#gasCloudRed)" class="sst-gas-cloud"/>
+            </g>
+          </svg>`
+      },
+      tank: {
+        isConfined: true,
+        start: { x: 18, y: 24 },
+        spots: [
+          { id: 'high', label: 'Domo superior (gases livianos)', x: 52, y: 24, lel: 6, o2: 20.4, r: 22, note: 'Acumulación de gases más livianos que el aire en la cúpula.' },
+          { id: 'mid', label: 'Nivel medio del tanque', x: 52, y: 53, lel: 2, o2: 20.2, r: 20, note: 'Zona intermedia con vapores residuales.' },
+          { id: 'low', label: 'Fondo del tanque (sedimentos / O₂ bajo)', x: 52, y: 80, lel: 18, o2: 18.3, r: 24, note: 'Vapores pesados de hidrocarburos y deficiencia de oxígeno (< 19,5 %).' }
+        ],
+        svg: () => `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="sst-gas-svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="gasCloudTank"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.52"/><stop offset="70%" stop-color="#f59e0b" stop-opacity="0.2"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+            </defs>
+            <rect width="640" height="360" fill="#0f172a"/>
+            <!-- Exterior seguro -->
+            <text x="108" y="54" text-anchor="middle" fill="#bbf7d0" font-size="11.5" font-weight="700">EXTERIOR VENTILADO</text>
+            <text x="108" y="70" text-anchor="middle" fill="#94a3b8" font-size="10.5">(0 % LEL · 20,9 % O₂)</text>
+            <!-- Tanque industrial en corte -->
+            <rect x="200" y="34" width="265" height="296" rx="34" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
+            <!-- Boca de hombre -->
+            <rect x="176" y="72" width="32" height="44" rx="4" fill="#334155" stroke="#cbd5e1" stroke-width="2"/>
+            <!-- Líneas de estratificación -->
+            <line x1="212" y1="132" x2="453" y2="132" stroke="#475569" stroke-dasharray="6 5"/>
+            <line x1="212" y1="226" x2="453" y2="226" stroke="#475569" stroke-dasharray="6 5"/>
+            <text x="548" y="88" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="700">1. NIVEL ALTO</text>
+            <text x="548" y="104" text-anchor="middle" fill="#94a3b8" font-size="10">Gases livianos</text>
+            <text x="548" y="184" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="700">2. NIVEL MEDIO</text>
+            <text x="548" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">Zona de respiración</text>
+            <text x="548" y="278" text-anchor="middle" fill="#fca5a5" font-size="11.5" font-weight="700">3. FONDO</text>
+            <text x="548" y="294" text-anchor="middle" fill="#94a3b8" font-size="10">Vapores pesados / O₂</text>
+            <g data-lel-clouds>
+              <ellipse cx="332" cy="86" rx="88" ry="34" fill="url(#gasCloudTank)" class="sst-gas-cloud"/>
+              <ellipse cx="332" cy="284" rx="102" ry="44" fill="url(#gasCloudTank)" class="sst-gas-cloud"/>
+            </g>
+          </svg>`
+      },
+      pipe: {
+        isConfined: true,
+        start: { x: 50, y: 78 },
+        spots: [
+          { id: 'high', label: 'Venteo / punto de purga superior', x: 74, y: 28, lel: 13, o2: 20.3, r: 22, note: 'Bolsillo de vapor residual saliendo por el venteo.' },
+          { id: 'mid', label: 'Brida ciega / sello de aislamiento', x: 26, y: 50, lel: 5, o2: 20.7, r: 22, note: 'Fuga leve en empaque de brida antes del corte.' },
+          { id: 'low', label: 'Área exterior despejada', x: 50, y: 78, lel: 0, o2: 20.9, r: 22, note: 'Atmósfera limpia fuera de la línea.' }
+        ],
+        svg: () => `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="sst-gas-svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="gasCloudPipe"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.5"/><stop offset="68%" stop-color="#f97316" stop-opacity="0.18"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+            </defs>
+            <rect width="640" height="360" fill="#0f172a"/>
+            <!-- Tubería horizontal principal -->
+            <rect x="40" y="154" width="560" height="52" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
+            <!-- Brida ciega izquierda -->
+            <rect x="156" y="134" width="16" height="92" rx="3" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/>
+            <rect x="174" y="134" width="16" height="92" rx="3" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/>
+            <text x="173" y="118" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">BRIDA DE AISLAMIENTO</text>
+            <!-- Venteo superior derecho -->
+            <rect x="460" y="88" width="26" height="66" rx="3" fill="#475569" stroke="#cbd5e1" stroke-width="2"/>
+            <rect x="450" y="80" width="46" height="12" rx="3" fill="#ef4444"/>
+            <text x="473" y="64" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">VENTEO / PURGA</text>
+            <text x="320" y="294" text-anchor="middle" fill="#bbf7d0" font-size="12" font-weight="700">EXTERIOR VENTILADO (ZONA SEGURA)</text>
+            <g data-lel-clouds>
+              <circle cx="173" cy="180" r="54" fill="url(#gasCloudPipe)" class="sst-gas-cloud"/>
+              <circle cx="473" cy="94" r="58" fill="url(#gasCloudPipe)" class="sst-gas-cloud"/>
+            </g>
+          </svg>`
       }
     };
-    range?.addEventListener('input', () => update(true));
-    env?.addEventListener('change', () => update(true));
+
+    let currentEnv = env?.value || 'area';
+    let pos = { ...SCENARIOS[currentEnv].start };
+    let ventilated = false;
+    let soundOn = false;
+    let visited = new Set();
+    let dragging = false;
+    let lastBeepAt = 0;
+    let audioCtx = null;
+
+    const beep = (level) => {
+      if (!soundOn) return;
+      const now = Date.now();
+      const interval = level === 'danger' ? 380 : 750;
+      if (now - lastBeepAt < interval) return;
+      lastBeepAt = now;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.value = level === 'danger' ? 2100 : 1350;
+        gain.gain.value = 0.04;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + (level === 'danger' ? 0.11 : 0.08));
+      } catch {
+        /* ignore audio restrictions */
+      }
+    };
+
+    const renderZones = () => {
+      const sc = SCENARIOS[currentEnv];
+      if (!zonesEl) return;
+      zonesEl.innerHTML = sc.spots.map((s) => {
+        const ok = visited.has(s.id);
+        return `<span class="sst-gas-zpill ${ok ? 'done' : ''}">${ok ? '✓' : '○'} ${esc(s.label)}</span>`;
+      }).join('');
+    };
+
+    const computeReading = () => {
+      const sc = SCENARIOS[currentEnv];
+      let lel = 0;
+      let o2 = 20.9;
+      let activeSpot = null;
+      let bestDist = Infinity;
+
+      sc.spots.forEach((s) => {
+        const dx = pos.x - s.x;
+        const dy = pos.y - s.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < s.r) {
+          visited.add(s.id);
+          if (dist < bestDist) {
+            bestDist = dist;
+            activeSpot = s;
+          }
+        }
+        if (!ventilated && dist < s.r * 1.45) {
+          const factor = Math.max(0, 1 - dist / (s.r * 1.45));
+          const smooth = factor * factor * (3 - 2 * factor);
+          lel = Math.max(lel, Math.round(s.lel * smooth));
+          const o2Drop = (20.9 - s.o2) * smooth;
+          o2 = Math.min(o2, Number((20.9 - o2Drop).toFixed(1)));
+        }
+      });
+
+      return { lel, o2, activeSpot, isConfined: sc.isConfined };
+    };
+
+    const update = (interacted) => {
+      probe.style.left = `${pos.x.toFixed(1)}%`;
+      probe.style.top = `${pos.y.toFixed(1)}%`;
+
+      const { lel, o2, activeSpot, isConfined } = computeReading();
+      const o2Str = o2.toFixed(1).replace('.', ',');
+      const o2Bad = o2 < 19.5 || o2 > 23.5;
+
+      if (lcdLel) lcdLel.textContent = `${lel}%`;
+      if (lcdO2) lcdO2.textContent = `${o2.toFixed(1)}%`;
+      if (readout) readout.textContent = `${lel} % LEL · ${o2Str} % O₂`;
+      if (spotEl) {
+        spotEl.textContent = activeSpot
+          ? `Punto: ${activeSpot.label}${ventilated ? ' (ventilado)' : ''}`
+          : (ventilated ? 'Punto: Atmósfera ventilada y purgada' : 'Punto: Desplazando detector...');
+      }
+
+      const state = (lel === 0 && !o2Bad)
+        ? 'ok'
+        : (o2Bad || lel >= 10 || (isConfined && lel > 0))
+          ? 'danger'
+          : 'warn';
+
+      meter.classList.remove('ok', 'warn', 'danger');
+      probe.classList.remove('ok', 'warn', 'danger');
+      meter.classList.add(state);
+      probe.classList.add(state);
+
+      if (state === 'ok') {
+        status.textContent = ventilated
+          ? 'SEGURO TRAS VENTILACIÓN (0 % LEL · 20,9 % O₂) — Atmósfera limpia. Verificar controles y autorizar permiso.'
+          : 'SEGURO (0 % LEL · 20,9 % O₂) — Apto para autorizar si se midieron todos los puntos y se cumplen los demás controles.';
+      } else if (o2Bad) {
+        status.textContent = `DETENER Y EVACUAR (O₂ en ${o2Str} % y ${lel} % LEL) — Atmósfera peligrosa (O₂ fuera de 19,5–23,5 %). Prohibido ingresar o soldar. Ventilar y re-medir.`;
+        if (interacted) beep('danger');
+      } else if (lel >= 10) {
+        status.textContent = `DETENER DE INMEDIATO (${lel} % LEL) — Riesgo inminente de explosión (≥ 10 % LEL). Suspender permiso, evacuar y ventilar.`;
+        if (interacted) beep('danger');
+      } else if (isConfined) {
+        status.textContent = `PROHIBIDO (${lel} % LEL) — En tanques y tuberías se exige 0 % LEL. Purgar, ventilar y volver a medir antes de autorizar.`;
+        if (interacted) beep('danger');
+      } else {
+        status.textContent = `PROHIBIDO PARA TRABAJO EN CALIENTE (${lel} % LEL) — Hay vapores inflamables: localizar la fuente, ventilar y medir hasta lograr 0 % LEL.`;
+        if (interacted) beep('warn');
+      }
+
+      renderZones();
+
+      if (interacted) {
+        if (hint) hint.classList.add('is-hidden');
+        if (visited.size >= 3 || ventilated) {
+          setMastery(courseId, 'sim');
+          if (badge) { badge.textContent = '✓ Dominado'; badge.classList.add('done'); }
+        } else if (badge && !badge.classList.contains('done')) {
+          badge.textContent = `${visited.size} / 3 zonas medidas`;
+        }
+      }
+    };
+
+    const loadScenario = (name) => {
+      currentEnv = SCENARIOS[name] ? name : 'area';
+      ventilated = false;
+      visited = new Set();
+      pos = { ...SCENARIOS[currentEnv].start };
+      if (sceneEl) sceneEl.innerHTML = SCENARIOS[currentEnv].svg();
+      if (ventBtn) ventBtn.textContent = 'Ventilar / purgar';
+      stage.classList.remove('is-ventilated');
+      update(false);
+    };
+
+    const moveToClient = (clientX, clientY) => {
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = ((clientX - rect.left) / rect.width) * 100;
+      const y = ((clientY - rect.top) / rect.height) * 100;
+      pos.x = Math.max(8, Math.min(92, x));
+      pos.y = Math.max(14, Math.min(86, y));
+      update(true);
+    };
+
+    // Arrastrar detector con mouse o dedo (Pointer Events)
+    probe?.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragging = true;
+      probe.classList.add('is-dragging');
+      try { probe.setPointerCapture(e.pointerId); } catch { /* noop */ }
+      moveToClient(e.clientX, e.clientY);
+    });
+    probe?.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      e.preventDefault();
+      moveToClient(e.clientX, e.clientY);
+    });
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      probe.classList.remove('is-dragging');
+      try { probe.releasePointerCapture(e.pointerId); } catch { /* noop */ }
+    };
+    probe?.addEventListener('pointerup', endDrag);
+    probe?.addEventListener('pointercancel', endDrag);
+
+    // Tocar o hacer clic en cualquier parte de la escena mueve el detector ahí
+    stage?.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('[data-lel-probe]')) return;
+      moveToClient(e.clientX, e.clientY);
+    });
+
+    // Teclado accesible (flechas)
+    probe?.addEventListener('keydown', (e) => {
+      const step = 6;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); pos.x = Math.max(8, pos.x - step); update(true); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); pos.x = Math.min(92, pos.x + step); update(true); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); pos.y = Math.max(14, pos.y - step); update(true); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); pos.y = Math.min(86, pos.y + step); update(true); }
+    });
+
+    // Botones de salto rápido a las 3 zonas
+    card.querySelectorAll('[data-lel-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.lelJump);
+        const s = SCENARIOS[currentEnv].spots[idx];
+        if (!s) return;
+        pos = { x: s.x, y: s.y };
+        update(true);
+      });
+    });
+
+    // Ventilar / purgar
+    ventBtn?.addEventListener('click', () => {
+      ventilated = !ventilated;
+      stage.classList.toggle('is-ventilated', ventilated);
+      ventBtn.textContent = ventilated ? 'Restaurar fuga' : 'Ventilar / purgar';
+      update(true);
+    });
+
+    // Sonido alarma opcional
+    soundBtn?.addEventListener('click', () => {
+      soundOn = !soundOn;
+      soundBtn.setAttribute('aria-pressed', String(soundOn));
+      soundBtn.textContent = soundOn ? 'Alarma: ON' : 'Alarma: OFF';
+    });
+
+    env?.addEventListener('change', () => loadScenario(env.value));
+    loadScenario(currentEnv);
   });
 
   // 2. Ángulo de eslingas
@@ -1658,36 +2211,106 @@ export function bindSimulators(scope) {
     range?.addEventListener('input', () => update(true));
   });
 
-  // 3. Termómetro BPM
+  // 3. Termómetro Digital Arrastrable BPM
   scope.querySelectorAll('[data-sim="temp"]').forEach((card) => {
+    if (card.dataset.simBound) return;
+    card.dataset.simBound = '1';
     const courseId = card.dataset.course;
-    const range = card.querySelector('[data-temp-range]');
-    const valEl = card.querySelector('[data-temp-val]');
+    const stage = card.querySelector('[data-temp-stage]');
+    const probe = card.querySelector('[data-temp-probe]');
+    const hint = card.querySelector('[data-temp-hint]');
+    const lcd = card.querySelector('[data-temp-lcd]');
     const readout = card.querySelector('[data-temp-readout]');
     const status = card.querySelector('[data-temp-status]');
     const meter = card.querySelector('[data-temp-meter]');
+    const zonesEl = card.querySelector('[data-temp-zones]');
     const badge = card.querySelector('[data-sim-badge]');
 
-    range?.addEventListener('input', () => {
-      const t = Number(range.value);
-      valEl.textContent = `${t} °C`;
+    const STATIONS = [
+      { id: 'fridge', label: 'Cuarto frío', x: 15, y: 42, temp: 3, state: 'ok', title: '3 °C — REFRIGERACIÓN SEGURA (≤ 4 °C)', msg: 'Cadena de frío correcta (0–4 °C): frena el crecimiento bacteriano.' },
+      { id: 'counter', label: 'Mesón ambiente', x: 40, y: 48, temp: 22, state: 'danger', title: '22 °C — ¡ZONA DE PELIGRO (5 °C – 59 °C)!', msg: 'Pollo descongelándose a temperatura ambiente: proliferación bacteriana rápida. Prohibido: descongelar siempre en refrigeración o bajo chorro frío controlado.' },
+      { id: 'bain', label: 'Baño maría', x: 65, y: 54, temp: 65, state: 'ok', title: '65 °C — MANTENIMIENTO CALIENTE SEGURO (≥ 60 °C)', msg: 'Por encima de 60 °C se impide la multiplicación bacteriana durante el servicio.' },
+      { id: 'grill', label: 'Plancha cocción', x: 87, y: 48, temp: 76, state: 'ok', title: '76 °C — COCCIÓN SEGURA EN CENTRO (≥ 74 °C)', msg: 'Temperatura interna segura para aves y carnes cocidas.' }
+    ];
+
+    let pos = { x: 15, y: 42 };
+    let dragging = false;
+    const visited = new Set(['fridge']);
+
+    const renderZones = () => {
+      if (!zonesEl) return;
+      zonesEl.innerHTML = STATIONS.map((s) => {
+        const ok = visited.has(s.id);
+        return `<span class="sst-gas-zpill ${ok ? 'done' : ''}">${ok ? '✓' : '○'} ${esc(s.label)}</span>`;
+      }).join('');
+    };
+
+    const update = (interacted) => {
+      probe.style.left = `${pos.x.toFixed(1)}%`;
+      probe.style.top = `${pos.y.toFixed(1)}%`;
+      let near = null;
+      let best = Infinity;
+      STATIONS.forEach((s) => {
+        const d = Math.hypot(pos.x - s.x, pos.y - s.y);
+        if (d < 16 && d < best) { best = d; near = s; }
+      });
+
       meter.classList.remove('ok', 'warn', 'danger');
-      if (t <= 4) {
-        meter.classList.add('ok');
-        readout.textContent = `${t} °C — FRÍO SEGURO (≤ 4 °C)`;
-        status.textContent = 'Cadena de frío adecuada: frena la multiplicación bacteriana.';
-      } else if (t >= 60) {
-        meter.classList.add('ok');
-        readout.textContent = `${t} °C — CALIENTE SEGURO (≥ 60 °C)`;
-        status.textContent = 'Temperatura segura de mantenimiento en caliente.';
+      probe.classList.remove('ok', 'warn', 'danger');
+      if (near) {
+        visited.add(near.id);
+        if (lcd) lcd.textContent = `${near.temp} °C`;
+        meter.classList.add(near.state);
+        probe.classList.add(near.state);
+        if (readout) readout.textContent = near.title;
+        if (status) status.textContent = near.msg;
       } else {
-        meter.classList.add('danger');
-        readout.textContent = `${t} °C — ZONA DE PELIGRO (5 °C – 59 °C)`;
-        status.textContent = 'Riesgo alto de proliferación bacteriana. No mantener alimentos en este rango.';
+        if (lcd) lcd.textContent = '20 °C';
+        meter.classList.add('warn');
+        probe.classList.add('warn');
+        if (readout) readout.textContent = '20 °C — Temperatura ambiente de cocina';
+        if (status) status.textContent = 'Acerca la punta del termómetro a uno de los 4 puntos (Cuarto frío, Mesón, Baño maría o Plancha).';
       }
-      setMastery(courseId, 'sim');
-      if (badge) { badge.textContent = '✓ Dominado'; badge.classList.add('done'); }
+      renderZones();
+      if (interacted) {
+        if (hint) hint.classList.add('is-hidden');
+        if (visited.size >= 4) {
+          setMastery(courseId, 'sim');
+          if (badge) { badge.textContent = '✓ Dominado'; badge.classList.add('done'); }
+        } else if (badge && !badge.classList.contains('done')) {
+          badge.textContent = `${visited.size} / 4 puntos medidos`;
+        }
+      }
+    };
+
+    const moveToClient = (cx, cy) => {
+      const r = stage.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      pos.x = Math.max(8, Math.min(92, ((cx - r.left) / r.width) * 100));
+      pos.y = Math.max(16, Math.min(82, ((cy - r.top) / r.height) * 100));
+      update(true);
+    };
+
+    probe?.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation(); dragging = true;
+      probe.classList.add('is-dragging');
+      try { probe.setPointerCapture(e.pointerId); } catch { /* noop */ }
+      moveToClient(e.clientX, e.clientY);
     });
+    probe?.addEventListener('pointermove', (e) => { if (!dragging) return; e.preventDefault(); moveToClient(e.clientX, e.clientY); });
+    const stop = (e) => { if (!dragging) return; dragging = false; probe.classList.remove('is-dragging'); try { probe.releasePointerCapture(e.pointerId); } catch { /* noop */ } };
+    probe?.addEventListener('pointerup', stop);
+    probe?.addEventListener('pointercancel', stop);
+    stage?.addEventListener('pointerdown', (e) => { if (!e.target.closest('[data-temp-probe]')) moveToClient(e.clientX, e.clientY); });
+    card.querySelectorAll('[data-temp-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const st = STATIONS[Number(btn.dataset.tempJump)];
+        if (!st) return;
+        pos = { x: st.x, y: st.y };
+        update(true);
+      });
+    });
+    update(false);
   });
 
   // 4. Secuencia paso a paso
@@ -1753,49 +2376,204 @@ export function bindSimulators(scope) {
     });
   });
 
-  // 6. Evacuación NH3 según el viento
+  // 6. Mapa Táctico de Fuga de Amoniaco (NH3) con veleta dinámica
   scope.querySelectorAll('[data-sim="nh3"]').forEach((card) => {
     if (card.dataset.simBound) return;
     card.dataset.simBound = '1';
     const courseId = card.dataset.course;
+    const windSel = card.querySelector('[data-nh3-wind]');
+    const stage = card.querySelector('[data-nh3-stage]');
+    const sceneEl = card.querySelector('[data-nh3-scene]');
+    const worker = card.querySelector('[data-nh3-worker]');
+    const ppmEl = card.querySelector('[data-nh3-ppm]');
+    const hint = card.querySelector('[data-nh3-hint]');
+    const resetBtn = card.querySelector('[data-nh3-reset]');
     const out = card.querySelector('[data-nh3-out]');
     const badge = card.querySelector('[data-sim-badge]');
-    card.querySelectorAll('[data-nh3-dir]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const ok = btn.dataset.ok === 'true';
-        out.classList.remove('ok', 'danger');
-        out.classList.add(ok ? 'ok' : 'danger');
-        if (ok) {
-          out.innerHTML = '<strong>✓ ¡Evacuación segura!</strong> Salir en contra o perpendicular al viento te aleja de inmediato de la nube tóxica de NH₃.';
+
+    const WINDS = {
+      E: {
+        label: 'ESTE (→)',
+        angle: 0,
+        start: { x: 46, y: 50 },
+        plume: { cx: 74, cy: 50, rx: 28, ry: 22 },
+        safes: [{ x: 14, y: 50, name: 'Punto Oeste (contra el viento)' }, { x: 50, y: 15, name: 'Punto Norte (perpendicular)' }],
+        svg: () => `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="sst-gas-svg" aria-hidden="true">
+            <rect width="640" height="360" fill="#0f172a"/>
+            <path d="M 320 180 L 630 85 L 630 275 Z" fill="#ef4444" opacity="0.32" class="sst-gas-cloud"/>
+            <ellipse cx="480" cy="180" rx="140" ry="72" fill="#f97316" opacity="0.22" class="sst-gas-cloud"/>
+            <circle cx="320" cy="180" r="26" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
+            <text x="320" y="184" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">NH₃</text>
+            <!-- Veleta -->
+            <rect x="44" y="24" width="166" height="32" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="127" y="44" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="800">VIENTO → ESTE</text>
+            <!-- Puntos de encuentro seguros -->
+            <circle cx="90" cy="180" r="32" fill="#16a34a" opacity="0.25" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <text x="90" y="177" text-anchor="middle" fill="#bbf7d0" font-size="10.5" font-weight="800">PUNTO</text>
+            <text x="90" y="191" text-anchor="middle" fill="#bbf7d0" font-size="10.5" font-weight="800">SEGURO W</text>
+            <circle cx="320" cy="54" r="30" fill="#16a34a" opacity="0.25" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <text x="320" y="58" text-anchor="middle" fill="#bbf7d0" font-size="10.5" font-weight="800">SEGURO N</text>
+          </svg>`
+      },
+      S: {
+        label: 'SUR (↓)',
+        angle: 90,
+        start: { x: 50, y: 44 },
+        plume: { cx: 50, cy: 76, rx: 24, ry: 24 },
+        safes: [{ x: 50, y: 15, name: 'Punto Norte (contra el viento)' }, { x: 16, y: 50, name: 'Punto Oeste (perpendicular)' }],
+        svg: () => `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="sst-gas-svg" aria-hidden="true">
+            <rect width="640" height="360" fill="#0f172a"/>
+            <path d="M 320 165 L 185 355 L 455 355 Z" fill="#ef4444" opacity="0.34" class="sst-gas-cloud"/>
+            <circle cx="320" cy="165" r="26" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
+            <text x="320" y="169" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">NH₃</text>
+            <rect x="44" y="24" width="166" height="32" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="127" y="44" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="800">VIENTO ↓ SUR</text>
+            <circle cx="320" cy="54" r="30" fill="#16a34a" opacity="0.25" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <text x="320" y="58" text-anchor="middle" fill="#bbf7d0" font-size="10.5" font-weight="800">SEGURO N</text>
+            <circle cx="102" cy="180" r="30" fill="#16a34a" opacity="0.25" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <text x="102" y="184" text-anchor="middle" fill="#bbf7d0" font-size="10.5" font-weight="800">SEGURO W</text>
+          </svg>`
+      },
+      NW: {
+        label: 'NOROESTE (↖)',
+        angle: -135,
+        start: { x: 54, y: 54 },
+        plume: { cx: 24, cy: 26, rx: 28, ry: 24 },
+        safes: [{ x: 84, y: 78, name: 'Punto Sureste (contra el viento)' }, { x: 82, y: 24, name: 'Punto Noreste (perpendicular)' }],
+        svg: () => `
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="sst-gas-svg" aria-hidden="true">
+            <rect width="640" height="360" fill="#0f172a"/>
+            <path d="M 340 190 L 20 10 L 180 10 L 20 160 Z" fill="#ef4444" opacity="0.34" class="sst-gas-cloud"/>
+            <ellipse cx="170" cy="100" rx="135" ry="74" transform="rotate(32 170 100)" fill="#f97316" opacity="0.24" class="sst-gas-cloud"/>
+            <circle cx="340" cy="190" r="26" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
+            <text x="340" y="194" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">NH₃</text>
+            <rect x="408" y="20" width="196" height="32" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="506" y="40" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="800">VIENTO ↖ NOROESTE</text>
+            <circle cx="538" cy="280" r="32" fill="#16a34a" opacity="0.25" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <text x="538" y="284" text-anchor="middle" fill="#bbf7d0" font-size="10.5" font-weight="800">SEGURO SE</text>
+            <circle cx="524" cy="96" r="28" fill="#16a34a" opacity="0.25" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <text x="524" y="100" text-anchor="middle" fill="#bbf7d0" font-size="10.5" font-weight="800">SEGURO NE</text>
+          </svg>`
+      }
+    };
+
+    let cur = windSel?.value || 'E';
+    let pos = { ...WINDS[cur].start };
+    let dragging = false;
+    const solved = new Set();
+
+    const update = (interacted) => {
+      const sc = WINDS[cur];
+      worker.style.left = `${pos.x.toFixed(1)}%`;
+      worker.style.top = `${pos.y.toFixed(1)}%`;
+      const pDist = Math.hypot((pos.x - sc.plume.cx) / sc.plume.rx, (pos.y - sc.plume.cy) / sc.plume.ry);
+      const ppm = pDist < 1.15 ? Math.round((1.15 - pDist) * 420) : 0;
+      const reachedSafe = sc.safes.find((s) => Math.hypot(pos.x - s.x, pos.y - s.y) < 13);
+
+      if (ppmEl) ppmEl.textContent = `${ppm} ppm`;
+      out.classList.remove('ok', 'warn', 'danger');
+      worker.classList.remove('ok', 'danger');
+
+      if (ppm >= 300) {
+        out.classList.add('danger');
+        worker.classList.add('danger');
+        out.innerHTML = `<strong>⚠ PELIGRO IDLH (${ppm} ppm NH₃):</strong> Estás dentro de la nube tóxica a favor del viento. Sal de inmediato en dirección perpendicular o contra el viento.`;
+      } else if (ppm > 25) {
+        out.classList.add('warn');
+        worker.classList.add('danger');
+        out.innerHTML = `<strong>⚠ ALERTA (${ppm} ppm NH₃):</strong> Supera el límite TLV-TWA (25 ppm). Aléjate hacia un Punto de Encuentro verde.`;
+      } else if (reachedSafe) {
+        out.classList.add('ok');
+        worker.classList.add('ok');
+        out.innerHTML = `<strong>✓ ¡Evacuación segura lograda!</strong> Llegaste al <strong>${esc(reachedSafe.name)}</strong> (0 ppm). Cambia la veleta arriba para practicar con otro viento.`;
+        if (interacted) {
+          solved.add(cur);
           setMastery(courseId, 'sim');
-          if (badge) { badge.textContent = '✓ Dominado'; badge.classList.add('done'); }
-        } else {
-          out.innerHTML = '<strong>⚠ ¡Peligro mortal!</strong> Correr hacia el ESTE (a favor del viento) te mantiene dentro de la nube de amoníaco. Intenta otra dirección.';
+          if (badge) {
+            badge.textContent = solved.size >= 3 ? '✓ 3 / 3 escenarios' : `${solved.size} / 3 escenarios`;
+            badge.classList.add('done');
+          }
         }
-      });
+      } else {
+        worker.classList.add('ok');
+        out.innerHTML = `Lectura actual: <strong>0 ppm NH₃</strong>. Lleva al operario hasta uno de los círculos verdes (<strong>Punto de Encuentro seguro</strong>).`;
+      }
+      if (interacted && hint) hint.classList.add('is-hidden');
+    };
+
+    const load = (w) => {
+      cur = WINDS[w] ? w : 'E';
+      pos = { ...WINDS[cur].start };
+      if (sceneEl) sceneEl.innerHTML = WINDS[cur].svg();
+      update(false);
+    };
+
+    const moveTo = (cx, cy) => {
+      const r = stage.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      pos.x = Math.max(8, Math.min(92, ((cx - r.left) / r.width) * 100));
+      pos.y = Math.max(12, Math.min(88, ((cy - r.top) / r.height) * 100));
+      update(true);
+    };
+
+    worker?.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation(); dragging = true;
+      try { worker.setPointerCapture(e.pointerId); } catch { /* noop */ }
+      moveTo(e.clientX, e.clientY);
     });
+    worker?.addEventListener('pointermove', (e) => { if (!dragging) return; e.preventDefault(); moveTo(e.clientX, e.clientY); });
+    const stop = (e) => { if (!dragging) return; dragging = false; try { worker.releasePointerCapture(e.pointerId); } catch { /* noop */ } };
+    worker?.addEventListener('pointerup', stop);
+    worker?.addEventListener('pointercancel', stop);
+    stage?.addEventListener('pointerdown', (e) => { if (!e.target.closest('[data-nh3-worker]')) moveTo(e.clientX, e.clientY); });
+    windSel?.addEventListener('change', () => load(windSel.value));
+    resetBtn?.addEventListener('click', () => load(cur));
+    load(cur);
   });
 
-  // 7. Inspección preoperacional (Herramientas / Mecánica)
+  // 7. Inspección visual táctil en banco de trabajo (Herramientas eléctricas)
   scope.querySelectorAll('[data-sim="inspect"]').forEach((card) => {
     if (card.dataset.simBound) return;
     card.dataset.simBound = '1';
     const courseId = card.dataset.course;
+    const pins = [...card.querySelectorAll('[data-insp-pin]')];
     const run = card.querySelector('[data-insp-run]');
+    const resetBtn = card.querySelector('[data-insp-reset]');
     const out = card.querySelector('[data-insp-out]');
     const badge = card.querySelector('[data-sim-badge]');
+
+    const updateCount = () => {
+      const markedHaz = pins.filter((p) => p.dataset.hazard === '1' && p.classList.contains('is-tagged')).length;
+      if (badge && !badge.classList.contains('done')) badge.textContent = `${markedHaz} / 3 fallas marcadas`;
+    };
+
+    pins.forEach((pin) => {
+      pin.addEventListener('click', () => {
+        pin.classList.toggle('is-tagged');
+        updateCount();
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      pins.forEach((p) => p.classList.remove('is-tagged'));
+      out.classList.remove('ok', 'danger');
+      out.textContent = 'Toca las 3 fallas críticas en el banco de trabajo para etiquetarlas como "Fuera de Servicio".';
+      updateCount();
+    });
+
     run?.addEventListener('click', () => {
-      const inputs = [...card.querySelectorAll('[data-insp-hz]')];
-      const allRight = inputs.every((inp) => (inp.dataset.inspHz === '1') === inp.checked);
+      const allRight = pins.every((p) => (p.dataset.hazard === '1') === p.classList.contains('is-tagged'));
       out.classList.remove('ok', 'danger');
       if (allRight) {
         out.classList.add('ok');
-        out.innerHTML = '<strong>✓ ¡Inspección aprobada!</strong> Detectaste los 2 fallos críticos (falta de guarda y cable empalmado) antes de encender el equipo.';
+        out.innerHTML = '<strong>✓ ¡Inspección preoperacional aprobada!</strong> Etiquetaste correctamente las 3 fallas críticas (sin guarda/disco fisurado, cable empalmado y sin polo a tierra) antes de encender la pulidora.';
         setMastery(courseId, 'sim');
         if (badge) { badge.textContent = '✓ Dominado'; badge.classList.add('done'); }
       } else {
         out.classList.add('danger');
-        out.innerHTML = '<strong>⚠ Revisa con cuidado:</strong> debes marcar únicamente las 2 condiciones inseguras (guarda retirada y cable empalmado con cinta).';
+        out.innerHTML = '<strong>⚡ ¡ARRANQUE BLOQUEADO!</strong> Faltó etiquetar alguna falla crítica o marcaste la careta facial (que sí está en buen estado). Revisa las 3 fallas rojas.';
       }
     });
   });
@@ -1879,46 +2657,253 @@ export function bindSimulators(scope) {
     refresh();
   });
 
-  // 8. Decisión eléctrica
+  // 8. Inspección visual eléctrica RETIE
   scope.querySelectorAll('[data-sim="elec"]').forEach((card) => {
     if (card.dataset.simBound) return;
     card.dataset.simBound = '1';
     const courseId = card.dataset.course;
-    const dataEl = card.querySelector('[data-elec-data]');
-    if (!dataEl) return;
-    let cases = [];
-    try { cases = JSON.parse(dataEl.textContent || '[]'); } catch { return; }
-    const qEl = card.querySelector('[data-elec-q]');
-    const fbEl = card.querySelector('[data-elec-fb]');
+    const pins = [...card.querySelectorAll('[data-elec-pin]')];
+    const run = card.querySelector('[data-elec-run]');
+    const out = card.querySelector('[data-elec-out]');
     const badge = card.querySelector('[data-sim-badge]');
-    const btns = card.querySelectorAll('[data-elec-pick]');
-    let idx = 0;
-    let score = 0;
-    let locked = false;
+
+    pins.forEach((pin) => {
+      pin.addEventListener('click', () => {
+        pin.classList.toggle('is-tagged');
+        const c = pins.filter((p) => p.dataset.hazard === '1' && p.classList.contains('is-tagged')).length;
+        if (badge && !badge.classList.contains('done')) badge.textContent = `${c} / 3 peligros detectados`;
+      });
+    });
+
+    run?.addEventListener('click', () => {
+      const ok = pins.every((p) => (p.dataset.hazard === '1') === p.classList.contains('is-tagged'));
+      out.classList.remove('ok', 'danger');
+      if (ok) {
+        out.classList.add('ok');
+        out.innerHTML = '<strong>✓ ¡Reporte enviado correctamente!</strong> Identificaste los 3 peligros eléctricos (tablero abierto 440 V, acceso obstruido y cable pelado en piso húmedo) sin exponerte a partes energizadas.';
+        setMastery(courseId, 'sim');
+        if (badge) { badge.textContent = '✓ Dominado'; badge.classList.add('done'); }
+      } else {
+        out.classList.add('danger');
+        out.innerHTML = '<strong>⚠ Revisa la escena:</strong> marca únicamente los 3 peligros eléctricos reales (la señal RETIE está en buen estado).';
+      }
+    });
+  });
+
+  // 9. Tablero Industrial LOTO (Bloqueo, Purga y Energía Cero)
+  scope.querySelectorAll('[data-sim="loto-board"]').forEach((card) => {
+    if (card.dataset.simBound) return;
+    card.dataset.simBound = '1';
+    const courseId = card.dataset.course;
+    const btns = [...card.querySelectorAll('[data-loto-step]')];
+    const resetBtn = card.querySelector('[data-loto-reset]');
+    const out = card.querySelector('[data-loto-out]');
+    const badge = card.querySelector('[data-sim-badge]');
+    const gPower = card.querySelector('[data-loto-g-power]');
+    const vPower = card.querySelector('[data-loto-v-power]');
+    const gVolt = card.querySelector('[data-loto-g-volt]');
+    const vVolt = card.querySelector('[data-loto-v-volt]');
+    const gPsi = card.querySelector('[data-loto-g-psi]');
+    const vPsi = card.querySelector('[data-loto-v-psi]');
+
+    let step = 0;
+    const MSGS = [
+      '<strong>Paso 1 completado (Paro normal):</strong> Motor detenido, pero el circuito sigue energizado en 440 V. Ahora baja el <strong>Seccionador OFF</strong>.',
+      '<strong>Paso 2 completado (Aislamiento):</strong> Seccionador abierto (0 V). Ahora coloca tu <strong>Candado + Tarjeta personal</strong> antes de purgar o intervenir.',
+      '<strong>Paso 3 completado (Bloqueo LOTO):</strong> Candado personal asegurado. Aún quedan <strong>90 PSI</strong> de energía neumática residual: abre la <strong>Válvula de purga</strong>.',
+      '<strong>Paso 4 completado (Purga):</strong> Presión liberada a <strong>0 PSI</strong>. Falta el paso crítico: pulsa <strong>Probar arranque</strong> para confirmar Energía Cero.',
+      '<strong>✓ ¡ENERGÍA CERO VERIFICADA (0 V · 0 PSI)!</strong> El equipo está detenido, aislado, bloqueado, purgado y probado. Ya es seguro intervenir.'
+    ];
+    const ERRORS = [
+      'Primero debes detener el equipo con el botón de <strong>Paro normal</strong>.',
+      'No puedes bloquear ni purgar sin bajar antes el <strong>Seccionador eléctrico a OFF</strong> (sigue en 440 V).',
+      'Debes instalar tu <strong>Candado + Tarjeta personal</strong> inmediatamente después de aislar para evitar reenergización.',
+      '¡Peligro! Todavía hay <strong>90 PSI de energía neumática acumulada</strong>. Abre la <strong>Válvula de purga</strong> antes de probar arranque.',
+      'Secuencia completa.'
+    ];
+
+    const reset = () => {
+      step = 0;
+      btns.forEach((b) => { b.classList.remove('is-done'); b.disabled = false; });
+      gPower.className = 'sst-loto-gauge danger'; vPower.textContent = 'EN MARCHA';
+      gVolt.className = 'sst-loto-gauge danger'; vVolt.textContent = '440 V';
+      gPsi.className = 'sst-loto-gauge danger'; vPsi.textContent = '90 PSI';
+      out.className = 'sst-sim-meter danger';
+      out.innerHTML = '<strong>EQUIPO ENERGIZADO (440 V · 90 PSI):</strong> Comienza deteniendo el equipo con el botón de Paro normal.';
+      if (badge && !badge.classList.contains('done')) badge.textContent = '0 / 5 pasos';
+    };
 
     btns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (locked || idx >= cases.length) return;
-        locked = true;
-        const cur = cases[idx];
-        const ok = btn.dataset.elecPick === cur.act;
-        if (ok) score++;
-        idx++;
-        if (fbEl) {
-          fbEl.className = `sst-game-fb ${ok ? 'ok' : 'bad'}`;
-          fbEl.innerHTML = `<strong>${ok ? '✓ Bien decidido:' : '✕ Atención:'}</strong> ${esc(cur.why)}`;
+        const idx = Number(btn.dataset.lotoStep);
+        if (idx !== step) {
+          out.className = 'sst-sim-meter danger';
+          out.innerHTML = `<strong>⚠ Orden inseguro:</strong> ${ERRORS[step]}`;
+          return;
         }
-        if (idx < cases.length) {
-          if (badge) badge.textContent = `${idx} / ${cases.length} decisiones`;
-          const nextIdx = idx;
-          setTimeout(() => { if (qEl && cases[nextIdx]) qEl.textContent = cases[nextIdx].q; locked = false; }, 850);
-        } else {
-          btns.forEach((b) => (b.disabled = true));
+        btn.classList.add('is-done');
+        btn.disabled = true;
+        if (idx === 0) { gPower.className = 'sst-loto-gauge warn'; vPower.textContent = 'DETENIDO'; }
+        if (idx === 1) { gVolt.className = 'sst-loto-gauge ok'; vVolt.textContent = '0 V'; }
+        if (idx === 2) { gPower.className = 'sst-loto-gauge ok'; vPower.textContent = 'BLOQUEADO'; }
+        if (idx === 3) { gPsi.className = 'sst-loto-gauge ok'; vPsi.textContent = '0 PSI'; }
+        step++;
+        out.className = step === 5 ? 'sst-sim-meter ok' : 'sst-sim-meter warn';
+        out.innerHTML = MSGS[idx];
+        if (step === 5) {
           setMastery(courseId, 'sim');
-          if (badge) { badge.textContent = `✓ ${score}/${cases.length} dominado`; badge.classList.add('done'); }
-          setTimeout(() => { if (qEl) qEl.innerHTML = `<strong>✓ ¡Simulador completado!</strong> Acertaste ${score} de ${cases.length} decisiones eléctricas.`; }, 900);
+          if (badge) { badge.textContent = '✓ Energía Cero verificada'; badge.classList.add('done'); }
+        } else if (badge && !badge.classList.contains('done')) {
+          badge.textContent = `${step} / 5 pasos`;
         }
       });
+    });
+
+    resetBtn?.addEventListener('click', reset);
+  });
+
+  // 10. Simulador táctil RCP (100-120 CPM) + Parches DEA
+  scope.querySelectorAll('[data-sim="rcp-dea"]').forEach((card) => {
+    if (card.dataset.simBound) return;
+    card.dataset.simBound = '1';
+    const courseId = card.dataset.course;
+    const pressBtn = card.querySelector('[data-rcp-press]');
+    const pads = [...card.querySelectorAll('[data-rcp-pad]')];
+    const cpmEl = card.querySelector('[data-rcp-cpm]');
+    const countEl = card.querySelector('[data-rcp-count]');
+    const metroBtn = card.querySelector('[data-rcp-metro]');
+    const resetBtn = card.querySelector('[data-rcp-reset]');
+    const deaBox = card.querySelector('[data-rcp-dea-box]');
+    const clearBtn = card.querySelector('[data-rcp-clear]');
+    const shockBtn = card.querySelector('[data-rcp-shock]');
+    const out = card.querySelector('[data-rcp-out]');
+    const badge = card.querySelector('[data-sim-badge]');
+
+    let taps = [];
+    let goodCount = 0;
+    let phase = 1;
+    const placedPads = new Set();
+    let cleared = false;
+    let metroTimer = null;
+    let audioCtx = null;
+
+    const tickSound = () => {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.frequency.value = 920;
+        g.gain.value = 0.04;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + 0.045);
+      } catch { /* noop */ }
+    };
+
+    const stopMetro = () => {
+      if (metroTimer) { clearInterval(metroTimer); metroTimer = null; }
+      if (metroBtn) { metroBtn.setAttribute('aria-pressed', 'false'); metroBtn.textContent = 'Metrónomo 110: OFF'; }
+    };
+
+    metroBtn?.addEventListener('click', () => {
+      if (metroTimer) { stopMetro(); return; }
+      metroBtn.setAttribute('aria-pressed', 'true');
+      metroBtn.textContent = 'Metrónomo 110: ON';
+      tickSound();
+      metroTimer = setInterval(tickSound, 545); // ~110 CPM
+    });
+
+    pressBtn?.addEventListener('click', () => {
+      if (phase !== 1) return;
+      const now = Date.now();
+      taps.push(now);
+      if (taps.length > 5) taps.shift();
+      pressBtn.classList.add('is-pressed');
+      setTimeout(() => pressBtn.classList.remove('is-pressed'), 120);
+
+      let cpm = 0;
+      if (taps.length >= 2) {
+        const avgMs = (taps[taps.length - 1] - taps[0]) / (taps.length - 1);
+        cpm = Math.round(60000 / Math.max(180, avgMs));
+      }
+      if (cpmEl) cpmEl.textContent = cpm ? `${cpm} CPM` : 'Calculando...';
+
+      if (cpm >= 95 && cpm <= 125) {
+        goodCount++;
+        out.className = 'sst-sim-meter ok';
+        out.innerHTML = `<strong>✓ Ritmo óptimo (${cpm} CPM):</strong> Mantén compresiones firmes (5–6 cm) dejando expandir el tórax.`;
+      } else if (cpm > 0 && cpm < 95) {
+        out.className = 'sst-sim-meter warn';
+        out.innerHTML = `<strong>Más rápido (${cpm} CPM):</strong> El rango efectivo de RCP es <strong>100–120 CPM</strong>. Puedes activar el metrónomo.`;
+      } else if (cpm > 125) {
+        out.className = 'sst-sim-meter warn';
+        out.innerHTML = `<strong>Un poco más despacio (${cpm} CPM):</strong> Permite que el tórax se expanda por completo (100–120 CPM).`;
+      } else {
+        goodCount++;
+      }
+      if (countEl) countEl.textContent = `${Math.min(10, goodCount)} / 10`;
+
+      if (goodCount >= 10) {
+        phase = 2;
+        stopMetro();
+        pressBtn.hidden = true;
+        pads.forEach((p) => { p.hidden = false; });
+        if (deaBox) deaBox.hidden = false;
+        out.className = 'sst-sim-meter ok';
+        out.innerHTML = '<strong>¡Fase 1 completada!</strong> Llegó el DEA: toca los <strong>2 recuadros azules en el torso</strong> para colocar los parches.';
+        if (badge && !badge.classList.contains('done')) badge.textContent = 'Fase 2: Colocar DEA';
+      }
+    });
+
+    pads.forEach((pad) => {
+      pad.addEventListener('click', () => {
+        const key = pad.dataset.rcpPad;
+        placedPads.add(key);
+        pad.classList.add('is-placed');
+        pad.disabled = true;
+        const svgRect = card.querySelector(`[data-rcp-pad-svg="${key}"]`);
+        if (svgRect) { svgRect.setAttribute('opacity', '0.85'); svgRect.setAttribute('fill', '#16a34a'); }
+        if (placedPads.size >= 2) {
+          if (clearBtn) clearBtn.disabled = false;
+          out.className = 'sst-sim-meter warn';
+          out.innerHTML = '<strong>Parches colocados.</strong> El DEA recomienda descarga: primero pulsa <strong>"¡Todos despejen!"</strong> para asegurar que nadie toque a la víctima.';
+        }
+      });
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      cleared = true;
+      clearBtn.disabled = true;
+      clearBtn.textContent = '✓ Área despejada';
+      if (shockBtn) shockBtn.disabled = false;
+      out.className = 'sst-sim-meter danger';
+      out.innerHTML = '<strong>NADIE TOCA A LA VÍCTIMA:</strong> Presiona ahora <strong>Aplicar Descarga DEA</strong> y reanuda RCP de inmediato.';
+    });
+
+    shockBtn?.addEventListener('click', () => {
+      if (!cleared) return;
+      shockBtn.disabled = true;
+      out.className = 'sst-sim-meter ok';
+      out.innerHTML = '<strong>✓ ¡Secuencia SVB + DEA dominada!</strong> Descarga aplicada con seguridad. En escena real, reanuda compresiones de inmediato tras la descarga.';
+      setMastery(courseId, 'sim');
+      if (badge) { badge.textContent = '✓ Dominado'; badge.classList.add('done'); }
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      stopMetro();
+      taps = []; goodCount = 0; phase = 1; placedPads.clear(); cleared = false;
+      pressBtn.hidden = false;
+      pads.forEach((p) => { p.hidden = true; p.disabled = false; p.classList.remove('is-placed'); });
+      card.querySelectorAll('[data-rcp-pad-svg]').forEach((r) => { r.setAttribute('opacity', '0.22'); r.setAttribute('fill', '#0ea5e9'); });
+      if (deaBox) deaBox.hidden = true;
+      if (clearBtn) { clearBtn.disabled = true; clearBtn.textContent = '1. Gritar "¡Todos despejen!"'; }
+      if (shockBtn) shockBtn.disabled = true;
+      if (cpmEl) cpmEl.textContent = '0 CPM';
+      if (countEl) countEl.textContent = '0 / 10';
+      out.className = 'sst-sim-meter';
+      out.innerHTML = 'Presiona el centro del pecho a un ritmo constante de <strong>100 a 120 compresiones por minuto</strong>.';
+      if (badge && !badge.classList.contains('done')) badge.textContent = 'Fase 1: Compresiones';
     });
   });
 }

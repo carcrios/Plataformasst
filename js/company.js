@@ -90,6 +90,13 @@ export async function renderCompanyStore() {
     <section class="sst-co-grid">
       <div class="iui-card">
         <h2 class="iui-h3" style="margin-top:0;">1. ¿Cuántos cupos de cada curso?</h2>
+        <div class="sst-co-presets" aria-label="Perfiles rápidos de cotización">
+          <span class="iui-xs iui-muted">Selección rápida:</span>
+          <button type="button" class="sst-gas-qbtn" data-co-preset="brigada">Brigada (15 cupos)</button>
+          <button type="button" class="sst-gas-qbtn" data-co-preset="alto-riesgo">Alto Riesgo (20 cupos)</button>
+          <button type="button" class="sst-gas-qbtn" data-co-preset="comites">Comités SG-SST (10 cupos)</button>
+          <button type="button" class="sst-gas-qbtn" data-co-preset="clear">Limpiar</button>
+        </div>
         <div class="sst-co-list">
           ${COURSES.filter((c) => c.id !== 'loto-operarios' && c.id !== 'aislamiento-energias-avanzado').map((c) => `
             <label class="sst-co-row">
@@ -110,14 +117,16 @@ export async function renderCompanyStore() {
 
         <!-- MODO 1: COTIZADOR FORMAL (SIN PAGO) -->
         <div id="co-panel-quote">
-          <p class="iui-xs iui-muted" style="margin:0 0 0.75rem;">Genere una <strong>propuesta comercial en PDF</strong> con logo, precios, descuentos y el <strong>temario completo de cada curso cotizado</strong> para presentar a compras o gerencia.</p>
+          <p class="iui-xs iui-muted" style="margin:0 0 0.75rem;">Genere una <strong>propuesta comercial en PDF</strong> con logo, precios netos (<strong>sin IVA</strong>), descuentos y el <strong>temario completo de cada curso cotizado</strong> para presentar a compras o gerencia.</p>
           <div class="iui-field"><label class="iui-label" for="cq-company">Empresa</label><input class="iui-input" id="cq-company" placeholder="Nombre de la empresa" value="${esc(prefill.company && prefill.company !== 'Independiente' ? prefill.company : '')}" /></div>
           <div class="iui-field"><label class="iui-label" for="cq-nit">NIT de la empresa</label><input class="iui-input" id="cq-nit" placeholder="Ej: 900.123.456-7" /></div>
           <div class="iui-field"><label class="iui-label" for="cq-contact">Persona de contacto</label><input class="iui-input" id="cq-contact" placeholder="Nombre y cargo" value="${esc(prefill.fullName || '')}" /></div>
+          <div class="iui-field"><label class="iui-label" for="cq-phone">WhatsApp / Celular</label><input class="iui-input" id="cq-phone" type="tel" inputmode="tel" placeholder="Ej: 311 000 0000" value="${esc(prefill.phone || '')}" /></div>
           <div class="iui-field"><label class="iui-label" for="cq-email">Correo de contacto</label><input class="iui-input" id="cq-email" type="email" placeholder="correo@empresa.com" value="${esc(prefill.email || '')}" /></div>
           <div style="display:flex; flex-direction:column; gap:0.55rem; margin-top:0.85rem;">
             <button type="button" class="iui-btn iui-btn-primary" id="ce-pdf" style="width:100%;"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Descargar Cotización Formal (PDF)</button>
             <button type="button" class="iui-btn iui-btn-secondary" id="ce-wa" style="width:100%;"><svg class="sst-wa-ico" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.86 11.86 0 0 0 5.76 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.18-3.47-8.42zM12.07 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.52-5.25c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.14 1.03 7.01 2.9a9.85 9.85 0 0 1 2.9 7c0 5.47-4.45 9.88-9.91 9.88zm5.43-7.42c-.3-.15-1.76-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.48-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg> Enviar cotización por WhatsApp</button>
+            <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" id="ce-transfer" style="width:100%;">Pagar por transferencia (Solicitar Cuenta de Cobro + RUT + PILA)</button>
           </div>
         </div>
 
@@ -161,15 +170,42 @@ export async function renderCompanyStore() {
       box.innerHTML = `<p class="iui-muted iui-small">Indique la cantidad de cupos.</p>`;
       return;
     }
+    const finalTotal = Math.round((subtotal * (100 - pct)) / 100);
+    let nextNote = '';
+    if (next) {
+      const missing = next.min - total;
+      const avgUnit = Math.round(subtotal / total);
+      const nextSub = subtotal + missing * avgUnit;
+      const nextFinal = Math.round((nextSub * (100 - next.percent)) / 100);
+      const nextSave = nextSub - nextFinal;
+      const delta = nextFinal - finalTotal;
+      nextNote = `<p class="iui-xs sst-co-next">Agregue <strong>${missing} cupo${missing === 1 ? '' : 's'} más</strong> para activar <strong>${next.percent} % OFF</strong> (ahorra ${fmtCOP(nextSave)}${delta <= 0 ? ' y paga menos en total' : `; los ${missing} cupos extra salen por solo ${fmtCOP(delta)}`}).</p>`;
+    }
     box.innerHTML = `
+      <div class="sst-co-net-badge">Precios netos · No Responsable de IVA (0 % IVA)</div>
       <div class="sst-co-line"><span>${total} cupo${total === 1 ? '' : 's'}</span><span>${fmtCOP(subtotal)}</span></div>
       ${pct ? `<div class="sst-co-line sst-co-disc"><span>Descuento por volumen ${pct} %</span><span>−${fmtCOP(Math.round((subtotal * pct) / 100))}</span></div>` : ''}
-      <div class="sst-co-line sst-co-total"><span>Total</span><span>${fmtCOP(Math.round((subtotal * (100 - pct)) / 100))}</span></div>
+      <div class="sst-co-line sst-co-total"><span>Total neto</span><span>${fmtCOP(finalTotal)}</span></div>
       ${total < minSeats ? `<p class="iui-xs" style="color:#b45309;margin:0.4rem 0 0;">La compra para empresas es de mínimo ${minSeats} cupos.</p>` : ''}
-      ${next ? `<p class="iui-xs sst-co-next">Con ${next.min - total} cupo${next.min - total === 1 ? '' : 's'} más obtiene ${next.percent} % de descuento.</p>` : ''}
-      <p class="iui-xs iui-muted" style="margin:0.4rem 0 0;">El total final, con cupón si aplica, se confirma antes de pagar.</p>`;
+      ${nextNote}
+      <p class="iui-xs iui-muted" style="margin:0.4rem 0 0;">Sin recargo de IVA (RUT Resp. 49). El total final se confirma antes de pagar.</p>`;
   };
   root().querySelectorAll('.sst-co-qty').forEach((i) => i.addEventListener('input', quote));
+  const PRESETS = {
+    brigada: { 'brigada-emergencias': 5, 'primeros-auxilios-svb': 5, 'observador-fuego': 5 },
+    'alto-riesgo': { 'loto-bloqueo': 10, 'trabajo-caliente': 10 },
+    comites: { copasst: 5, 'comite-convivencia-laboral': 5 },
+    clear: {}
+  };
+  root().querySelectorAll('[data-co-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const map = PRESETS[btn.dataset.coPreset] || {};
+      root().querySelectorAll('.sst-co-qty').forEach((inp) => {
+        inp.value = String(map[inp.dataset.course] || 0);
+      });
+      quote();
+    });
+  });
   quote();
 
   // Cambio entre Cotizador y Compra en línea (sincronizando datos entre ambos)
@@ -470,14 +506,42 @@ export async function renderCompanyStore() {
 
     doc.save(`Cotizacion-SST-${companyName.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 24)}-${new Date().toISOString().slice(0, 10)}.pdf`);
     toast('Cotización formal PDF descargada con logo y temarios.', 'success');
+    // Captura silenciosa del lead B2B en el CRM (hoja Leads) si el usuario dejó datos
+    const leadPhone = document.getElementById('cq-phone')?.value.trim() || '';
+    if (companyName !== 'Cliente empresarial' || contactEmail || leadPhone) {
+      API.submitLead({
+        fullName: contactName || companyName,
+        company: companyName,
+        email: contactEmail,
+        phone: leadPhone,
+        teamSize: `${q.totalQty} cupos`,
+        interest: `PDF ${fmtCOP(q.total)}: ${q.rows.map((r) => `${r.qty}x ${r.title}`).join(', ').slice(0, 180)}`
+      }).catch(() => {});
+    }
   });
 
-  document.getElementById('ce-wa')?.addEventListener('click', async () => {
+  const openCompanyWa = async (transferMode) => {
     const q = quoteData();
-    if (!q.totalQty) return toast('Indique la cantidad de cupos antes de enviar la cotización.', 'warning');
-    const companyName = document.getElementById('cq-company')?.value.trim() || document.getElementById('ce-company')?.value.trim();
+    if (!q.totalQty) return toast('Indique la cantidad de cupos antes de enviar la solicitud.', 'warning');
+    const companyName = document.getElementById('cq-company')?.value.trim() || document.getElementById('ce-company')?.value.trim() || '';
+    const companyNit = document.getElementById('cq-nit')?.value.trim() || document.getElementById('ce-nit')?.value.trim() || '';
+    const contactName = document.getElementById('cq-contact')?.value.trim() || '';
+    const contactEmail = document.getElementById('cq-email')?.value.trim() || '';
+    const leadPhone = document.getElementById('cq-phone')?.value.trim() || '';
     const lines = q.rows.map((r) => `• ${r.qty}x ${r.title} (${fmtHours(r.hours, true)})`).join('\n');
-    const msg = `Hola Carlos, quiero cotizar cupos empresariales${companyName ? ' para ' + companyName : ''}:\n${lines}\nTotal: ${q.totalQty} cupos${q.total ? ' (' + fmtCOP(q.total) + ')' : ''}.`;
+    const msg = transferMode
+      ? `Hola Carlos, quiero pagar por transferencia bancaria (solicito Cuenta de Cobro, RUT y PILA)${companyName ? ' para ' + companyName : ''}${companyNit ? ' (NIT ' + companyNit + ')' : ''}:\n${lines}\nTotal neto (sin IVA): ${q.totalQty} cupos · ${fmtCOP(q.total)}.`
+      : `Hola Carlos, quiero cotizar cupos empresariales${companyName ? ' para ' + companyName : ''}${companyNit ? ' (NIT ' + companyNit + ')' : ''}:\n${lines}\nTotal neto (sin IVA): ${q.totalQty} cupos${q.total ? ' (' + fmtCOP(q.total) + ')' : ''}.`;
+    if (companyName || contactEmail || leadPhone) {
+      API.submitLead({
+        fullName: contactName || companyName || 'Lead WhatsApp B2B',
+        company: companyName,
+        email: contactEmail,
+        phone: leadPhone,
+        teamSize: `${q.totalQty} cupos`,
+        interest: `${transferMode ? 'Transferencia/CuentaCobro' : 'WhatsApp'} ${fmtCOP(q.total)}: ${q.rows.map((r) => `${r.qty}x ${r.title}`).join(', ').slice(0, 160)}`
+      }).catch(() => {});
+    }
     const num = String(APP_CONFIG.WHATSAPP_NUMBER || '').replace(/\D/g, '');
     if (num.length >= 10) {
       window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
@@ -489,7 +553,10 @@ export async function renderCompanyStore() {
         toast('Descarga la cotización en PDF para compartirla con tu equipo de compras.', 'info');
       }
     }
-  });
+  };
+
+  document.getElementById('ce-wa')?.addEventListener('click', () => openCompanyWa(false));
+  document.getElementById('ce-transfer')?.addEventListener('click', () => openCompanyWa(true));
 
   document.getElementById('co-form').addEventListener('submit', async (e) => {
     e.preventDefault();

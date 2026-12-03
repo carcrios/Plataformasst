@@ -3896,3 +3896,585 @@ body:has(#catalog-cart-bar .sst-cartbar) .iui-footer {
   background: #2563eb;
   color: #ffffff;
 }
+
+/* Simulador interactivo de Detector Portátil de Gases arrastrable (v91) */
+.sst-gas-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+.sst-gas-env-label {
+  flex: 1 1 240px;
+  margin: 0;
+}
+.sst-gas-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.sst-gas-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 250px;
+  max-height: 390px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0f172a;
+  border: 2px solid #334155;
+  box-shadow: inset 0 0 28px rgba(2, 6, 23, 0.55);
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+.sst-gas-scene,
+.sst-gas-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.sst-gas-cloud {
+  transition: opacity 0.55s ease, transform 0.55s ease;
+  animation: sstGasPulse 2.8s ease-in-out infinite;
+}
+.sst-gas-stage.is-ventilated [data-lel-clouds] {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+@keyframes sstGasPulse {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+.sst-gas-hint {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.86);
+  color: #f8fafc;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 3;
+  transition: opacity 0.35s ease;
+}
+.sst-gas-hint.is-hidden {
+  opacity: 0;
+}
+.sst-gas-device {
+  position: absolute;
+  z-index: 5;
+  width: 96px;
+  padding: 6px 7px 8px;
+  border-radius: 14px;
+  background: linear-gradient(165deg, #facc15 0%, #eab308 55%, #ca8a04 100%);
+  border: 2.5px solid #1e293b;
+  box-shadow: 0 10px 22px rgba(2, 6, 23, 0.55), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+  transition: left 0.14s ease-out, top 0.14s ease-out, box-shadow 0.2s ease;
+}
+.sst-gas-device.is-dragging {
+  cursor: grabbing;
+  transition: none;
+  transform: translate(-50%, -50%) scale(1.05);
+  box-shadow: 0 16px 28px rgba(2, 6, 23, 0.72), 0 0 0 3px rgba(250, 204, 21, 0.4);
+}
+.sst-gas-led {
+  height: 7px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
+}
+.sst-gas-device.warn .sst-gas-led {
+  background: #f59e0b;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.95);
+  animation: sstLedBlink 0.75s infinite;
+}
+.sst-gas-device.danger .sst-gas-led {
+  background: #ef4444;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 1);
+  animation: sstLedBlink 0.35s infinite;
+}
+@keyframes sstLedBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.28; }
+}
+.sst-gas-brand {
+  font-size: 0.54rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+.sst-gas-lcd {
+  background: #0b1320;
+  border: 1.5px solid #334155;
+  border-radius: 7px;
+  padding: 4px 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #86efac;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sst-gas-device.warn .sst-gas-lcd {
+  color: #fde047;
+}
+.sst-gas-device.danger .sst-gas-lcd {
+  color: #fca5a5;
+  border-color: #ef4444;
+}
+.sst-gas-lcd-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.68rem;
+  line-height: 1.15;
+}
+.sst-gas-lcd-row span {
+  opacity: 0.78;
+  font-size: 0.58rem;
+}
+.sst-gas-lcd-row strong {
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+.sst-gas-grille {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 5px;
+}
+.sst-gas-grille span {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: #1e293b;
+}
+.sst-gas-reticle {
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: #22c55e;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35);
+}
+.sst-gas-device.warn .sst-gas-reticle {
+  background: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.4);
+}
+.sst-gas-device.danger .sst-gas-reticle {
+  background: #ef4444;
+  box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.45);
+}
+.sst-gas-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  margin: 0.65rem 0 0.75rem;
+}
+.sst-gas-zones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.sst-gas-zpill {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.24rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid var(--iui-border);
+  background: var(--iui-surface-alt);
+  color: var(--iui-text-secondary);
+}
+.sst-gas-zpill.done {
+  border-color: #16a34a;
+  background: #dcfce7;
+  color: #166534;
+}
+[data-theme="dark"] .sst-gas-zpill.done {
+  background: rgba(22, 163, 74, 0.18);
+  color: #86efac;
+}
+.sst-gas-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.sst-gas-qbtn {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.26rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--iui-border);
+  background: var(--iui-surface);
+  color: var(--iui-text-primary);
+  cursor: pointer;
+}
+.sst-gas-qbtn:hover {
+  border-color: var(--iv-accent, #ea580c);
+  color: var(--iv-accent, #ea580c);
+}
+.sst-gas-meter-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.sst-gas-spot {
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0.88;
+}
+@media (max-width: 600px) {
+  .sst-gas-stage {
+    min-height: 235px;
+    aspect-ratio: 4 / 3;
+  }
+  .sst-gas-device {
+    width: 84px;
+    padding: 5px 6px 7px;
+  }
+  .sst-gas-hint {
+    font-size: 0.68rem;
+    padding: 0.24rem 0.55rem;
+  }
+}
+
+/* Nuevos simuladores táctiles (Termómetro, NH3, Banco de trabajo, LOTO, RCP+DEA) + UX v92 */
+.sst-temp-probe {
+  background: linear-gradient(165deg, #e2e8f0 0%, #cbd5e1 60%, #94a3b8 100%);
+  width: 92px;
+}
+.sst-temp-needle {
+  position: absolute;
+  left: 50%;
+  bottom: -22px;
+  width: 4px;
+  height: 22px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #e2e8f0, #64748b);
+  border-radius: 0 0 3px 3px;
+}
+.sst-nh3-worker {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 2px solid #22c55e;
+  color: #f8fafc;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.55);
+}
+.sst-nh3-worker.danger {
+  border-color: #ef4444;
+  background: rgba(127, 29, 29, 0.94);
+  animation: sstLedBlink 0.5s infinite;
+}
+.sst-nh3-wico { font-size: 1.35rem; line-height: 1; }
+.sst-nh3-wppm { font-size: 0.68rem; font-weight: 800; font-family: ui-monospace, monospace; }
+
+.sst-bench-stage {
+  cursor: default;
+}
+.sst-bench-pin {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, -50%);
+  padding: 0.34rem 0.62rem;
+  border-radius: 999px;
+  border: 2px solid #f59e0b;
+  background: rgba(15, 23, 42, 0.9);
+  color: #fef3c7;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  transition: all 0.16s ease;
+}
+.sst-bench-pin.safe-pin {
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+.sst-bench-pin.is-tagged {
+  background: #dc2626;
+  border-color: #fecaca;
+  color: #ffffff;
+}
+.sst-bench-pin.is-tagged::before {
+  content: '✕ FUERA DE SERVICIO · ';
+  font-size: 0.64rem;
+}
+
+/* Tablero LOTO industrial */
+.sst-loto-board {
+  background: #0f172a;
+  border: 2px solid #334155;
+  border-radius: 14px;
+  padding: 1rem;
+  color: #f8fafc;
+}
+.sst-loto-gauges {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+.sst-loto-gauge {
+  background: #1e293b;
+  border: 1.5px solid #475569;
+  border-radius: 10px;
+  padding: 0.6rem;
+  text-align: center;
+}
+.sst-loto-gauge span { display: block; font-size: 0.66rem; letter-spacing: 0.06em; color: #94a3b8; font-weight: 700; }
+.sst-loto-gauge strong { display: block; font-size: 1rem; font-family: ui-monospace, monospace; margin-top: 2px; }
+.sst-loto-gauge.danger { border-color: #ef4444; color: #fca5a5; }
+.sst-loto-gauge.warn { border-color: #f59e0b; color: #fde047; }
+.sst-loto-gauge.ok { border-color: #22c55e; color: #86efac; }
+.sst-loto-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.55rem;
+}
+.sst-loto-ctrl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.75rem 0.5rem;
+  border-radius: 10px;
+  border: 1.5px solid #475569;
+  background: #1e293b;
+  color: #f8fafc;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.sst-loto-ctrl:hover:not(:disabled) { border-color: #f59e0b; transform: translateY(-2px); }
+.sst-loto-ctrl.is-done { border-color: #22c55e; background: rgba(22, 163, 74, 0.2); opacity: 0.88; cursor: default; }
+.sst-loto-ctrl strong { font-size: 0.78rem; }
+.sst-loto-ctrl small { font-size: 0.68rem; color: #94a3b8; }
+.sst-loto-ico { font-size: 1.25rem; line-height: 1; }
+
+/* Simulador RCP + DEA */
+.sst-rcp-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 310px) 1fr;
+  gap: 0.9rem;
+  align-items: start;
+}
+.sst-rcp-stage {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #334155;
+  background: #0f172a;
+}
+.sst-rcp-svg { display: block; width: 100%; height: auto; }
+.sst-rcp-chest {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 3px solid #fecaca;
+  background: radial-gradient(circle, #ef4444, #b91c1c);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.76rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.28);
+  transition: transform 0.08s ease;
+}
+.sst-rcp-chest.is-pressed { transform: translate(-50%, -50%) scale(0.9); }
+.sst-rcp-chest small { font-size: 0.62rem; font-weight: 600; opacity: 0.9; }
+.sst-rcp-pad {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0.32rem 0.5rem;
+  border-radius: 8px;
+  border: 2px solid #38bdf8;
+  background: rgba(14, 165, 233, 0.9);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.sst-rcp-pad.is-placed { background: #16a34a; border-color: #bbf7d0; }
+.sst-rcp-panel { display: flex; flex-direction: column; gap: 0.65rem; }
+.sst-rcp-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+.sst-rcp-stat {
+  background: var(--iui-surface-alt);
+  border: 1px solid var(--iui-border);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+}
+.sst-rcp-stat span { display: block; font-size: 0.68rem; color: var(--iui-text-secondary); font-weight: 700; }
+.sst-rcp-stat strong { font-size: 1.1rem; font-family: ui-monospace, monospace; }
+.sst-rcp-dea-box { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+@media (max-width: 720px) {
+  .sst-rcp-grid { grid-template-columns: 1fr; }
+}
+
+/* Conversión B2B / B2C, Order Bump y pulido móvil v92 */
+.sst-co-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.8rem;
+}
+.sst-co-net-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  margin-bottom: 0.55rem;
+}
+[data-theme="dark"] .sst-co-net-badge {
+  background: rgba(22, 163, 74, 0.2);
+  color: #86efac;
+}
+.sst-order-bump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  border: 1.5px dashed #2563eb;
+  background: #eff6ff;
+}
+[data-theme="dark"] .sst-order-bump {
+  background: rgba(37, 99, 235, 0.14);
+  border-color: #60a5fa;
+}
+.sst-ob-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #1d4ed8;
+  margin-bottom: 0.2rem;
+}
+[data-theme="dark"] .sst-ob-badge { color: #93c5fd; }
+.sst-ob-body strong { display: block; font-size: 0.92rem; }
+.sst-co-pass-toggle {
+  margin: 0.25rem 0 0.9rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--iui-border);
+  background: var(--iui-surface-alt);
+  font-size: 0.82rem;
+}
+.sst-co-pass-toggle summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--iui-primary-600);
+}
+.sst-pay-trust {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.55rem 0.75rem;
+  margin-bottom: 0.8rem;
+  border-radius: 10px;
+  background: var(--iui-surface-alt);
+  border: 1px solid var(--iui-border);
+  font-size: 0.74rem;
+  text-align: center;
+  color: var(--iui-text-secondary);
+}
+.sst-pay-trust span:first-child { font-weight: 800; color: var(--iui-text-primary); }
+
+/* Barra sticky móvil en ficha del curso */
+.sst-mobile-buybar {
+  display: none;
+}
+@media (max-width: 760px) {
+  .sst-mobile-buybar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    background: var(--iui-surface);
+    border-top: 1px solid var(--iui-border);
+    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.14);
+  }
+}
+
+/* Evitar colisión de WhatsApp flotante con barra de carrito en móvil */
+body.has-cart-bar .sst-wa-float {
+  bottom: 5.5rem;
+}
+@media (max-width: 600px) {
+  .sst-wa-float span {
+    display: none;
+  }
+  .sst-wa-float {
+    padding: 0.75rem;
+    border-radius: 50%;
+  }
+}
+
+/* Completar Modo Oscuro en alertas de resultado y retroalimentación */
+[data-theme="dark"] .sst-result.ok,
+[data-theme="dark"] .sst-feedback.ok {
+  background: rgba(22, 163, 74, 0.18);
+  color: #bbf7d0;
+  border-color: rgba(34, 197, 94, 0.45);
+}
+[data-theme="dark"] .sst-result.bad,
+[data-theme="dark"] .sst-feedback.bad {
+  background: rgba(220, 38, 38, 0.18);
+  color: #fecaca;
+  border-color: rgba(239, 68, 68, 0.45);
+}

@@ -436,9 +436,10 @@ function syncCatalogCartUI(priceMap = {}, bundles = []) {
   });
 
   const bar = document.getElementById('catalog-cart-bar');
-  if (!bar) return;
   const bundle = cart.bundleId ? bundles.find((b) => b.id === cart.bundleId) : null;
   const count = bundle ? bundle.courses.length : cart.items.length;
+  document.body.classList.toggle('has-cart-bar', count > 0 && !!bar);
+  if (!bar) return;
   if (!count) {
     bar.innerHTML = '';
     return;
@@ -564,10 +565,22 @@ export async function renderCourseInfo(courseId) {
           </ul>
           ${hasAccess(c.id) && !isAdmin()
             ? `<a class="iui-btn iui-btn-primary sst-btn-block" href="#course/${esc(c.id)}">Ir al curso</a>`
-            : `<button type="button" class="iui-btn ${(!getCart().bundleId && getCart().items.includes(c.id)) ? 'sst-btn-in-cart' : 'iui-btn-primary'} sst-btn-block" data-add="${esc(c.id)}">${(!getCart().bundleId && getCart().items.includes(c.id)) ? '✓ En el carrito' : 'Agregar al carrito'}</button>
-               <a class="iui-btn iui-btn-secondary sst-btn-block" href="#store">Ir al carrito y pagar →</a>`}
+            : `<button type="button" class="iui-btn iui-btn-primary sst-btn-block" data-buy-now="${esc(c.id)}">Comprar ahora (Nequi / PSE)</button>
+               <button type="button" class="iui-btn ${(!getCart().bundleId && getCart().items.includes(c.id)) ? 'sst-btn-in-cart' : 'iui-btn-secondary'} sst-btn-block" data-add="${esc(c.id)}">${(!getCart().bundleId && getCart().items.includes(c.id)) ? '✓ En el carrito' : 'Agregar al carrito'}</button>
+               ${String(APP_CONFIG.WHATSAPP_NUMBER || '').replace(/\D/g, '').length >= 10
+                 ? `<a class="iui-btn iui-btn-ghost iui-btn-sm sst-btn-block" href="https://wa.me/${String(APP_CONFIG.WHATSAPP_NUMBER).replace(/\D/g, '')}?text=${encodeURIComponent(`Hola Carlos, tengo una duda sobre el curso "${c.title}".`)}" target="_blank" rel="noopener">¿Dudas sobre este curso? WhatsApp</a>`
+                 : ''}`}
         </aside>
       </div>
+
+      ${(!hasAccess(c.id) || isAdmin()) ? `
+      <div class="sst-mobile-buybar" aria-label="Compra rápida móvil">
+        <div>
+          <span class="iui-xs iui-muted" style="display:block;">${fmtHours(c.hours)} · Sin IVA</span>
+          <strong data-price="${esc(c.id)}">&nbsp;</strong>
+        </div>
+        <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-buy-now="${esc(c.id)}">Comprar ahora</button>
+      </div>` : ''}
 
       ${renderCourseScene(c.id)}
 
@@ -626,6 +639,12 @@ export async function renderCourseInfo(courseId) {
       </section>
     </article>`;
   bindCartButtons(root());
+  root().querySelectorAll('[data-buy-now]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      addToCart(btn.dataset.buyNow);
+      window.location.hash = '#checkout';
+    });
+  });
   bindInteractiveVisuals(root());
   API.getReviews(c.id).then((rev) => {
     const host = document.getElementById('info-reviews-box');
@@ -647,8 +666,10 @@ export async function renderCourseInfo(courseId) {
   }).catch(() => {});
   const catData = await API.getCatalog();
   const p = catData ? Object.fromEntries(catData.courses.map((x) => [x.id, x.price])) : await prices();
-  const el = root().querySelector('.sst-buy-price');
-  if (el) el.textContent = fmtCOP(p[c.id] || 150000);
+  const priceText = fmtCOP(p[c.id] || 79000);
+  root().querySelectorAll(`.sst-buy-price, .sst-mobile-buybar [data-price="${c.id}"]`).forEach((el) => {
+    el.textContent = priceText;
+  });
   root().querySelectorAll('#info-related-grid [data-price]').forEach((pr) => {
     pr.textContent = fmtCOP(p[pr.dataset.price] || 150000);
   });
@@ -797,13 +818,16 @@ function dashCard(c, st) {
     label = 'En curso';
     cta = `<a class="iui-btn iui-btn-primary" href="#course/${esc(c.id)}">Continuar</a>`;
   }
+  const daysLeft = st.expiresAt ? Math.ceil((new Date(st.expiresAt).getTime() - Date.now()) / 86400000) : null;
+  const expiringSoon = daysLeft !== null && daysLeft >= 0 && daysLeft <= 45;
   return `
     <article class="sst-dash-card">
       <div class="sst-dash-top"><span class="sst-course-icon sm">${iconFor(c)}</span><span class="iui-badge ${st.exam?.passed ? 'iui-badge-success' : 'iui-badge-neutral'}">${esc(label)}</span></div>
       <h3 class="sst-course-title">${esc(c.title)}</h3>
       ${progressBar(pct, 'Avance del curso')}
       <p class="iui-xs iui-muted" style="margin:0.35rem 0 0;">${Math.round(pct)} % completado${st.expiresAt ? ` · Vigente hasta ${fmtDate(st.expiresAt)}` : ''}</p>
-      <div style="margin-top:0.85rem; display:flex; gap:0.5rem; flex-wrap:wrap;">${cta}</div>
+      ${expiringSoon ? `<span class="iui-badge iui-badge-warning" style="margin-top:0.45rem; width:fit-content;">Vence en ${daysLeft} día${daysLeft === 1 ? '' : 's'} · Renovar</span>` : ''}
+      <div style="margin-top:0.85rem; display:flex; gap:0.5rem; flex-wrap:wrap;">${cta}${expiringSoon ? `<button class="iui-btn iui-btn-secondary iui-btn-sm" data-renew="${esc(c.id)}">Renovar</button>` : ''}</div>
     </article>`;
 }
 
@@ -1236,23 +1260,47 @@ function bindListen() {
   }
   const synth = window.speechSynthesis;
   let active = false;
+  let paused = false;
+  let rate = 1;
   let idx = 0;
   let chunks = [];
+
+  // Botón de velocidad (1x / 1.25x / 0.9x) junto al botón de lectura
+  let rateBtn = document.getElementById('btn-listen-rate');
+  if (!rateBtn && btn.parentElement) {
+    rateBtn = document.createElement('button');
+    rateBtn.type = 'button';
+    rateBtn.id = 'btn-listen-rate';
+    rateBtn.className = 'iui-btn iui-btn-ghost iui-btn-sm';
+    rateBtn.textContent = '1×';
+    rateBtn.setAttribute('aria-label', 'Cambiar velocidad de lectura');
+    btn.insertAdjacentElement('afterend', rateBtn);
+    rateBtn.addEventListener('click', () => {
+      rate = rate === 1 ? 1.25 : rate === 1.25 ? 0.9 : 1;
+      rateBtn.textContent = `${rate}×`;
+      if (active && !paused) {
+        idx = Math.max(0, idx - 1);
+        try { synth.cancel(); } catch { /* noop */ }
+        speakNext();
+      }
+    });
+  }
 
   // Precarga lista de voces en Safari/iOS y Android
   try { synth.getVoices(); } catch { /* noop */ }
 
   const VOL_SVG = '<svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
-  const STOP_SVG = '<svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+  const PAUSE_SVG = '<svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
 
   const reset = () => {
     active = false;
+    paused = false;
     btn.innerHTML = `${VOL_SVG} Escuchar el módulo`;
     btn.setAttribute('aria-pressed', 'false');
   };
 
   const speakNext = () => {
-    if (!active || idx >= chunks.length) return reset();
+    if (!active || paused || idx >= chunks.length) return !paused ? reset() : undefined;
     const textPart = chunks[idx++].trim();
     if (!textPart) return speakNext();
     const voices = synth.getVoices() || [];
@@ -1263,29 +1311,39 @@ function bindListen() {
     const u = new SpeechSynthesisUtterance(textPart);
     u.lang = voice?.lang || 'es-ES';
     if (voice) u.voice = voice;
-    u.rate = 0.95;
+    u.rate = rate;
     u.volume = 1;
-    u.onend = () => { if (active) speakNext(); };
-    u.onerror = () => reset();
+    u.onend = () => { if (active && !paused) speakNext(); };
+    u.onerror = () => { if (!paused) reset(); };
     if (synth.paused) synth.resume();
     synth.speak(u);
   };
 
   btn.addEventListener('click', () => {
-    if (active || synth.speaking) {
-      active = false;
+    if (active && !paused) {
+      paused = true;
+      idx = Math.max(0, idx - 1);
       try { synth.cancel(); } catch { /* noop */ }
-      return reset();
+      btn.innerHTML = `${VOL_SVG} Reanudar lectura`;
+      btn.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    if (active && paused) {
+      paused = false;
+      btn.innerHTML = `${PAUSE_SVG} Pausar lectura`;
+      btn.setAttribute('aria-pressed', 'true');
+      return speakNext();
     }
     const title = document.querySelector('.sst-step-title')?.textContent || '';
     const text = title + '. ' + box.innerText.replace(/\s+/g, ' ');
     chunks = (text.match(/[^.!?:;]+[.!?:;]*/g) || [text]).filter((s) => s.trim().length > 1);
     idx = 0;
     active = true;
+    paused = false;
     if (synth.speaking || synth.pending) {
       try { synth.cancel(); } catch { /* noop */ }
     }
-    btn.innerHTML = `${STOP_SVG} Detener lectura`;
+    btn.innerHTML = `${PAUSE_SVG} Pausar lectura`;
     btn.setAttribute('aria-pressed', 'true');
     if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
       toast('Si usas iPhone, desactiva el modo silencio lateral para escuchar la voz.', 'info');
@@ -1403,13 +1461,19 @@ function bindWork(c, step) {
 }
 
 export async function requestCertificate(courseId, btn) {
-  if (btn) btn.disabled = true;
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<span class="iui-spinner"></span> Emitiendo constancia…`;
+  }
   try {
     await API.issueCertificate(courseId);
-    toast('Constancia emitida.', 'success');
-    window.location.hash = '#certs';
+    toast('¡Constancia emitida con código QR!', 'success');
+    window.location.hash = `#course/${courseId}/evaluacion`;
   } catch (e) {
-    if (btn) btn.disabled = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Emitir constancia';
+    }
     toast(e.message || 'No se pudo emitir la constancia.', 'danger');
   }
 }
@@ -1435,16 +1499,23 @@ export async function renderExam(courseId) {
     }
   }
   const left = st ? Math.max(0, st.exam.maxAttempts - st.exam.attemptsUsed) : 3;
+  const draftKey = `sst_exam_draft_${courseId}`;
 
   root().innerHTML = `
     <section class="sst-exam">
       <a href="#course/${esc(courseId)}/evaluacion" class="iui-small">← Volver al curso</a>
       <h1 class="iui-h2">Evaluación: ${esc(c.title)}</h1>
       <p class="iui-muted">${c.exam.length} preguntas · aprueba con ${MIN_SCORE} % · este es su intento ${st ? st.exam.attemptsUsed + 1 : 1} de ${st ? st.exam.maxAttempts : 3}. La calificación la hace el servidor.</p>
-      <div class="sst-exam-bar" id="exam-bar"><span id="answered">0</span> de ${c.exam.length} respondidas ${progressBar(0, 'Preguntas respondidas')}</div>
+      <div class="sst-exam-bar" id="exam-bar">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
+          <span><strong id="answered">0</strong> de ${c.exam.length} respondidas</span>
+          <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" id="btn-first-missing">Ir a la primera sin responder</button>
+        </div>
+        ${progressBar(0, 'Preguntas respondidas')}
+      </div>
       <form id="exam-form">
         ${c.exam.map((q, i) => `
-          <fieldset class="sst-question">
+          <fieldset class="sst-question" data-q-idx="${i}">
             <legend><span class="sst-qn">${i + 1}</span> ${esc(q.q)}</legend>
             <div class="sst-options">${order[i].map((k, j) => `<label class="sst-option"><input type="radio" name="q-${i}" value="${j}" required /><span>${esc(q.options[k])}</span></label>`).join('')}</div>
           </fieldset>`).join('')}
@@ -1457,12 +1528,41 @@ export async function renderExam(courseId) {
 
   const form = document.getElementById('exam-form');
   const count = () => c.exam.filter((_, i) => form.querySelector(`input[name="q-${i}"]:checked`)).length;
-  form.addEventListener('change', () => {
+
+  const syncExamProgress = () => {
     const n = count();
     document.getElementById('answered').textContent = n;
     document.querySelector('#exam-bar .sst-progress span').style.width = `${(n / c.exam.length) * 100}%`;
     const b = document.getElementById('btn-review');
     if (b) b.disabled = n < c.exam.length;
+    const missBtn = document.getElementById('btn-first-missing');
+    if (missBtn) missBtn.hidden = n >= c.exam.length;
+  };
+
+  // Restaurar borrador guardado en sesión (protege contra recargas accidentales en celular)
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(draftKey) || '{}');
+    Object.entries(saved).forEach(([k, val]) => {
+      const inp = form.querySelector(`input[name="${k}"][value="${val}"]`);
+      if (inp) inp.checked = true;
+    });
+  } catch { /* noop */ }
+
+  form.addEventListener('change', () => {
+    const draft = {};
+    c.exam.forEach((_, i) => {
+      const checked = form.querySelector(`input[name="q-${i}"]:checked`);
+      if (checked) draft[`q-${i}`] = checked.value;
+    });
+    try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); } catch { /* noop */ }
+    syncExamProgress();
+  });
+
+  document.getElementById('btn-first-missing')?.addEventListener('click', () => {
+    const idx = c.exam.findIndex((_, i) => !form.querySelector(`input[name="q-${i}"]:checked`));
+    if (idx >= 0) {
+      form.querySelector(`[data-q-idx="${idx}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   });
 
   function showSubmitButton() {
@@ -1486,6 +1586,7 @@ export async function renderExam(courseId) {
   }
 
   showSubmitButton();
+  syncExamProgress();
 
   async function submit(e) {
     e.currentTarget.disabled = true;
@@ -1501,6 +1602,7 @@ export async function renderExam(courseId) {
       toast(res?.error || 'No se pudo entregar la evaluación.', 'danger');
       return showSubmitButton();
     }
+    try { sessionStorage.removeItem(draftKey); } catch { /* noop */ }
     form.remove();
     document.getElementById('exam-bar').remove();
     const reveal = (res.reveal || [])

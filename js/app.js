@@ -139,10 +139,16 @@ async function renderCerts() {
       const cert = certs.find((c) => c.code === btn.dataset.code);
       const course = byId[cert.courseId];
       const syllabus = cert.syllabus || (course ? course.modules.map((m) => m.title) : []);
+      const prevHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="iui-spinner"></span> Generando PDF…`;
       try {
         await generateCertificatePDF({ ...cert, syllabus });
       } catch (e) {
         toast(e.message, 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = prevHtml;
       }
     })
   );
@@ -150,15 +156,30 @@ async function renderCerts() {
 
 function certCard(c) {
   const url = buildVerifyUrl(c.code);
+  const dt = c.issuedAt ? new Date(c.issuedAt) : new Date();
+  const liParams = new URLSearchParams({
+    startTask: 'CERTIFICATION_NAME',
+    name: c.courseTitle || 'Formación SST',
+    organizationName: APP_CONFIG.platformName || 'Carlos Ríos · Formación SST',
+    issueYear: String(dt.getFullYear()),
+    issueMonth: String(dt.getMonth() + 1),
+    certUrl: url,
+    certId: c.code || ''
+  });
+  const liUrl = `https://www.linkedin.com/profile/add?${liParams.toString()}`;
+  const waText = `Comparto mi constancia de formación teórica SST: ${c.courseTitle} (${fmtHours(c.hours)}).\nCódigo: ${c.code}\nVerificar en línea: ${url}`;
+  const waShareUrl = `https://wa.me/?text=${encodeURIComponent(waText)}`;
   return `
     <article class="sst-dash-card">
       <div class="sst-dash-top"><span class="sst-course-icon sm">✓</span><span class="iui-badge iui-badge-success">Puntaje ${esc(c.score)} %</span></div>
       <h3 class="sst-course-title">${esc(c.courseTitle)}</h3>
       <p class="iui-xs iui-muted" style="margin:0;">Emitida el ${fmtDate(c.issuedAt)} · ${fmtHours(c.hours)}</p>
       <p class="iui-xs" style="margin:0;">Código <strong style="font-family:var(--iui-font-mono);">${esc(c.code)}</strong></p>
-      <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.5rem;">
-        <button class="iui-btn iui-btn-primary btn-pdf" data-code="${esc(c.code)}">Descargar PDF</button>
-        <button class="iui-btn iui-btn-secondary btn-copy" data-url="${esc(url)}">Copiar enlace de verificación</button>
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.65rem;">
+        <button class="iui-btn iui-btn-primary iui-btn-sm btn-pdf" data-code="${esc(c.code)}">Descargar PDF</button>
+        <a class="iui-btn iui-btn-secondary iui-btn-sm" href="${esc(waShareUrl)}" target="_blank" rel="noopener">Compartir WhatsApp</a>
+        <a class="iui-btn iui-btn-secondary iui-btn-sm" href="${esc(liUrl)}" target="_blank" rel="noopener">Añadir a LinkedIn</a>
+        <button class="iui-btn iui-btn-ghost iui-btn-sm btn-copy" data-url="${esc(url)}">Copiar enlace</button>
       </div>
     </article>`;
 }

@@ -1,7 +1,28 @@
 import { API } from './api.js';
+import { APP_CONFIG } from './config.js';
 import { COURSES as CATALOG_COURSES, LEGAL_CATEGORIES } from './catalog.js';
 import { buildWompiCheckoutUrl, readTransactionIdFromUrl } from './payments.js';
 import { esc, fmtCOP, fmtDate, fmtHours } from './dom.js';
+
+const BUMP_MAP = {
+  'trabajo-caliente': 'observador-fuego',
+  'observador-fuego': 'trabajo-caliente',
+  'seguridad-soldadura-corte': 'trabajo-caliente',
+  'loto-bloqueo': 'riesgo-electrico-no-electricistas',
+  'riesgo-electrico-no-electricistas': 'loto-bloqueo',
+  'herramientas-electricas': 'riesgo-electrico-no-electricistas',
+  'mecanica-basica': 'loto-bloqueo',
+  'aparejador-cargas': 'almacenamiento-apilamiento-cargas',
+  andamiero: 'aparejador-cargas',
+  'almacenamiento-apilamiento-cargas': 'aparejador-cargas',
+  'sustancias-quimicas': 'primeros-auxilios-svb',
+  'manejo-amoniaco': 'sustancias-quimicas',
+  'manipulacion-alimentos': 'sustancias-quimicas',
+  copasst: 'comite-convivencia-laboral',
+  'comite-convivencia-laboral': 'copasst',
+  'primeros-auxilios-svb': 'brigada-emergencias',
+  'brigada-emergencias': 'primeros-auxilios-svb'
+};
 
 const CART_KEY = 'sst_cart_v1';
 const PENDING_KEY = 'sst_pending_order_v1';
@@ -220,6 +241,13 @@ export async function renderCheckout() {
 
   const session = API.getSession();
   const prefill = session?.role === 'student' ? session : {};
+  const priceMap = Object.fromEntries((cat.courses || []).map((c) => [c.id, c.price]));
+  const bumpId = !t.bundle ? t.ids.map((id) => BUMP_MAP[id]).find((bid) => bid && !t.ids.includes(bid) && staticInfo[bid] && priceMap[bid]) : null;
+  const bumpCourse = bumpId ? staticInfo[bumpId] : null;
+  const waNum = String(APP_CONFIG.WHATSAPP_NUMBER || '').replace(/\D/g, '');
+  const waCheckoutHref = waNum.length >= 10
+    ? `https://wa.me/${waNum}?text=${encodeURIComponent(`Hola Carlos, tengo una duda antes de pagar en línea (${t.ids.map((id) => t.titles[id]?.title || id).join(', ')}).`)}`
+    : '';
 
   root().innerHTML = `
     <section style="max-width:620px; margin:0 auto;">
@@ -227,27 +255,40 @@ export async function renderCheckout() {
         <h2 class="iui-h3" style="margin-top:0;">Resumen de su compra</h2>
         <ul class="iui-small" style="padding-left:1.1rem;">${t.ids.map((id) => `<li>${esc(t.titles[id].title)} — ${fmtCOP(t.titles[id].price)}</li>`).join('')}</ul>
         <div class="iui-small">Subtotal ${fmtCOP(t.subtotal)}${t.bundle ? ` · Descuento paquete −${fmtCOP(t.discount)}` : ''}</div>
-        <div><strong>Total antes de cupón: ${fmtCOP(t.total)}</strong></div>
-        <p class="iui-xs iui-muted" style="margin:0.5rem 0 0;">Precios en COP. El total final se confirma en el checkout de Wompi. Acceso inmediato al confirmarse el pago. Vigencia de 12 meses por curso.</p>
+        <div><strong>Total neto (sin IVA): ${fmtCOP(t.total)}</strong></div>
+        <p class="iui-xs iui-muted" style="margin:0.5rem 0 0;">Precios en COP · No Responsable de IVA (0 % IVA). Acceso inmediato 24/7 durante 12 meses.</p>
       </div>
+
+      ${bumpCourse ? `
+      <div class="sst-order-bump">
+        <div class="sst-ob-body">
+          <span class="sst-ob-badge">Complemento recomendado</span>
+          <strong>¿Quieres añadir ${esc(bumpCourse.title)}?</strong>
+          <p class="iui-xs iui-muted" style="margin:0.2rem 0 0;">${fmtHours(bumpCourse.hours)} · Constancia PDF + QR · Solo <strong>${fmtCOP(priceMap[bumpId])}</strong></p>
+        </div>
+        <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" id="btn-order-bump" data-bump="${esc(bumpId)}">+ Añadir en 1 clic</button>
+      </div>` : ''}
 
       <div class="iui-card">
         <span class="iui-badge iui-badge-primary" style="width:fit-content;">Pago seguro con Wompi</span>
         <h1 class="iui-h2" style="margin-top:0.25rem;">Datos para la compra y el acceso</h1>
-        <p class="iui-small iui-muted">Si es su primera compra, al confirmarse el pago le enviaremos al correo un enlace para crear su contraseña. Si ya tiene cuenta, escriba su contraseña actual.</p>
+        <p class="iui-small iui-muted">Solo 3 datos obligatorios. Al confirmarse el pago te enviamos el acceso inmediato a tu correo.</p>
         <div id="checkout-error" class="iui-alert iui-alert-danger" style="display:none;"></div>
         <form id="checkout-form">
           <div class="iui-field"><label class="iui-label" for="co-name">Nombre completo *</label>
             <input class="iui-input" id="co-name" name="fullName" required value="${esc(prefill.fullName || '')}" /></div>
           <div class="iui-field"><label class="iui-label" for="co-doc">Cédula / Documento *</label>
-            <input class="iui-input" id="co-doc" name="documentId" required value="${esc(prefill.documentId || '')}" /></div>
+            <input class="iui-input" id="co-doc" name="documentId" inputmode="numeric" required value="${esc(prefill.documentId || '')}" /></div>
           <div class="iui-field"><label class="iui-label" for="co-email">Correo electrónico *</label>
             <input class="iui-input" id="co-email" name="email" type="email" required value="${esc(prefill.email || '')}" /></div>
           <div class="iui-field"><label class="iui-label" for="co-company">Empresa (opcional)</label>
             <input class="iui-input" id="co-company" name="company" value="${esc(prefill.company || '')}" /></div>
-          <div class="iui-field"><label class="iui-label" for="co-pass">Contraseña (solo si ya tiene cuenta)</label>
-            <input class="iui-input" id="co-pass" name="password" type="password" autocomplete="current-password" placeholder="Déjela vacía si es su primera compra" />
-            <p class="iui-xs iui-muted" style="margin:0.35rem 0 0;">Si es su primera compra, le enviaremos un enlace por correo para crear su contraseña.</p></div>
+          <details class="sst-co-pass-toggle">
+            <summary>¿Ya tienes cuenta en la plataforma? Ingresa tu contraseña aquí</summary>
+            <div class="iui-field" style="margin-top:0.55rem;"><label class="iui-label" for="co-pass">Contraseña actual</label>
+              <input class="iui-input" id="co-pass" name="password" type="password" autocomplete="current-password" placeholder="Déjela vacía si es su primera compra" />
+            </div>
+          </details>
           <div class="iui-field"><label class="iui-label" for="co-code">Cupón de descuento (opcional)</label>
             <div style="display:flex; gap:0.5rem;">
               <input class="iui-input" id="co-code" name="discountCode" style="text-transform:uppercase;" />
@@ -259,15 +300,29 @@ export async function renderCheckout() {
             <input type="checkbox" name="privacy" required />
             <span class="iui-xs">Autorizo el tratamiento de mis datos según la <a href="#legal-privacy" target="_blank" rel="noopener">Política de Privacidad (Ley 1581/2012)</a>.</span>
           </label>
-          <label class="iui-checkbox-row" style="margin-bottom:1rem;">
+          <label class="iui-checkbox-row" style="margin-bottom:0.85rem;">
             <input type="checkbox" name="terms" required />
             <span class="iui-xs">Acepto los <a href="#legal-terms" target="_blank" rel="noopener">Términos de Uso</a>, el <a href="#legal-refunds" target="_blank" rel="noopener">alcance formativo y la política de devoluciones</a>.</span>
           </label>
-          <button type="submit" class="iui-btn iui-btn-primary" id="btn-pay" style="width:100%;">Continuar al pago seguro</button>
+
+          <div class="sst-pay-trust">
+            <span>Nequi · PSE · Bancolombia · Visa/MC</span>
+            <span>Total neto sin IVA · Retracto Ley 1480 · Licencia SST Res. 36688-2026</span>
+          </div>
+
+          <button type="submit" class="iui-btn iui-btn-primary" id="btn-pay" style="width:100%;">Pagar seguro ${fmtCOP(t.total)}</button>
         </form>
-        <p class="iui-xs iui-muted" style="margin-top:0.75rem;">El pago se procesa en el checkout de Wompi. Esta plataforma no recibe ni guarda datos de tarjetas.</p>
+        <p class="iui-xs iui-muted" style="margin-top:0.75rem;">El pago se procesa en Wompi. Esta plataforma no guarda datos de tarjetas.${waCheckoutHref ? ` · <a href="${esc(waCheckoutHref)}" target="_blank" rel="noopener"><strong>¿Problemas con Nequi/PSE? Escríbenos por WhatsApp</strong></a>` : ''}</p>
       </div>
     </section>`;
+
+  document.getElementById('btn-order-bump')?.addEventListener('click', (e) => {
+    const id = e.currentTarget.dataset.bump;
+    if (id) {
+      addToCart(id);
+      renderCheckout();
+    }
+  });
 
   document.getElementById('btn-coupon')?.addEventListener('click', async () => {
     const out = document.getElementById('co-preview');
@@ -350,12 +405,16 @@ async function checkPayment(txId, attempt) {
     localStorage.removeItem(CART_KEY);
     await API.refreshSession();
     const logged = !!API.getSession();
+    const isSeats = res.kind === 'seats';
     return paymentView(`
       <span class="iui-badge iui-badge-success" style="width:fit-content;">Pago aprobado</span>
-      <h1 class="iui-h2" style="margin-top:0.25rem;">¡Compra realizada!</h1>
-      <p>Sus cursos ya están habilitados. Le enviamos la confirmación a su correo.</p>
+      <h1 class="iui-h2" style="margin-top:0.25rem;">¡Compra realizada con éxito!</h1>
+      <p>${isSeats ? 'Sus cupos empresariales ya están disponibles para asignar a sus trabajadores.' : 'Sus cursos ya están habilitados para comenzar de inmediato.'}</p>
+      <p class="iui-small iui-muted">Le enviamos la confirmación a su correo. Si es su primera compra, revise también la carpeta de <strong>Spam o Promociones</strong> para abrir el enlace y crear su contraseña.</p>
       <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:1rem;">
-        <a href="${logged ? '#catalog' : '#login'}" class="iui-btn iui-btn-primary">${logged ? 'Ir a mis cursos' : 'Ingresar para empezar'}</a>
+        ${isSeats
+          ? `<a href="#mi-empresa" class="iui-btn iui-btn-primary">Ir a Mi empresa y asignar cupos</a>`
+          : `<a href="${logged ? '#catalog' : '#login'}" class="iui-btn iui-btn-primary">${logged ? 'Ir a mis cursos' : 'Ingresar para empezar'}</a>`}
         <a href="#orders" class="iui-btn iui-btn-secondary">Ver mis compras</a>
       </div>`);
   }
