@@ -7,7 +7,6 @@ import { esc, fmtCOP, fmtDate, fmtHours, richText, readSeconds, wordCount, clean
 import { addToCart, toggleCourseInCart, toggleBundleInCart, getCart, saveCart } from './store.js';
 import { renderCourseScene, renderModuleVisual, renderModuleVideo, renderModuleActivity, renderProblemSolution, renderMatchGame, renderInspectorGame, renderMiniGame, renderCourseSimulator, renderMasterySummary, bindInteractiveVisuals, coursePhoto } from './interactive-visuals.js';
 import { renderPermitsGuide } from './permits-guide.js';
-import { generateSampleCertificatePDF } from './sample-certificate.js';
 
 export const byId = Object.fromEntries(COURSES.map((c) => [c.id, c]));
 const RETIRED_PUBLIC = new Set(['loto-operarios', 'aislamiento-energias-avanzado']);
@@ -168,8 +167,8 @@ export async function renderLanding() {
           <p class="iui-small" style="margin:0.65rem 0 0.5rem; font-weight:600; color:var(--iui-text);">${esc(APP_CONFIG.about?.trainerRole || 'Especialista en Seguridad y Salud en el Trabajo')} · ${esc(APP_CONFIG.about?.trainerLicense || 'Licencia SST · Resolución No. 36688-2026')}</p>
           <p class="iui-small iui-muted" style="margin:0 0 0.85rem; line-height:1.6;">Formación teórica virtual de educación informal (Art. 2.6.6.8 Decreto 1075/2015) diseñada para plantas, contratistas y empresas en Colombia. Cada constancia sale firmada, con intensidad horaria, temario detallado y código QR verificable en línea.</p>
           <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-            <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" id="btn-sample-pdf">Ver ejemplo de constancia (PDF)</button>
-            <a class="iui-btn iui-btn-secondary iui-btn-sm" href="#nosotros">Conoce más sobre el formador</a>
+            <a class="iui-btn iui-btn-primary iui-btn-sm" href="#nosotros">Conoce más sobre el formador</a>
+            <a class="iui-btn iui-btn-secondary iui-btn-sm" href="#verify">Verificar una constancia</a>
           </div>
         </div>
         <div class="sst-auth-lead">
@@ -215,7 +214,6 @@ export async function renderLanding() {
     ${waLink()}`;
 
   document.getElementById('go-courses').addEventListener('click', () => document.getElementById('cursos').scrollIntoView({ behavior: 'smooth' }));
-  document.getElementById('btn-sample-pdf')?.addEventListener('click', () => generateSampleCertificatePDF());
   document.getElementById('b2b-lead-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
@@ -560,7 +558,6 @@ export async function renderCourseInfo(courseId) {
             ? `<a class="iui-btn iui-btn-primary sst-btn-block" href="#course/${esc(c.id)}">Ir al curso</a>`
             : `<button type="button" class="iui-btn ${(!getCart().bundleId && getCart().items.includes(c.id)) ? 'sst-btn-in-cart' : 'iui-btn-primary'} sst-btn-block" data-add="${esc(c.id)}">${(!getCart().bundleId && getCart().items.includes(c.id)) ? '✓ En el carrito' : 'Agregar al carrito'}</button>
                <a class="iui-btn iui-btn-secondary sst-btn-block" href="#store">Ir al carrito y pagar →</a>`}
-          <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm sst-btn-block" id="btn-info-sample-pdf" style="margin-top:0.25rem;">Ver constancia de ejemplo (PDF)</button>
         </aside>
       </div>
 
@@ -622,7 +619,6 @@ export async function renderCourseInfo(courseId) {
     </article>`;
   bindCartButtons(root());
   bindInteractiveVisuals(root());
-  document.getElementById('btn-info-sample-pdf')?.addEventListener('click', () => generateSampleCertificatePDF());
   API.getReviews(c.id).then((rev) => {
     const host = document.getElementById('info-reviews-box');
     if (!host || !rev?.count) return;
