@@ -312,28 +312,28 @@ export const API = {
   async getCatalog() {
     if (!APP_CONFIG.APPS_SCRIPT_URL) {
       const demoPrices = {
-        'observador-fuego': 150000, 'sustancias-quimicas': 150000, 'loto-bloqueo': 150000,
-        'trabajo-caliente': 150000, 'aparejador-cargas': 150000, andamiero: 180000,
-        'herramientas-electricas': 150000, 'manejo-amoniaco': 150000, 'manipulacion-alimentos': 180000,
-        'mecanica-basica': 150000, 'aislamiento-energias-avanzado': 170000,
-        'seguridad-soldadura-corte': 150000, 'riesgo-electrico-no-electricistas': 150000,
-        'almacenamiento-apilamiento-cargas': 150000, copasst: 150000,
-        'loto-operarios': 60000, 'comite-convivencia-laboral': 150000,
-        'primeros-auxilios-svb': 150000, 'brigada-emergencias': 150000
+        'observador-fuego': 119000, 'sustancias-quimicas': 79000, 'loto-bloqueo': 119000,
+        'trabajo-caliente': 119000, 'aparejador-cargas': 89000, andamiero: 89000,
+        'herramientas-electricas': 79000, 'manejo-amoniaco': 89000, 'manipulacion-alimentos': 49000,
+        'mecanica-basica': 79000, 'aislamiento-energias-avanzado': 89000,
+        'seguridad-soldadura-corte': 79000, 'riesgo-electrico-no-electricistas': 79000,
+        'almacenamiento-apilamiento-cargas': 79000, copasst: 69000,
+        'loto-operarios': 49000, 'comite-convivencia-laboral': 69000,
+        'primeros-auxilios-svb': 89000, 'brigada-emergencias': 89000
       };
       return {
         ok: true,
         storeReady: false,
-        courses: COURSES.map((c) => ({ id: c.id, price: demoPrices[c.id] || 150000 })),
+        courses: COURSES.map((c) => ({ id: c.id, price: demoPrices[c.id] || 79000 })),
         bundles: [
-          { id: 'paquete-operario-planta', name: 'Paquete Operario de Planta', courses: ['loto-bloqueo', 'trabajo-caliente', 'riesgo-electrico-no-electricistas', 'herramientas-electricas'], percent: 20, total: 600000, finalPrice: 480000 },
-          { id: 'paquete-mantenimiento', name: 'Paquete Mantenimiento Industrial', courses: ['loto-bloqueo', 'mecanica-basica', 'herramientas-electricas', 'aparejador-cargas'], percent: 20, total: 600000, finalPrice: 480000 },
-          { id: 'paquete-comites-sst', name: 'Paquete Comités del SG-SST (COPASST y Convivencia)', courses: ['copasst', 'comite-convivencia-laboral'], percent: 20, total: 300000, finalPrice: 240000 },
-          { id: 'paquete-brigada-emergencias', name: 'Paquete Brigada de Emergencias', courses: ['brigada-emergencias', 'primeros-auxilios-svb', 'observador-fuego'], percent: 20, total: 450000, finalPrice: 360000 },
-          { id: 'paquete-trabajo-caliente-soldadura', name: 'Paquete Soldadura y Trabajo en Caliente', courses: ['trabajo-caliente', 'seguridad-soldadura-corte', 'observador-fuego'], percent: 20, total: 450000, finalPrice: 360000 },
-          { id: 'paquete-quimicos-frio', name: 'Paquete Químicos y Refrigeración (SGA + NH₃)', courses: ['sustancias-quimicas', 'manejo-amoniaco', 'primeros-auxilios-svb'], percent: 20, total: 450000, finalPrice: 360000 },
-          { id: 'paquete-bodega-logistica', name: 'Paquete Bodega, Logística e Izaje', courses: ['almacenamiento-apilamiento-cargas', 'aparejador-cargas', 'andamiero'], percent: 20, total: 480000, finalPrice: 384000 },
-          { id: 'paquete-alimentos-inocuidad', name: 'Paquete Planta de Alimentos (BPM + SGA + SVB)', courses: ['manipulacion-alimentos', 'sustancias-quimicas', 'primeros-auxilios-svb'], percent: 20, total: 480000, finalPrice: 384000 }
+          { id: 'paquete-operario-planta', name: 'Paquete Operario de Planta', courses: ['loto-bloqueo', 'trabajo-caliente', 'riesgo-electrico-no-electricistas', 'herramientas-electricas'], percent: 20, total: 396000, finalPrice: 316800 },
+          { id: 'paquete-mantenimiento', name: 'Paquete Mantenimiento Industrial', courses: ['loto-bloqueo', 'mecanica-basica', 'herramientas-electricas', 'aparejador-cargas'], percent: 20, total: 366000, finalPrice: 292800 },
+          { id: 'paquete-comites-sst', name: 'Paquete Comités del SG-SST (COPASST y Convivencia)', courses: ['copasst', 'comite-convivencia-laboral'], percent: 20, total: 138000, finalPrice: 110400 },
+          { id: 'paquete-brigada-emergencias', name: 'Paquete Brigada de Emergencias', courses: ['brigada-emergencias', 'primeros-auxilios-svb', 'observador-fuego'], percent: 20, total: 297000, finalPrice: 237600 },
+          { id: 'paquete-trabajo-caliente-soldadura', name: 'Paquete Soldadura y Trabajo en Caliente', courses: ['trabajo-caliente', 'seguridad-soldadura-corte', 'observador-fuego'], percent: 20, total: 317000, finalPrice: 253600 },
+          { id: 'paquete-quimicos-frio', name: 'Paquete Químicos y Refrigeración (SGA + NH₃)', courses: ['sustancias-quimicas', 'manejo-amoniaco', 'primeros-auxilios-svb'], percent: 20, total: 257000, finalPrice: 205600 },
+          { id: 'paquete-bodega-logistica', name: 'Paquete Bodega, Logística e Izaje', courses: ['almacenamiento-apilamiento-cargas', 'aparejador-cargas', 'andamiero'], percent: 20, total: 257000, finalPrice: 205600 },
+          { id: 'paquete-alimentos-inocuidad', name: 'Paquete Planta de Alimentos (BPM + SGA + SVB)', courses: ['manipulacion-alimentos', 'sustancias-quimicas', 'primeros-auxilios-svb'], percent: 20, total: 217000, finalPrice: 173600 }
         ],
         volumeTiers: [{ min: 30, percent: 20 }, { min: 10, percent: 10 }],
         minSeats: 2
