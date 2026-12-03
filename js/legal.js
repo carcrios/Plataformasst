@@ -15,8 +15,8 @@ const page = (title, body) => `
 
 const responsableBlock = `
   <ul>
-    <li><strong>Razón social:</strong> ${esc(R.razonSocial)}</li>
-    <li><strong>NIT:</strong> ${esc(R.nit)}</li>
+    <li><strong>Titular / Responsable (Persona Natural):</strong> ${esc(R.razonSocial)}</li>
+    <li><strong>NIT:</strong> ${esc(R.nit)} (No Responsable de IVA · RUT 49)</li>
     <li><strong>Domicilio:</strong> ${esc(R.domicilio)}</li>
     <li><strong>Correo para solicitudes de datos (ARCO):</strong> ${esc(R.correo)}</li>
     <li><strong>Teléfono:</strong> ${esc(R.telefono)}</li>
@@ -30,13 +30,13 @@ const PAGES = {
        ${responsableBlock}
        <h2 class="iui-h3">2. Datos que tratamos</h2>
        <p>Nombre, documento de identidad, correo electrónico, empresa (opcional), cursos comprados, progreso, respuestas de evaluación, constancias emitidas y registros técnicos de acceso.</p>
-       <p>No almacenamos datos de tarjetas ni de cuentas bancarias. Los pagos los procesa Wompi (Bancolombia).</p>
+       <p>No almacenamos datos de tarjetas ni de cuentas bancarias. Los pagos los procesa Wompi (Bancolombia). Esta plataforma <strong>no recolecta datos sensibles</strong> ni está dirigida a menores de edad.</p>
        <h2 class="iui-h3">3. Finalidades</h2>
        <p>Gestionar la compra y el acceso a los cursos, emitir constancias verificables, enviar recordatorios de vigencia/renovación, atender PQR y soporte, prevenir fraude y cumplir obligaciones legales. Cuando el curso sea asignado mediante cupo empresarial, informaremos a la empresa contratante el avance, estado de aprobación, puntaje y código de verificación de la constancia como soporte de su SG-SST. El envío de comunicaciones comerciales solo se hace si usted lo autoriza por separado.</p>
        <h2 class="iui-h3">4. Encargados y transmisión internacional</h2>
-       <p>Wompi (procesamiento de pagos) y Google (alojamiento de la base de datos y del correo transaccional). El alojamiento y correo con Google implica transmisión internacional de datos a servidores ubicados fuera de Colombia, bajo medidas de seguridad y confidencialidad conformes al artículo 26 de la Ley 1581 de 2012.</p>
+       <p>Wompi (procesamiento de pagos) y Google (alojamiento de la base de datos y del correo transaccional). El alojamiento y correo con Google implica transmisión internacional de datos a encargados ubicados fuera de Colombia, bajo medidas de seguridad y confidencialidad conformes a la Ley 1581 de 2012 y el Decreto 1074 de 2015 (Arts. 2.2.2.25.5.1 y 2.2.2.25.5.2).</p>
         <h2 class="iui-h3">5. Sus derechos (Ley 1581 de 2012)</h2>
-       <p>Usted puede conocer, actualizar, rectificar y suprimir sus datos, revocar la autorización y presentar quejas ante la <a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio (SIC)</a>. La entrega de datos opcionales (como empresa en compras individuales) es facultativa. Las solicitudes se atienden por el Área de Protección de Datos en el correo indicado arriba: consultas en máximo 10 días hábiles (art. 14) y reclamos en máximo 15 días hábiles, prorrogables hasta por 8 días hábiles informando los motivos (art. 15).</p>
+       <p>Usted puede conocer, actualizar, rectificar y suprimir sus datos, revocar la autorización y presentar quejas ante la <a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio (SIC)</a>. La entrega de datos opcionales (como empresa en compras individuales) es facultativa. Las solicitudes se atienden directamente por el Responsable del Tratamiento en el correo indicado arriba: consultas en máximo 10 días hábiles (art. 14) y reclamos en máximo 15 días hábiles, prorrogables hasta por 8 días hábiles informando los motivos (art. 15).</p>
        <h2 class="iui-h3">6. Seguridad y conservación</h2>
        <p>Las contraseñas se guardan cifradas (hash con sal), las respuestas de evaluación se califican en el servidor y los datos se conservan mientras dure la relación y el plazo legal aplicable.</p>
        <h2 class="iui-h3">7. Vigencia</h2>
@@ -55,9 +55,9 @@ const PAGES = {
        <h2 class="iui-h3">4. Uso de la cuenta</h2>
        <p>La cuenta es personal. Las preguntas de evaluación y los escenarios son de uso individual; queda prohibido compartirlos, reproducirlos o usar herramientas para automatizar las respuestas.</p>
        <h2 class="iui-h3">5. Precios y pagos</h2>
-       <p>Los precios están en pesos colombianos e incluyen IVA cuando aplique. El pago se realiza en el checkout de Wompi. El acceso se habilita al confirmarse la transacción. Cada curso tiene una vigencia de 12 meses (365 días) contados desde la compra o la asignación; vencido el plazo, el acceso se suspende y puede renovarse.</p>
+       <p>Los precios están en pesos colombianos (COP). El titular es <strong>No Responsable de IVA</strong> (RUT responsabilidad 49). El pago se realiza en el checkout de Wompi. El acceso se habilita al confirmarse la transacción. Cada curso tiene una vigencia de 12 meses (365 días) contados desde la compra o la asignación; vencido el plazo, el acceso se suspende y puede renovarse.</p>
        <h2 class="iui-h3">6. Derecho de retracto y devoluciones</h2>
-       <p>De conformidad con el artículo 47 de la Ley 1480 de 2011 (Estatuto del Consumidor), el comprador podrá ejercer el derecho de retracto dentro de los cinco (5) días hábiles siguientes a la compra, siempre que no haya iniciado la ejecución del curso virtual. Consulte el detalle completo en la <a href="#legal-refunds">Política de Devoluciones</a>.</p>
+       <p>De conformidad con el artículo 47 de la Ley 1480 de 2011 (Estatuto del Consumidor), el comprador podrá ejercer el derecho de retracto dentro de los cinco (5) días hábiles siguientes a la compra, siempre que no haya iniciado la ejecución del curso virtual con su acuerdo previo y expreso. Consulte el detalle completo en la <a href="#legal-refunds">Política de Devoluciones</a>.</p>
        <h2 class="iui-h3">7. Propiedad intelectual</h2>
        <p>Los contenidos son propiedad de ${esc(R.razonSocial)} y se licencian solo para uso personal del comprador.</p>
        <h2 class="iui-h3">8. Ley aplicable y autoridad de protección al consumidor</h2>
@@ -70,7 +70,7 @@ const PAGES = {
       `<h2 class="iui-h3">Alcance formativo</h2>
        <p>Cada curso describe su norma de referencia, su duración y su límite. Un curso de formación teórica no habilita por sí solo a realizar tareas de alto riesgo: en ese caso la empresa debe cerrar la práctica en sitio.</p>
        <h2 class="iui-h3">Devoluciones y retracto (Art. 47 Ley 1480 de 2011)</h2>
-       <p>Conforme al artículo 47 de la Ley 1480 de 2011, usted cuenta con cinco (5) días hábiles desde la fecha de compra para ejercer el derecho de retracto, siempre que el curso no haya sido iniciado (apertura del primer módulo o intento de evaluación). Para solicitarlo, escriba a ${esc(R.correo)} indicando su nombre, documento y referencia de pago. La devolución del dinero se realizará en un plazo máximo de treinta (30) días calendario.</p>
+       <p>Conforme al artículo 47 de la Ley 1480 de 2011, usted cuenta con cinco (5) días hábiles desde la fecha de compra para ejercer el derecho de retracto, siempre que el curso no haya sido iniciado con su acuerdo previo y expreso (apertura del primer módulo o intento de evaluación). Para solicitarlo, escriba a ${esc(R.correo)} indicando su nombre, documento y referencia de pago. La devolución del dinero se realizará en un plazo máximo de treinta (30) días calendario.</p>
        <h2 class="iui-h3">Reversión del pago (Art. 51 Ley 1480 de 2011 y Decreto 587 de 2016)</h2>
        <p>Cuando el pago se realice mediante tarjeta de crédito, débito o cualquier otro instrumento de pago electrónico, podrá solicitar la reversión dentro de los cinco (5) días hábiles siguientes a la fecha en que tuvo noticia de una operación fraudulenta o no solicitada, o en que el servicio no correspondió a lo adquirido o resultó defectuoso. Debe presentar la queja formal a ${esc(R.correo)} (indicando causal, valor e identificación de la transacción) y notificar simultáneamente al emisor de su medio de pago.</p>
        <h2 class="iui-h3">Pagos anulados o rechazados</h2>

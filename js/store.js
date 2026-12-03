@@ -95,6 +95,21 @@ export async function renderStore() {
   const cart = getCart();
   const t = effectiveTotals(cat, cart);
 
+  // Sugerencia inteligente de paquete si el comprador lleva cursos sueltos incluidos en algún paquete
+  let suggestedBundle = null;
+  if (!cart.bundleId && t.ids.length > 0 && Array.isArray(cat.bundles)) {
+    let bestOverlap = 0;
+    for (const b of cat.bundles) {
+      const overlap = t.ids.filter((id) => b.courses.includes(id)).length;
+      if (overlap > bestOverlap) {
+        bestOverlap = overlap;
+        suggestedBundle = b;
+      }
+    }
+  }
+  const sbSubtotal = suggestedBundle ? suggestedBundle.courses.reduce((s, id) => s + (t.titles[id]?.price || 150000), 0) : 0;
+  const sbTotal = suggestedBundle ? Math.round(sbSubtotal * (1 - suggestedBundle.percent / 100)) : 0;
+
   root().innerHTML = `
     <section style="max-width:820px; margin:0 auto;">
       <a href="#catalog" class="iui-small">← Seguir explorando cursos y paquetes</a>
@@ -141,6 +156,15 @@ export async function renderStore() {
             </div>
           </div>
         </div>
+        ${suggestedBundle ? `
+        <div class="sst-upsell-banner" style="margin-top:1rem;">
+          <div>
+            <span class="iui-badge iui-badge-success">Ahorra ${suggestedBundle.percent} % en paquete</span>
+            <strong style="display:block; margin-top:0.35rem;">Llévalo dentro del ${esc(suggestedBundle.name)}</strong>
+            <p class="iui-xs iui-muted" style="margin:0.2rem 0 0;">Incluye ${suggestedBundle.courses.length} cursos completos por <strong>${fmtCOP(sbTotal)}</strong> (en vez de <s>${fmtCOP(sbSubtotal)}</s>).</p>
+          </div>
+          <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-bundle="${esc(suggestedBundle.id)}">Cambiar al paquete →</button>
+        </div>` : ''}
       `}
 
       <a class="sst-co-banner" href="#empresas" style="margin-top:1.25rem;">

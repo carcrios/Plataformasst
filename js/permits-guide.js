@@ -26,7 +26,7 @@ export function renderPermitsGuide(container) {
           </div>
           <div style="padding:0.9rem; border:1px solid var(--iui-border); border-radius:0.625rem; background:var(--iui-surface-alt);">
             <strong>2. Tipo de Tarea Crítica</strong>
-            <p class="iui-xs iui-muted" style="margin:0.35rem 0 0;">Trabajo en caliente, Alturas (riesgo de caída de más de 2 m, Res. 4272 de 2021), Energías peligrosas (LOTO), Izaje de cargas, Espacios confinados o Químicos.</p>
+            <p class="iui-xs iui-muted" style="margin:0.35rem 0 0;">Trabajo en caliente, Alturas (riesgo de caída igual o superior a 2,00 m, Res. 4272 de 2021), Energías peligrosas (LOTO), Izaje de cargas, Espacios confinados o Químicos.</p>
           </div>
           <div style="padding:0.9rem; border:1px solid var(--iui-border); border-radius:0.625rem; background:var(--iui-surface-alt);">
             <strong>3. ATS (Paso → Peligro → Control)</strong>
@@ -34,7 +34,7 @@ export function renderPermitsGuide(container) {
           </div>
           <div style="padding:0.9rem; border:1px solid var(--iui-border); border-radius:0.625rem; background:var(--iui-surface-alt);">
             <strong>4. Verificaciones Críticas en Sitio</strong>
-            <p class="iui-xs iui-muted" style="margin:0.35rem 0 0;">Medición de gases (nunca por encima del 10 % del LEL en el área y 0 % dentro de recipientes o tuberías a intervenir; el criterio exacto lo fija su procedimiento), verificación de energía cero (LOTO), radio de 11 m libre de combustibles, extintor y vigía.</p>
+            <p class="iui-xs iui-muted" style="margin:0.35rem 0 0;">Medición de gases (0 % LEL para trabajo en caliente en el área y dentro de recipientes/tuberías; oxígeno 19,5 % a 23,5 %), verificación de energía cero (LOTO), radio de 11 m libre de combustibles, extintor y vigía.</p>
           </div>
           <div style="padding:0.9rem; border:1px solid var(--iui-border); border-radius:0.625rem; background:var(--iui-surface-alt);">
             <strong>5. Firmas de Autorización en Sitio</strong>

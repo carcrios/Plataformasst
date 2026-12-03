@@ -89,13 +89,13 @@
     padding: 0 11px;
     cursor: pointer;
   }
-  .sst-menu-btn span { display: block; height: 2px; background: var(--iui-text); border-radius: 2px; }
+  .sst-menu-btn .sst-menu-ico span { display: block; height: 2px; background: currentColor; border-radius: 2px; }
   .iui-nav {
     display: none !important;
     position: absolute;
     top: calc(100% + 1px);
-    left: -1rem;
-    right: -1rem;
+    left: 0;
+    right: 0;
     background: var(--iui-surface);
     border-bottom: 1px solid var(--iui-border);
     box-shadow: var(--iui-shadow-lg);
@@ -2937,4 +2937,918 @@
   background: linear-gradient(135deg, #1e293b 0%, #1d4ed8 100%);
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(30, 58, 138, 0.25);
+}
+
+/* ==========================================================================
+   Distribución móvil limpia: pines sin solapar, Recap y controles (v67)
+   ========================================================================== */
+.sst-vid-card.is-playing .sst-vid-bigplay,
+.sst-vid-bigplay[hidden],
+.sst-vid-card.is-playing .sst-vid-play-big,
+.sst-vid-play-big[hidden] {
+  display: none !important;
+}
+
+/* Evita cualquier desbordamiento horizontal en ficha de curso y escenas */
+.sst-info,
+.sst-info > *,
+.sst-iv-card {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.sst-iv-card {
+  overflow-x: hidden;
+}
+
+/* Barra flotante fija del carrito en catálogo para ver la selección en todo momento */
+#catalog-cart-bar .sst-cartbar {
+  position: fixed;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  max-width: 820px;
+  margin: 0 auto;
+  z-index: 55;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.22);
+}
+#catalog-cart-bar .sst-cartbar-actions .iui-btn {
+  white-space: nowrap;
+}
+
+/* Botón WhatsApp compacto que no tapa el hero ni compite con la barra de carrito */
+.sst-wa-float {
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 45;
+  font-size: 0.82rem;
+  padding: 0.55rem 0.95rem;
+}
+body:has(#catalog-cart-bar .sst-cartbar) .sst-wa-float {
+  bottom: 5.5rem;
+}
+body:has(#catalog-cart-bar .sst-cartbar) .iui-main {
+  padding-bottom: 5.5rem;
+}
+
+@media (max-width: 640px) {
+  /* Aprovecha mejor el ancho en celular sin bordes dobles apretados */
+  .iui-container {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  .sst-step-panel {
+    padding: 1rem 0.85rem 5.5rem !important;
+    border-radius: 0.9rem;
+  }
+  .sst-iv-card {
+    padding: 0.9rem 0.85rem !important;
+    border-radius: 0.9rem;
+  }
+  .sst-iv-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+  /* Pines compactos en celular con área táctil amplia invisible (44x44px) */
+  .sst-photo-pin {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    min-height: 26px !important;
+    padding: 0 !important;
+  }
+  .sst-photo-pin::before {
+    content: '';
+    position: absolute;
+    inset: -9px;
+  }
+  .sst-photo-pin-num {
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 0.72rem !important;
+    border-width: 2px !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+  }
+  .sst-photo-pin-ring {
+    inset: -3px !important;
+  }
+  .sst-photo-pin-tip {
+    display: none !important;
+  }
+  /* Barra de botones numerados debajo de la foto: fácil de tocar con el pulgar */
+  .sst-iv-pills {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    max-width: 100%;
+    box-sizing: border-box;
+    gap: 0.45rem;
+    padding: 0.15rem 0.05rem 0.35rem;
+    margin: 0.7rem 0 0.75rem;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sst-iv-pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 0.78rem !important;
+    padding: 0.45rem 0.75rem !important;
+  }
+  .sst-iv-detail {
+    padding: 0.85rem !important;
+  }
+  .sst-iv-detail-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+  }
+
+  /* Recap interactivo más proporcionado y limpio en celular */
+  .sst-vid-card {
+    border-radius: 1rem;
+  }
+  .sst-vid-stage {
+    min-height: 300px !important;
+  }
+  .sst-recap-title {
+    font-size: 1.15rem !important;
+    line-height: 1.25 !important;
+  }
+  .sst-recap-text {
+    font-size: 0.9rem !important;
+    line-height: 1.48 !important;
+  }
+  .sst-vid-bar {
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    padding: 0.65rem 0.75rem !important;
+  }
+  .sst-vid-bar button {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  .sst-read-card {
+    padding: 1rem 0.95rem;
+    font-size: 0.95rem;
+  }
+}
+
+/* ==========================================================================
+   Botón de Menú móvil claro con etiqueta "Menú" y contador de carrito (v69)
+   ========================================================================== */
+@media (max-width: 860px) {
+  .sst-menu-btn {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.45rem !important;
+    width: auto !important;
+    min-width: auto !important;
+    height: 40px !important;
+    padding: 0 0.78rem !important;
+    border: 1.5px solid var(--iui-primary-600) !important;
+    background: var(--iui-primary-50) !important;
+    color: var(--iui-primary-600) !important;
+    border-radius: 999px !important;
+    font-weight: 700;
+    font-size: 0.85rem;
+    position: relative;
+  }
+  .sst-menu-ico {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3.5px;
+    width: 16px;
+    height: 16px;
+  }
+  .sst-menu-ico span {
+    display: block;
+    width: 16px;
+    height: 2px;
+    background: currentColor !important;
+    border-radius: 2px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .menu-open .sst-menu-btn {
+    background: var(--iui-primary-600) !important;
+    color: #ffffff !important;
+  }
+  .menu-open .sst-menu-ico span:nth-child(1) {
+    transform: translateY(5.5px) rotate(45deg);
+  }
+  .menu-open .sst-menu-ico span:nth-child(2) {
+    opacity: 0;
+  }
+  .menu-open .sst-menu-ico span:nth-child(3) {
+    transform: translateY(-5.5px) rotate(-45deg);
+  }
+  .sst-menu-badge {
+    background: var(--sst-amber);
+    color: #1f1300;
+    font-size: 0.7rem;
+    font-weight: 800;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.28rem;
+    border-radius: 999px;
+    display: inline-grid;
+    place-items: center;
+  }
+  .sst-menu-badge[hidden] {
+    display: none !important;
+  }
+  .menu-open .iui-nav {
+    gap: 0.25rem;
+    padding: 0.75rem 1rem 1.1rem !important;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16) !important;
+  }
+  .menu-open .iui-nav .iui-nav-link {
+    justify-content: space-between;
+    border-bottom: 1px solid var(--iui-border);
+    border-radius: 0.5rem;
+  }
+  .menu-open .iui-nav .iui-nav-link::after {
+    content: '›';
+    font-size: 1.1rem;
+    opacity: 0.5;
+  }
+  .menu-open .iui-nav .iui-btn {
+    margin-top: 0.55rem;
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Modo Oscuro profesional, Hero CTA alineados y cero colisiones (v72)
+   ========================================================================== */
+.sst-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.sst-hero-cta .sst-btn-lg {
+  padding: 0.72rem 1.05rem;
+  font-size: 0.94rem;
+}
+
+/* Evita que la barra flotante del carrito o WhatsApp tapen precios o el footer */
+body:has(#catalog-cart-bar .sst-cartbar) .iui-footer {
+  padding-bottom: 6.2rem;
+}
+
+/* Tokens semánticos y pulido completo de Modo Oscuro */
+[data-theme="dark"] {
+  --iui-primary-50: rgba(59, 130, 246, 0.16);
+  --iui-primary-600: #93c5fd;
+  --iui-success-50: rgba(34, 197, 94, 0.14);
+  --iui-danger-50: rgba(239, 68, 68, 0.14);
+}
+[data-theme="dark"] .iui-nav-link.active {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.34);
+}
+[data-theme="dark"] .sst-brand-logo-wrap {
+  background: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.35);
+}
+[data-theme="dark"] .sst-menu-btn {
+  background: rgba(59, 130, 246, 0.18) !important;
+  border-color: rgba(147, 197, 253, 0.55) !important;
+  color: #93c5fd !important;
+}
+[data-theme="dark"] .menu-open .sst-menu-btn {
+  background: #2563eb !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
+[data-theme="dark"] .sst-eyebrow,
+[data-theme="dark"] .sst-iv-badge,
+[data-theme="dark"] .iui-badge-primary {
+  background: rgba(59, 130, 246, 0.16) !important;
+  color: #93c5fd !important;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+[data-theme="dark"] .iui-badge-success {
+  background: rgba(34, 197, 94, 0.16) !important;
+  color: #86efac !important;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+[data-theme="dark"] .iui-badge-warning {
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #fcd34d !important;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+[data-theme="dark"] .sst-iv-counter,
+[data-theme="dark"] .iui-badge-neutral {
+  background: rgba(148, 163, 184, 0.14) !important;
+  color: #cbd5e1 !important;
+}
+[data-theme="dark"] .sst-metric-chip,
+[data-theme="dark"] .sst-syl-card,
+[data-theme="dark"] .sst-case-pane {
+  background: #162032;
+  border-color: #2a3952;
+}
+[data-theme="dark"] .sst-syl-num {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+}
+[data-theme="dark"] .sst-iv-pill {
+  background: #1e293b;
+  color: #cbd5e1;
+  border-color: #334155;
+}
+[data-theme="dark"] .sst-iv-pill.active {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #3b82f6;
+}
+[data-theme="dark"] .sst-iv-risk {
+  background: rgba(239, 68, 68, 0.13);
+  border-color: rgba(239, 68, 68, 0.32);
+  color: #fecaca;
+}
+[data-theme="dark"] .sst-iv-ctrl {
+  background: rgba(34, 197, 94, 0.13);
+  border-color: rgba(34, 197, 94, 0.32);
+  color: #bbf7d0;
+}
+[data-theme="dark"] .sst-ps-choice:hover {
+  background: rgba(59, 130, 246, 0.18) !important;
+  border-color: #60a5fa !important;
+  color: #f8fafc !important;
+}
+[data-theme="dark"] .sst-btn-empresas {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  border-color: #fbbf24;
+  color: #ffffff !important;
+}
+[data-theme="dark"] .sst-buy .iui-btn-secondary {
+  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  color: #f8fafc;
+}
+[data-theme="dark"] .sst-buy .iui-btn-secondary:hover {
+  background: rgba(148, 163, 184, 0.14);
+}
+[data-theme="dark"] .sst-hero-visual {
+  background: radial-gradient(ellipse 75% 75% at 50% 50%, rgba(248, 250, 252, 0.96) 0%, rgba(226, 232, 240, 0.92) 72%, rgba(15, 23, 42, 0) 100%);
+  border-radius: 1.5rem;
+  padding: 0.75rem 0.75rem 0;
+}
+[data-theme="dark"] .sst-hero-cutout {
+  mix-blend-mode: multiply;
+  border-radius: 1rem;
+  -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
+}
+
+/* ==========================================================================
+   Carruseles horizontales por tema estilo Netflix / Platzi (v73)
+   ========================================================================== */
+.sst-shelves {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.sst-shelf {
+  min-width: 0;
+  max-width: 100%;
+}
+.sst-shelf[hidden] {
+  display: none !important;
+}
+.sst-shelf-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+.sst-shelf-title {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--iui-text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.sst-shelf-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: var(--iui-primary-50);
+  color: var(--iui-primary-600);
+}
+.sst-shelf-sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.84rem;
+  color: var(--iui-text-secondary);
+}
+.sst-shelf-arrows {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+.sst-shelf-arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--iui-border);
+  background: var(--iui-surface);
+  color: var(--iui-text);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.sst-shelf-arrow:hover {
+  background: var(--iui-primary-50);
+  border-color: var(--iui-primary-600);
+  color: var(--iui-primary-600);
+  transform: translateY(-1px);
+}
+.sst-carousel {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 0.25rem;
+  padding: 0.25rem 0.2rem 0.85rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+.sst-carousel::-webkit-scrollbar {
+  height: 6px;
+}
+.sst-carousel::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 999px;
+}
+.sst-carousel .sst-course {
+  flex: 0 0 305px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+}
+.sst-carousel .sst-course-body {
+  flex: 1;
+}
+.sst-carousel .sst-course-foot {
+  margin-top: auto;
+}
+
+@media (max-width: 640px) {
+  .sst-shelf-arrows {
+    display: none;
+  }
+  .sst-shelf-title {
+    font-size: 1.05rem;
+  }
+  .sst-carousel {
+    gap: 0.75rem;
+    padding-right: 1.25rem;
+  }
+  .sst-carousel .sst-course {
+    flex: 0 0 82vw;
+    max-width: 310px;
+  }
+}
+
+/* ==========================================================================
+   Pestañas limpias por categoría (estilo Coursera / Udemy) (v75)
+   ========================================================================== */
+.sst-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--iui-border);
+}
+.sst-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--iui-border);
+  background: var(--iui-surface);
+  color: var(--iui-text-secondary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.sst-tab span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  background: var(--iui-surface-alt);
+  color: var(--iui-text-secondary);
+}
+.sst-tab:hover {
+  border-color: var(--iui-primary-600);
+  color: var(--iui-primary-600);
+}
+.sst-tab.active {
+  background: var(--iui-primary-600);
+  border-color: var(--iui-primary-600);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+}
+.sst-tab.active span {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+[data-theme="dark"] .sst-tab {
+  background: #162032;
+  border-color: #2a3952;
+  color: #cbd5e1;
+}
+[data-theme="dark"] .sst-tab span {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+}
+[data-theme="dark"] .sst-tab.active {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+@media (max-width: 640px) {
+  .sst-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.6rem;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sst-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 0.5rem 0.82rem;
+    font-size: 0.82rem;
+  }
+}
+
+/* Íconos SVG profesionales uniformes en botones, pestañas y controles (v79) */
+.sst-ico {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: -0.18em;
+}
+.sst-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sst-listen,
+.sst-mic {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* ==========================================================================
+   Recomendaciones de ruta SST, upsell de paquetes y calificación 5 estrellas (v80)
+   ========================================================================== */
+.sst-upsell-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1.05rem 1.2rem;
+  border-radius: 0.9rem;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.07) 0%, rgba(22, 163, 74, 0.08) 100%);
+  border: 1.5px solid rgba(22, 163, 74, 0.35);
+}
+[data-theme="dark"] .sst-upsell-banner {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.16) 0%, rgba(22, 163, 74, 0.14) 100%);
+  border-color: rgba(74, 222, 128, 0.35);
+}
+.sst-feedback-box {
+  margin-top: 1.5rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--iui-border);
+  background: var(--iui-surface-alt);
+}
+.sst-feedback-box h3,
+.sst-next-route h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1rem;
+  color: var(--iui-text);
+}
+.sst-stars {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+.sst-star-btn {
+  background: transparent;
+  border: 0;
+  padding: 0.2rem;
+  cursor: pointer;
+  color: #94a3b8;
+  transition: transform 0.12s ease, color 0.12s ease;
+}
+.sst-star-btn.active {
+  color: #f59e0b;
+}
+.sst-star-btn.active svg {
+  fill: #f59e0b;
+}
+.sst-star-btn:hover {
+  transform: scale(1.12);
+}
+.sst-next-route {
+  margin-top: 1.35rem;
+}
+.sst-next-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+.sst-next-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.8rem;
+  border: 1px solid var(--iui-border);
+  background: var(--iui-surface);
+  text-decoration: none;
+  color: var(--iui-text);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.sst-next-card:hover {
+  border-color: var(--iui-primary-600);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Bloque de autoridad + captura B2B, reseñas verificadas y rutas de cargo (v81)
+   ========================================================================== */
+.sst-auth-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+.sst-auth-trainer,
+.sst-auth-lead {
+  background: var(--iui-surface);
+  border: 1px solid var(--iui-border);
+  border-radius: 1rem;
+  padding: 1.35rem 1.4rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+.sst-auth-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.sst-lead-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.sst-lead-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+.sst-reviews-grid,
+.sst-routes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.85rem;
+}
+.sst-review-card {
+  background: var(--iui-surface);
+  border: 1px solid var(--iui-border);
+  border-radius: 0.85rem;
+  padding: 1rem 1.1rem;
+}
+.sst-review-stars {
+  color: #f59e0b;
+  letter-spacing: 0.08em;
+  font-size: 0.95rem;
+}
+.sst-route-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+[data-theme="dark"] .sst-auth-trainer,
+[data-theme="dark"] .sst-auth-lead,
+[data-theme="dark"] .sst-review-card {
+  background: #162032;
+  border-color: #2a3952;
+}
+@media (max-width: 820px) {
+  .sst-auth-grid,
+  .sst-lead-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Nuevos juegos interactivos: Conecta Parejas + Rol Inspector SST (v82)
+   ========================================================================== */
+.sst-match-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+}
+.sst-match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.sst-match-col-lbl {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--iui-text-secondary);
+}
+.sst-match-item {
+  text-align: left;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.7rem;
+  border: 1.5px solid var(--iui-border);
+  background: var(--iui-surface);
+  color: var(--iui-text);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+.sst-match-item:hover:not(:disabled) {
+  border-color: var(--iui-primary-600);
+}
+.sst-match-item.selected {
+  border-color: #2563eb;
+  background: var(--iui-primary-50);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+.sst-match-item.matched {
+  border-color: #16a34a;
+  background: var(--iui-success-50);
+  color: var(--iui-text);
+  opacity: 0.9;
+  cursor: default;
+}
+.sst-match-item.wrong {
+  border-color: #dc2626;
+  background: var(--iui-danger-50);
+}
+.sst-insp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.sst-insp-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.7rem;
+  border: 1.5px solid var(--iui-border);
+  background: var(--iui-surface);
+  color: var(--iui-text);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.sst-insp-item input {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+.sst-insp-item.ok {
+  border-color: #16a34a;
+  background: var(--iui-success-50);
+}
+.sst-insp-item.bad {
+  border-color: #dc2626;
+  background: var(--iui-danger-50);
+}
+[data-theme="dark"] .sst-match-item,
+[data-theme="dark"] .sst-insp-item {
+  background: #162032;
+  border-color: #2a3952;
+  color: #f1f5f9;
+}
+@media (max-width: 640px) {
+  .sst-match-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Simulador Visual de Armado de Andamios — 4 situaciones (v84)
+   ========================================================================== */
+.sst-scaf-top {
+  margin-top: 0.75rem;
+}
+.sst-scaf-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 0.85rem;
+  align-items: start;
+}
+.sst-scaf-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.sst-scaf-svg {
+  width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  border: 1px solid var(--iui-border);
+  background: #f8fafc;
+  display: block;
+}
+.sst-scaf-verdict {
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.7rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  border: 1.5px solid transparent;
+}
+.sst-scaf-verdict.bad {
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.35);
+  color: var(--iui-text);
+}
+.sst-scaf-verdict.ok {
+  background: rgba(22, 163, 74, 0.12);
+  border-color: rgba(22, 163, 74, 0.45);
+  color: var(--iui-text);
+}
+.sst-scaf-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.sst-scaf-chk {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--iui-border);
+  background: var(--iui-surface);
+  cursor: pointer;
+  font-size: 0.83rem;
+  line-height: 1.35;
+}
+.sst-scaf-chk[hidden] {
+  display: none !important;
+}
+.sst-scaf-chk input {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+.sst-scaf-chk strong {
+  display: block;
+  color: var(--iui-text);
+}
+.sst-scaf-chk small {
+  display: block;
+  color: var(--iui-text-secondary);
+  margin-top: 0.12rem;
+}
+[data-theme="dark"] .sst-scaf-chk {
+  background: #162032;
+  border-color: #2a3952;
+}
+@media (max-width: 760px) {
+  .sst-scaf-layout {
+    grid-template-columns: 1fr;
+  }
 }

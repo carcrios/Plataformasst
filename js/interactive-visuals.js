@@ -547,12 +547,24 @@ export const COURSE_SCENES = {
   },
   'primeros-auxilios-svb': {
     title: 'Atención segura ante un colapso súbito en planta',
+    subtitle: 'Toca cada punto numerado para revisar las 4 acciones críticas de primeros auxilios y soporte vital básico.',
     theme: 'mgmt',
     hotspots: [
       { x: 110, y: 120, label: '1. Seguridad de la escena', risk: 'Acercarse sin evaluar peligros eléctricos, químicos o de tráfico genera una segunda víctima.', control: 'Verificar escena segura, usar guantes de nitrilo y activar el SEM (123) y el DEA.' },
       { x: 245, y: 155, label: '2. Compresiones RCP (30:2)', risk: 'Retrasar compresiones o comprimir superficialmente reduce drásticamente la supervivencia.', control: 'Comprimir en el centro del pecho a 100–120/min, 5–6 cm de profundidad, permitiendo expansión total.' },
       { x: 380, y: 125, label: '3. Desfibrilador (DEA)', risk: 'No usar el DEA disponible o tocar al paciente durante el análisis/descarga.', control: 'Encender el DEA, colocar parches en pecho seco, seguir indicaciones de voz y despejar antes de descargar.' },
       { x: 500, y: 155, label: '4. Control de hemorragias', risk: 'Un sangrado arterial masivo puede causar shock hipovolémico en pocos minutos.', control: 'Presión directa firme con apósito limpio; en hemorragia exsanguinante de extremidad, torniquete certificado.' }
+    ]
+  },
+  'brigada-emergencias': {
+    title: 'Respuesta coordinada de la Brigada de Emergencias',
+    subtitle: 'Toca cada punto numerado para revisar los 4 pasos clave de evacuación, control de conatos y conteo en punto de encuentro.',
+    theme: 'fire',
+    hotspots: [
+      { x: 110, y: 115, label: '1. Alarma y activación', risk: 'Retrasar la alarma o evacuar sin orden genera pánico y atrapamientos.', control: 'Activar la alarma, notificar al coordinador de emergencias y activar el MEDEVAC (123 / Bomberos).' },
+      { x: 250, y: 150, label: '2. Rutas y barrido de área', risk: 'Dejar visitantes o trabajadores rezagados en baños, cuartos técnicos o bodegas.', control: 'Guiar por rutas despejadas sin correr ni devolverse, verificando áreas cerradas y apoyando a personas con movilidad reducida.' },
+      { x: 385, y: 120, label: '3. Control inicial de conatos', risk: 'Intentar atacar un incendio declarado con un extintor portátil pone en riesgo mortal al brigadista.', control: 'Solo atacar conatos incipientes con el extintor adecuado, siempre con la salida a la espalda y sin humo denso.' },
+      { x: 500, y: 155, label: '4. Punto de encuentro y conteo', risk: 'No confirmar si falta alguien impide entregar información vital a los bomberos.', control: 'Realizar conteo contra listado de asistencia/visitantes y reportar novedades al comandante del incidente.' }
     ]
   }
 };
@@ -568,7 +580,7 @@ const SCENE_PHOTOS = {
 
 const COURSE_CARD_PHOTOS = {
   'loto-bloqueo': './img/scenes/scene-loto.jpg',
-  'loto-operarios': './img/scenes/scene-loto.jpg',
+  'loto-operarios': './img/scenes/course-loto-operarios.jpg',
   'trabajo-caliente': './img/scenes/scene-fire.jpg',
   'sustancias-quimicas': './img/scenes/scene-chem.jpg',
   'riesgo-electrico-no-electricistas': './img/scenes/course-elec.jpg',
@@ -579,12 +591,13 @@ const COURSE_CARD_PHOTOS = {
   'observador-fuego': './img/scenes/scene-fire.jpg',
   'seguridad-soldadura-corte': './img/scenes/course-soldadura.jpg',
   'mecanica-basica': './img/scenes/course-mecanica.jpg',
-  'aislamiento-energias-avanzado': './img/scenes/scene-loto.jpg',
+  'aislamiento-energias-avanzado': './img/scenes/course-aislamiento-avanzado.jpg',
   andamiero: './img/scenes/course-andamio.jpg',
   'manejo-amoniaco': './img/scenes/course-amoniaco.jpg',
   'manipulacion-alimentos': './img/scenes/course-alimentos.jpg',
   'comite-convivencia-laboral': './img/scenes/course-convivencia.jpg',
   'primeros-auxilios-svb': './img/scenes/course-svb.jpg',
+  'brigada-emergencias': './img/scenes/course-brigada.jpg',
 };
 
 export function coursePhoto(courseId) {
@@ -742,14 +755,14 @@ export function renderCourseScene(courseId) {
         }).join('')}
       </div>
 
-      <div class="sst-iv-detail" data-iv-detail aria-live="polite">
-        ${hotspotDetailHtml(first, 0, hotspots.length)}
-      </div>
-
       <div class="sst-iv-pills" role="tablist" aria-label="Puntos de la escena">
         ${hotspots.map((h, i) => `
           <button type="button" class="sst-iv-pill ${i === 0 ? 'active' : ''}" data-iv-pin="${i}">${esc(h.label)}</button>
         `).join('')}
+      </div>
+
+      <div class="sst-iv-detail" data-iv-detail aria-live="polite">
+        ${hotspotDetailHtml(first, 0, hotspots.length)}
       </div>
     </section>`;
 }
@@ -762,7 +775,7 @@ function hotspotDetailHtml(h, idx, total) {
     </div>
     <div class="sst-iv-grid">
       <div class="sst-iv-box sst-iv-risk">
-        <span>⚠ Qué puede fallar</span>
+        <span><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Qué puede fallar</span>
         <p>${esc(h.risk)}</p>
       </div>
       <div class="sst-iv-box sst-iv-ctrl">
@@ -972,6 +985,8 @@ export function bindInteractiveVisuals(scope) {
   bindFlashcards(scope);
   bindExtraGames(scope);
   bindProblemSolutions(scope);
+  bindMatchGames(scope);
+  bindInspectorGames(scope);
   bindMobileInteractivity();
   scope?.querySelectorAll('[data-commit-select]').forEach((sel) => {
     const key = 'sst_commit_' + sel.dataset.course;
@@ -1079,19 +1094,21 @@ const SIM_BY_COURSE = {
   'observador-fuego': 'lel',
   'seguridad-soldadura-corte': 'lel',
   'aparejador-cargas': 'sling',
-  'almacenamiento-apilamiento-cargas': 'sling',
+  'almacenamiento-apilamiento-cargas': 'bodega',
   'loto-bloqueo': 'loto',
   'loto-operarios': 'loto',
   'aislamiento-energias-avanzado': 'loto',
   'riesgo-electrico-no-electricistas': 'elec',
   'herramientas-electricas': 'inspect',
-  'mecanica-basica': 'inspect',
+  'mecanica-basica': 'mecanica',
   'manipulacion-alimentos': 'temp',
   'sustancias-quimicas': 'sga',
   'manejo-amoniaco': 'nh3',
   andamiero: 'scaffold',
   copasst: 'mgmt',
-  'comite-convivencia-laboral': 'mgmt'
+  'comite-convivencia-laboral': 'mgmt',
+  'primeros-auxilios-svb': 'svb',
+  'brigada-emergencias': 'brigada'
 };
 
 export function renderCourseSimulator(courseId) {
@@ -1295,6 +1312,162 @@ export function renderCourseSimulator(courseId) {
       </section>`;
   }
 
+  if (type === 'scaffold') {
+    const scenarios = [
+      {
+        id: 'blando',
+        label: '1. Terreno blando exterior (6 m de altura)',
+        desc: 'Armado de andamio tubular de 3 cuerpos sobre suelo no pavimentado. Selecciona todos los elementos obligatorios antes de autorizar la Tarjeta Verde.',
+        required: ['base', 'diag', 'anchor', 'guard', 'ladder'],
+        extraHint: 'En terreno blando, sin durmientes ni placas base una pata se hunde y vuelca toda la estructura.'
+      },
+      {
+        id: 'viento',
+        label: '2. Andamio cubierto con lona o malla en zona de viento',
+        desc: 'La lona actúa como una vela y multiplica la fuerza del viento sobre la estructura. Configura los controles exigidos.',
+        required: ['base', 'diag', 'anchor', 'guard', 'ladder', 'wind'],
+        extraHint: 'Cubrir con lona exige reforzar anclajes según fabricante y suspender trabajo con viento fuerte o tormenta.'
+      },
+      {
+        id: 'movil',
+        label: '3. Andamio móvil (sobre ruedas) en bodega',
+        desc: 'Trabajo de mantenimiento en piso firme a 4 m de altura usando andamio rodante.',
+        required: ['brakes', 'diag', 'guard', 'ladder'],
+        extraHint: 'En andamio móvil: frenos bloqueados en las 4 ruedas, piso nivelado y nunca mover con personas o herramientas arriba.'
+      },
+      {
+        id: 'electrico',
+        label: '4. Armado cerca de líneas eléctricas energizadas',
+        desc: 'Armado de andamio metálico a 5 m de fachada con red eléctrica cercana.',
+        required: ['base', 'diag', 'anchor', 'guard', 'ladder', 'elec'],
+        extraHint: 'Antes de armar cerca de líneas energizadas se exige distancia segura RETIE o desenergización y permiso de trabajo.'
+      }
+    ];
+    const parts = [
+      { key: 'base', name: 'Durmientes y placas base niveladas', risk: 'Hundimiento y volcamiento por terreno blando.' },
+      { key: 'brakes', name: 'Frenos bloqueados en las 4 ruedas (sin mover con gente)', risk: 'Desplazamiento súbito y caída del trabajador.' },
+      { key: 'diag', name: 'Diagonales / crucetas completas en todos los cuerpos', risk: 'Deformación lateral y colapso estructural.' },
+      { key: 'anchor', name: 'Anclajes firmes a columnas/vigas estructurales', risk: 'Volcamiento por esbeltez o empuje lateral.' },
+      { key: 'guard', name: 'Plataformas completas, barandas (sup./int.) y rodapié', risk: 'Caída de personas (≥ 2,00 m) y caída de herramientas.' },
+      { key: 'ladder', name: 'Escalera interna o integrada (nunca subir por crucetas)', risk: 'Caída libre durante el ascenso o descenso.' },
+      { key: 'wind', name: 'Anclajes reforzados para lona + control de viento/clima', risk: 'Efecto vela que arranca el andamio de la fachada.' },
+      { key: 'elec', name: 'Distancia segura RETIE / desenergización + permiso Alturas', risk: 'Arco eléctrico o electrocución al manipular tubos metálicos.' }
+    ];
+    return `
+      <section class="sst-iv-card sst-sim-card" data-sim="scaffold" data-course="${esc(courseId)}" style="--iv-accent:#d97706;--iv-soft:#fef3c7;--iv-dark:#78350f;">
+        <div class="sst-iv-head">
+          <div>
+            <span class="sst-iv-badge">Simulador interactivo · 4 situaciones de obra</span>
+            <h3 class="sst-iv-title">Simulador de Armado Seguro de Andamios</h3>
+            <p class="sst-iv-sub">Elige una situación real, instala visualmente los componentes de seguridad y verifica si el andamio merece <strong>Tarjeta Verde</strong> o <strong>Tarjeta Roja</strong>.</p>
+          </div>
+          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Dominado' : '0 / 4 situaciones'}</span>
+        </div>
+
+        <div class="sst-scaf-top">
+          <label class="iui-label" style="margin:0 0 0.35rem; display:block;">Situación de trabajo:</label>
+          <select class="iui-select" data-scaf-scene>
+            ${scenarios.map((s) => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('')}
+          </select>
+          <p class="iui-xs iui-muted" data-scaf-desc style="margin:0.45rem 0 0;">${esc(scenarios[0].desc)}</p>
+        </div>
+
+        <div class="sst-scaf-layout">
+          <div class="sst-scaf-stage">
+            <svg viewBox="0 0 360 240" class="sst-scaf-svg" role="img" aria-label="Diagrama vivo del armado de andamio">
+              <!-- Fondo cielo/suelo -->
+              <rect x="0" y="0" width="360" height="202" fill="#f8fafc" />
+              <rect x="0" y="202" width="360" height="38" fill="#cbd5e1" />
+              <!-- Pared/Estructura derecha -->
+              <rect x="275" y="18" width="68" height="184" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2" />
+              <!-- Líneas eléctricas (solo visibles en escenario eléctrico) -->
+              <g data-svg-elec-hazard style="display:none;">
+                <line x1="20" y1="36" x2="120" y2="36" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6 4" />
+                <text x="20" y="28" fill="#dc2626" font-size="10" font-weight="700">LÍNEA ENERGIZADA (RETIE)</text>
+              </g>
+              <!-- Viento (solo visible en escenario viento) -->
+              <g data-svg-wind-hazard style="display:none;">
+                <path d="M18 74 Q48 64 78 74 M18 92 Q54 82 86 92" stroke="#0284c7" stroke-width="2.5" fill="none" stroke-linecap="round" />
+                <text x="18" y="60" fill="#0284c7" font-size="10" font-weight="700">VIENTO + LONA</text>
+              </g>
+              <!-- Durmientes y placas base -->
+              <g data-svg-part="base" style="opacity:0.15;">
+                <rect x="108" y="196" width="36" height="8" rx="2" fill="#92400e" />
+                <rect x="216" y="196" width="36" height="8" rx="2" fill="#92400e" />
+                <rect x="118" y="190" width="16" height="6" fill="#475569" />
+                <rect x="226" y="190" width="16" height="6" fill="#475569" />
+              </g>
+              <!-- Ruedas con freno (escenario móvil) -->
+              <g data-svg-part="brakes" style="display:none; opacity:0.2;">
+                <circle cx="126" cy="197" r="7" fill="#1e293b" />
+                <circle cx="234" cy="197" r="7" fill="#1e293b" />
+                <rect x="115" y="192" width="6" height="5" fill="#16a34a" />
+                <rect x="223" y="192" width="6" height="5" fill="#16a34a" />
+              </g>
+              <!-- Parales verticales y horizontales base -->
+              <line x1="126" y1="68" x2="126" y2="192" stroke="#334155" stroke-width="5" />
+              <line x1="234" y1="68" x2="234" y2="192" stroke="#334155" stroke-width="5" />
+              <line x1="126" y1="132" x2="234" y2="132" stroke="#475569" stroke-width="4" />
+              <line x1="126" y1="186" x2="234" y2="186" stroke="#475569" stroke-width="4" />
+              <!-- Diagonales / Crucetas -->
+              <g data-svg-part="diag" style="opacity:0.12;">
+                <line x1="126" y1="132" x2="234" y2="186" stroke="#2563eb" stroke-width="3" />
+                <line x1="234" y1="132" x2="126" y2="186" stroke="#2563eb" stroke-width="3" />
+                <line x1="126" y1="76" x2="234" y2="132" stroke="#2563eb" stroke-width="3" />
+                <line x1="234" y1="76" x2="126" y2="132" stroke="#2563eb" stroke-width="3" />
+              </g>
+              <!-- Anclajes a pared -->
+              <g data-svg-part="anchor" style="opacity:0.12;">
+                <line x1="234" y1="86" x2="275" y2="86" stroke="#0f766e" stroke-width="4" />
+                <circle cx="275" cy="86" r="4.5" fill="#0f766e" />
+                <line x1="234" y1="146" x2="275" y2="146" stroke="#0f766e" stroke-width="4" />
+                <circle cx="275" cy="146" r="4.5" fill="#0f766e" />
+              </g>
+              <!-- Plataforma, barandas y rodapié -->
+              <g data-svg-part="guard" style="opacity:0.15;">
+                <rect x="122" y="72" width="116" height="8" rx="2" fill="#475569" />
+                <rect x="124" y="64" width="112" height="8" fill="#f59e0b" />
+                <line x1="126" y1="36" x2="126" y2="72" stroke="#334155" stroke-width="4" />
+                <line x1="234" y1="36" x2="234" y2="72" stroke="#334155" stroke-width="4" />
+                <line x1="126" y1="38" x2="234" y2="38" stroke="#16a34a" stroke-width="3.5" />
+                <line x1="126" y1="52" x2="234" y2="52" stroke="#16a34a" stroke-width="3" />
+              </g>
+              <!-- Escalera interna -->
+              <g data-svg-part="ladder" style="opacity:0.12;">
+                <line x1="152" y1="76" x2="152" y2="190" stroke="#ea580c" stroke-width="3" />
+                <line x1="172" y1="76" x2="172" y2="190" stroke="#ea580c" stroke-width="3" />
+                <line x1="152" y1="95" x2="172" y2="95" stroke="#ea580c" stroke-width="2.5" />
+                <line x1="152" y1="115" x2="172" y2="115" stroke="#ea580c" stroke-width="2.5" />
+                <line x1="152" y1="135" x2="172" y2="135" stroke="#ea580c" stroke-width="2.5" />
+                <line x1="152" y1="155" x2="172" y2="155" stroke="#ea580c" stroke-width="2.5" />
+                <line x1="152" y1="175" x2="172" y2="175" stroke="#ea580c" stroke-width="2.5" />
+              </g>
+              <!-- Tarjeta de estado (ROJA / VERDE) -->
+              <g data-svg-tag>
+                <rect x="285" y="130" width="50" height="60" rx="5" fill="#dc2626" data-svg-tag-bg />
+                <text x="310" y="152" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" data-svg-tag-l1>TARJETA</text>
+                <text x="310" y="165" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800" data-svg-tag-l2>ROJA</text>
+                <text x="310" y="179" text-anchor="middle" fill="#ffffff" font-size="7.5" data-svg-tag-l3>NO USAR</text>
+              </g>
+            </svg>
+            <div class="sst-scaf-verdict bad" data-scaf-verdict aria-live="polite">
+              <strong>TARJETA ROJA — NO USAR:</strong> Instala los componentes críticos de esta situación para habilitar el andamio.
+            </div>
+          </div>
+
+          <div class="sst-scaf-controls" data-scaf-controls>
+            <span class="sst-match-col-lbl" style="margin-bottom:0.35rem; display:block;">Instala los controles de seguridad:</span>
+            ${parts.map((p) => `
+              <label class="sst-scaf-chk" data-scaf-row="${esc(p.key)}">
+                <input type="checkbox" value="${esc(p.key)}" />
+                <span><strong>${esc(p.name)}</strong><small>Sin esto: ${esc(p.risk)}</small></span>
+              </label>`).join('')}
+          </div>
+        </div>
+        <script type="application/json" data-scaf-data>${JSON.stringify(scenarios).replace(/</g, '\\u003c')}</script>
+      </section>`;
+  }
+
   // Simulador interactivo de secuencia paso a paso (mezclado para activar memoria real / Active Recall)
   const sequences = {
     loto: {
@@ -1316,6 +1489,26 @@ export function renderCourseSimulator(courseId) {
       title: 'Simulador de Gestión Efectiva del Comité',
       sub: 'Los pasos están mezclados: ordénalos para cerrar un caso o hallazgo con trazabilidad.',
       steps: ['Recibir o identificar con reserva y rigor', 'Analizar causas o escuchar con imparcialidad', 'Acordar plan de acción con responsables', 'Hacer seguimiento en acta hasta el cierre']
+    },
+    svb: {
+      title: 'Simulador de Cadena de Supervivencia (SVB / RCP + DEA)',
+      sub: 'Los pasos están mezclados: ordénalos correctamente ante un trabajador que se desploma en planta.',
+      steps: ['Verificar escena segura y bioseguridad (guantes)', 'Comprobar respuesta y respiración normal (5–10 s)', 'Activar 123 y solicitar el DEA de inmediato', 'Iniciar compresiones RCP (100–120/min, 5–6 cm)', 'Encender DEA, pegar parches y reanudar RCP']
+    },
+    brigada: {
+      title: 'Simulador de Respuesta de Brigada y Evacuación',
+      sub: 'Los pasos están mezclados: ordénalos para liderar una evacuación segura sin rezagados.',
+      steps: ['Activar alarma y notificar al Coordinador / 123', 'Guiar evacuación sin correr ni usar ascensores', 'Hacer barrido de áreas cerradas y apoyar vulnerables', 'Realizar conteo en punto de encuentro', 'Reportar novedades y entregar mando a Bomberos']
+    },
+    bodega: {
+      title: 'Simulador de Almacenamiento Seguro en Bodega',
+      sub: 'Los pasos están mezclados: ordénalos para estibar cargas sin colapsos ni pasillos bloqueados.',
+      steps: ['Verificar capacidad máxima señalizada del rack', 'Ubicar las cargas más pesadas en los niveles inferiores', 'Revisar que las estibas estén sanas y bien centradas', 'Mantener pasillos, extintores y rociadores despejados']
+    },
+    mecanica: {
+      title: 'Simulador de Intervención Mecánica Segura',
+      sub: 'Los pasos están mezclados: ordénalos para prevenir atrapamientos en partes móviles.',
+      steps: ['Apagar, aislar y bloquear la energía del equipo (LOTO)', 'Confirmar detención total de ejes, bandas y poleas', 'Usar la herramienta adecuada sin mangas ni guantes sueltos', 'Reinstalar todas las guardas antes de retirar el bloqueo']
     }
   };
   const seq = sequences[type] || sequences.loto;
@@ -1411,7 +1604,7 @@ export function bindSimulators(scope) {
           : 'DETENER DE INMEDIATO (≥ 10 % LEL) — Riesgo de explosión. Suspender permiso y evacuar.';
       } else {
         meter.classList.add('warn');
-        status.textContent = 'ADVERTENCIA (1–9 % LEL) — Identificar fuente de vapores, ventilar y confirmar criterio del permiso.';
+        status.textContent = 'PROHIBIDO PARA TRABAJO EN CALIENTE (1–9 % LEL) — Hay vapores inflamables: localizar la fuente, ventilar y medir hasta lograr 0 % LEL.';
       }
       if (interacted) {
         setMastery(courseId, 'sim');
@@ -1607,6 +1800,85 @@ export function bindSimulators(scope) {
     });
   });
 
+  // 7b. Simulador visual de armado de andamios (4 situaciones)
+  scope.querySelectorAll('[data-sim="scaffold"]').forEach((card) => {
+    if (card.dataset.simBound) return;
+    card.dataset.simBound = '1';
+    const courseId = card.dataset.course;
+    const dataEl = card.querySelector('[data-scaf-data]');
+    if (!dataEl) return;
+    let scenarios = [];
+    try { scenarios = JSON.parse(dataEl.textContent || '[]'); } catch { return; }
+    const sel = card.querySelector('[data-scaf-scene]');
+    const descEl = card.querySelector('[data-scaf-desc]');
+    const verdict = card.querySelector('[data-scaf-verdict]');
+    const badge = card.querySelector('[data-sim-badge]');
+    const tagBg = card.querySelector('[data-svg-tag-bg]');
+    const tagL2 = card.querySelector('[data-svg-tag-l2]');
+    const tagL3 = card.querySelector('[data-svg-tag-l3]');
+    const solvedScenes = new Set();
+
+    const currentScene = () => scenarios.find((s) => s.id === sel.value) || scenarios[0];
+
+    const refresh = () => {
+      const sc = currentScene();
+      if (descEl) descEl.textContent = sc.desc;
+      const isMovil = sc.id === 'movil';
+      card.querySelector('[data-svg-elec-hazard]').style.display = sc.id === 'electrico' ? '' : 'none';
+      card.querySelector('[data-svg-wind-hazard]').style.display = sc.id === 'viento' ? '' : 'none';
+      const baseSvg = card.querySelector('[data-svg-part="base"]');
+      const brakesSvg = card.querySelector('[data-svg-part="brakes"]');
+      if (baseSvg) baseSvg.style.display = isMovil ? 'none' : '';
+      if (brakesSvg) brakesSvg.style.display = isMovil ? '' : 'none';
+
+      // Mostrar los controles relevantes para la situación actual
+      const checkedKeys = new Set();
+      card.querySelectorAll('[data-scaf-row]').forEach((row) => {
+        const key = row.dataset.scafRow;
+        const needed = sc.required.includes(key);
+        row.hidden = !needed;
+        const inp = row.querySelector('input');
+        if (needed && inp.checked) checkedKeys.add(key);
+        const svgPart = card.querySelector(`[data-svg-part="${key}"]`);
+        if (svgPart) svgPart.style.opacity = needed && inp.checked ? '1' : '0.14';
+      });
+
+      const missing = sc.required.filter((k) => !checkedKeys.has(k));
+      if (missing.length === 0) {
+        if (tagBg) tagBg.setAttribute('fill', '#16a34a');
+        if (tagL2) tagL2.textContent = 'VERDE';
+        if (tagL3) tagL3.textContent = 'APTO';
+        if (verdict) {
+          verdict.className = 'sst-scaf-verdict ok';
+          verdict.innerHTML = `<strong>TARJETA VERDE — ANDAMIO SEGURO:</strong> Todos los controles obligatorios están instalados. ${esc(sc.extraHint)}`;
+        }
+        solvedScenes.add(sc.id);
+        if (badge) {
+          badge.textContent = solvedScenes.size === scenarios.length ? '✓ 4 / 4 dominadas' : `${solvedScenes.size} / ${scenarios.length} situaciones`;
+          if (solvedScenes.size >= 1) {
+            setMastery(courseId, 'sim');
+            badge.classList.add('done');
+          }
+        }
+      } else {
+        if (tagBg) tagBg.setAttribute('fill', '#dc2626');
+        if (tagL2) tagL2.textContent = 'ROJA';
+        if (tagL3) tagL3.textContent = 'NO USAR';
+        if (verdict) {
+          verdict.className = 'sst-scaf-verdict bad';
+          verdict.innerHTML = `<strong>TARJETA ROJA — NO USAR:</strong> Faltan <strong>${missing.length}</strong> control${missing.length > 1 ? 'es' : ''} crítico${missing.length > 1 ? 's' : ''} para esta situación. ${esc(sc.extraHint)}`;
+        }
+      }
+    };
+
+    sel?.addEventListener('change', () => {
+      card.querySelectorAll('[data-scaf-row] input').forEach((inp) => (inp.checked = false));
+      refresh();
+    });
+    card.querySelectorAll('[data-scaf-row] input').forEach((inp) => inp.addEventListener('change', refresh));
+    refresh();
+  });
+
   // 8. Decisión eléctrica
   scope.querySelectorAll('[data-sim="elec"]').forEach((card) => {
     if (card.dataset.simBound) return;
@@ -1712,15 +1984,15 @@ export function renderModuleVideo(course, modIndex) {
 
           <div class="sst-recap-hint" aria-hidden="true">← Toca izquierda · Toca derecha o desliza →</div>
         </div>
-        <button type="button" class="sst-vid-bigplay sst-recap-play" data-vid-toggle aria-label="Reproducir Recap con voz">▶</button>
+        <button type="button" class="sst-vid-bigplay sst-recap-play" data-vid-toggle aria-label="Reproducir Recap con voz"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg></button>
       </div>
       <div class="sst-vid-bar">
-        <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-vid-toggle>▶ Reproducir</button>
-        <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-vid-prev title="Anterior">⏮</button>
-        <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-vid-next title="Siguiente">⏭</button>
+        <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-vid-toggle><svg class="sst-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg> Reproducir</button>
+        <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-vid-prev title="Anterior" aria-label="Anterior"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg></button>
+        <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-vid-next title="Siguiente" aria-label="Siguiente"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg></button>
         <div class="sst-vid-track"><span class="sst-vid-fill" data-vid-fill></span></div>
         <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-vid-speed title="Velocidad">1x</button>
-        <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-vid-mute aria-label="Silenciar o activar voz">🔊 Voz</button>
+        <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-vid-mute aria-label="Silenciar o activar voz"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Voz</button>
       </div>
       <script type="application/json" data-vid-slides>${JSON.stringify(slides).replace(/</g, '\\u003c')}</script>
     </section>`;
@@ -1729,16 +2001,28 @@ export function renderModuleVideo(course, modIndex) {
 let activeVidTimer = null;
 
 function stopSpeech() {
-  try { window.speechSynthesis?.cancel(); } catch { /* noop */ }
+  try {
+    const s = window.speechSynthesis;
+    if (s && (s.speaking || s.pending)) s.cancel();
+  } catch { /* noop */ }
 }
 
 function pickSpanishVoice() {
   try {
     const voices = window.speechSynthesis?.getVoices() || [];
-    return voices.find((v) => /^es[-_](CO|419|MX|US)/i.test(v.lang)) || voices.find((v) => /^es/i.test(v.lang)) || null;
+    return (
+      voices.find((v) => /^es[-_](CO|419|MX|US)/i.test(v.lang)) ||
+      voices.find((v) => /^es[-_]ES/i.test(v.lang)) ||
+      voices.find((v) => /^es/i.test(v.lang)) ||
+      null
+    );
   } catch {
     return null;
   }
+}
+
+function isIOSDevice() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
 export function bindModuleVideos(scope) {
@@ -1796,7 +2080,7 @@ export function bindModuleVideos(scope) {
       stopSpeech();
       card.classList.remove('is-playing');
       if (bigPlay) bigPlay.hidden = false;
-      if (barToggle) barToggle.textContent = '▶ Reproducir';
+      if (barToggle) barToggle.innerHTML = '<svg class="sst-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg> Reproducir';
     };
 
     window.addEventListener('hashchange', stop, { once: true });
@@ -1817,16 +2101,22 @@ export function bindModuleVideos(scope) {
         stopSpeech();
         const u = new SpeechSynthesisUtterance(text);
         const voice = pickSpanishVoice();
-        u.lang = voice?.lang || 'es-CO';
+        u.lang = voice?.lang || 'es-ES';
         if (voice) u.voice = voice;
         u.rate = rate;
+        u.volume = 1;
         u.onend = () => {
           if (playing && cur === target) activeVidTimer = setTimeout(() => playAt(nextIdx), 550);
         };
         u.onerror = () => {
           if (playing && cur === target) activeVidTimer = setTimeout(() => playAt(nextIdx), 4500);
         };
-        window.speechSynthesis.speak(u);
+        try {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          window.speechSynthesis.speak(u);
+        } catch {
+          activeVidTimer = setTimeout(() => { if (playing && cur === target) playAt(nextIdx); }, Math.round(4800 / rate));
+        }
       } else {
         activeVidTimer = setTimeout(() => { if (playing && cur === target) playAt(nextIdx); }, Math.round(4800 / rate));
       }
@@ -1840,7 +2130,7 @@ export function bindModuleVideos(scope) {
           playing = true;
           card.classList.add('is-playing');
           if (bigPlay) bigPlay.hidden = true;
-          if (barToggle) barToggle.textContent = '⏸ Pausar';
+          if (barToggle) barToggle.innerHTML = '<svg class="sst-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> Pausar';
           playAt(cur >= slides.length ? 0 : cur);
         }
       });
@@ -1873,7 +2163,9 @@ export function bindModuleVideos(scope) {
 
     muteBtn?.addEventListener('click', () => {
       muted = !muted;
-      muteBtn.textContent = muted ? '🔇 Sin voz' : '🔊 Voz';
+      muteBtn.innerHTML = muted
+        ? '<svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg> Sin voz'
+        : '<svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Voz';
       if (muted) stopSpeech();
     });
   });
@@ -1930,8 +2222,8 @@ export function renderMiniGame(course) {
       <div class="sst-game-stage" data-game-stage>
         <p class="sst-game-q" data-game-q>${esc(cards[0].q)}</p>
         <div class="sst-game-actions">
-          <button type="button" class="sst-game-btn safe" data-game-ans="true">✅ Es SEGURO</button>
-          <button type="button" class="sst-game-btn unsafe" data-game-ans="false">⚠️ Es INSEGURO</button>
+          <button type="button" class="sst-game-btn safe" data-game-ans="true"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Es SEGURO</button>
+          <button type="button" class="sst-game-btn unsafe" data-game-ans="false"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Es INSEGURO</button>
         </div>
         <div class="sst-game-fb" data-game-fb aria-live="polite"></div>
       </div>
@@ -2037,7 +2329,7 @@ export function renderModuleFlashcards(course, modIndex) {
 export function renderModuleActivity(course, modIndex) {
   const mod = course.modules[modIndex];
   if (!mod) return '';
-  const slot = modIndex % 5;
+  const slot = modIndex % 7;
   if (slot === 0) return renderCourseSimulator(course.id);
   if (slot === 1) {
     const kps = Array.isArray(mod.keyPoints) ? mod.keyPoints : [];
@@ -2064,6 +2356,8 @@ export function renderModuleActivity(course, modIndex) {
   }
   if (slot === 2) return renderModuleFlashcards(course, modIndex);
   if (slot === 3) return renderFillBlankGame(course, modIndex);
+  if (slot === 4) return renderMatchGame(course, modIndex);
+  if (slot === 5) return renderInspectorGame(course, modIndex);
   return renderSpeedQuizGame(course, modIndex);
 }
 
@@ -2260,8 +2554,8 @@ function renderCustomMiniGame(course, cards, title) {
       <div class="sst-game-stage" data-game-stage>
         <p class="sst-game-q" data-game-q>${esc(cards[0].q)}</p>
         <div class="sst-game-actions">
-          <button type="button" class="sst-game-btn safe" data-game-ans="true">✅ Es SEGURO</button>
-          <button type="button" class="sst-game-btn unsafe" data-game-ans="false">⚠️ Es INSEGURO</button>
+          <button type="button" class="sst-game-btn safe" data-game-ans="true"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Es SEGURO</button>
+          <button type="button" class="sst-game-btn unsafe" data-game-ans="false"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Es INSEGURO</button>
         </div>
         <div class="sst-game-fb" data-game-fb aria-live="polite"></div>
       </div>
@@ -2370,8 +2664,8 @@ export function renderProblemSolution(course) {
           <p class="sst-iv-sub">Observa la situación, elige cómo actuar y compara visualmente el problema frente a la solución segura.</p>
         </div>
         <div class="sst-ps-tabs" role="tablist" aria-label="Comparar problema y solución">
-          <button type="button" class="sst-ps-tab active" data-ps-view="problem">⚠ Problema</button>
-          <button type="button" class="sst-ps-tab" data-ps-view="solution">✓ Solución</button>
+          <button type="button" class="sst-ps-tab active" data-ps-view="problem"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Problema</button>
+          <button type="button" class="sst-ps-tab" data-ps-view="solution"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Solución</button>
         </div>
       </div>
 
@@ -2387,8 +2681,8 @@ export function renderProblemSolution(course) {
       <div class="sst-ps-panel" data-ps-panel="problem">
         <p class="sst-ps-prompt"><strong>¿Qué harías tú para resolver este problema de forma segura?</strong></p>
         <div class="sst-ps-choices">
-          <button type="button" class="sst-ps-choice" data-ps-pick="bad">❌ ${esc(badAction)}</button>
-          <button type="button" class="sst-ps-choice" data-ps-pick="good">✅ ${esc(goodAction)}</button>
+          <button type="button" class="sst-ps-choice" data-ps-pick="bad"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> ${esc(badAction)}</button>
+          <button type="button" class="sst-ps-choice" data-ps-pick="good"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> ${esc(goodAction)}</button>
         </div>
         <div class="sst-game-fb" data-ps-fb aria-live="polite"></div>
       </div>
@@ -2453,6 +2747,254 @@ export function bindProblemSolutions(scope) {
           }
         }
       });
+    });
+  });
+}
+
+
+// =====================================================================
+// JUEGO INTERACTIVO 6: CONECTA EL PELIGRO CON SU CONTROL (PAREJAS)
+// =====================================================================
+export function renderMatchGame(course, modIndex = 0) {
+  const sc = COURSE_SCENES[course.id] || COURSE_SCENES[SCENE_ALIAS[course.id]];
+  const hs = (sc?.hotspots || []).slice(0, 3);
+  const ck = course.checklist || [];
+  const pairs = hs.length >= 3
+    ? hs.map((h, i) => ({ id: i, left: h.risk, right: h.control }))
+    : [
+        { id: 0, left: 'Iniciar la tarea sin permiso ni verificación previa en sitio', right: ck[0] || 'Verificar condiciones y permiso aprobado antes de iniciar' },
+        { id: 1, left: 'Trabajar sin EPP específico o con equipo defectuoso', right: ck[1] || 'Inspeccionar y usar EPP certificado en buen estado' },
+        { id: 2, left: 'Continuar cuando cambia el entorno o surge una alerta', right: ck[2] || 'Detener la tarea, asegurar el área y reportar al supervisor' }
+      ];
+  const rightOrder = [pairs[1], pairs[2], pairs[0]];
+
+  return `
+    <section class="sst-iv-card sst-match-card" data-match-game>
+      <div class="sst-iv-head">
+        <div>
+          <span class="sst-iv-badge">Juego interactivo · Conecta parejas</span>
+          <h3 class="sst-iv-title">Conecta cada peligro con su barrera de control</h3>
+          <p class="sst-iv-sub">Toca primero un <strong>peligro</strong> (izquierda) y luego el <strong>control correcto</strong> (derecha).</p>
+        </div>
+        <span class="sst-iv-counter" data-match-score>0 / ${pairs.length} parejas</span>
+      </div>
+      <div class="sst-match-grid">
+        <div class="sst-match-col" aria-label="Peligros">
+          <span class="sst-match-col-lbl">Peligro / Falla</span>
+          ${pairs.map((p) => `<button type="button" class="sst-match-item" data-match-left="${p.id}">${esc(p.left)}</button>`).join('')}
+        </div>
+        <div class="sst-match-col" aria-label="Controles">
+          <span class="sst-match-col-lbl">Control seguro</span>
+          ${rightOrder.map((p) => `<button type="button" class="sst-match-item" data-match-right="${p.id}">${esc(p.right)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="sst-game-fb" data-match-fb aria-live="polite"></div>
+    </section>`;
+}
+
+function bindMatchGames(scope) {
+  if (!scope) return;
+  scope.querySelectorAll('[data-match-game]').forEach((card) => {
+    if (card.dataset.boundMatch) return;
+    card.dataset.boundMatch = '1';
+    let selLeft = null;
+    let solved = 0;
+    const total = card.querySelectorAll('[data-match-left]').length;
+    const scoreEl = card.querySelector('[data-match-score]');
+    const fb = card.querySelector('[data-match-fb]');
+
+    card.querySelectorAll('[data-match-left]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        card.querySelectorAll('[data-match-left]').forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selLeft = btn;
+      });
+    });
+
+    card.querySelectorAll('[data-match-right]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        if (!selLeft) {
+          if (fb) {
+            fb.className = 'sst-game-fb bad';
+            fb.textContent = 'Primero selecciona un peligro en la columna izquierda.';
+          }
+          return;
+        }
+        const ok = selLeft.dataset.matchLeft === btn.dataset.matchRight;
+        if (ok) {
+          selLeft.classList.remove('selected');
+          selLeft.classList.add('matched');
+          btn.classList.add('matched');
+          selLeft.disabled = true;
+          btn.disabled = true;
+          selLeft = null;
+          solved++;
+          if (scoreEl) scoreEl.textContent = `${solved} / ${total} parejas`;
+          if (fb) {
+            fb.className = 'sst-game-fb ok';
+            fb.innerHTML = solved === total
+              ? '<strong>¡Excelente!</strong> Conectaste todas las barreras de control correctamente.'
+              : '<strong>¡Correcto!</strong> Barrera conectada. Sigue con la siguiente.';
+          }
+        } else {
+          btn.classList.add('wrong');
+          setTimeout(() => btn.classList.remove('wrong'), 450);
+          if (fb) {
+            fb.className = 'sst-game-fb bad';
+            fb.innerHTML = '<strong>No corresponde.</strong> Revisa qué control neutraliza directamente ese peligro.';
+          }
+        }
+      });
+    });
+  });
+}
+
+// =====================================================================
+// JUEGO INTERACTIVO 7: INSPECTOR SST (DETECTA LAS 2 FALLAS EN PLANTA)
+// =====================================================================
+// Fallas específicas por curso para que el juego "Rol Inspector SST" entrene criterios reales de cada tema
+const INSPECTOR_FAILS = {
+  'loto-bloqueo': [
+    'Usar solo el botón de paro de emergencia en lugar de bloquear el seccionador con candado personal.',
+    'Iniciar la intervención sin realizar prueba de intento de arranque ni medir energía cero.'
+  ],
+  'trabajo-caliente': [
+    'Autorizar corte con pulidora cuando el detector marca 5 % LEL en el área de trabajo.',
+    'Dejar cartón y solventes a menos de 11 metros sin retirarlos ni protegerlos con manta ignífuga.'
+  ],
+  'observador-fuego': [
+    'Abandonar el área 5 minutos después de terminar la soldadura sin cumplir la guardia de 60 minutos.',
+    'No verificar si el extintor tiene presión vigente ni si corresponde a la clase de fuego presente.'
+  ],
+  'primeros-auxilios-svb': [
+    'Intentar darle agua por la boca a un trabajador inconsciente para ayudarle a reaccionar.',
+    'Pulsar el botón de descarga del DEA mientras otro compañero sigue tocando al paciente.'
+  ],
+  'brigada-emergencias': [
+    'Permitir que un trabajador se devuelva por su computador durante una evacuación real.',
+    'Intentar combatir con extintor portátil un incendio declarado lleno de humo negro denso.'
+  ],
+  'sustancias-quimicas': [
+    'Reenvasar un producto corrosivo en una botella de bebida sin etiqueta SGA.',
+    'Almacenar ácidos fuertes junto a bases o combustibles en el mismo estante sin matriz de compatibilidad.'
+  ],
+  'manejo-amoniaco': [
+    'Evacuar corriendo a favor del viento dentro de la dirección de la nube de amoníaco (NH₃).',
+    'Ingresar a cerrar una válvula con fuga de NH₃ sin equipo de respiración autónoma (SCBA).'
+  ],
+  'manipulacion-alimentos': [
+    'Descongelar pollo crudo sobre el mesón a temperatura ambiente durante toda la noche.',
+    'Usar la misma tabla de pollo crudo para picar ensalada solo enjuagándola con agua.'
+  ],
+  andamiero: [
+    'Armar un andamio tubular sobre tierra blanda sin placas base ni durmientes.',
+    'Subir a la plataforma trepando por las crucetas exteriores en un andamio con tarjeta roja.'
+  ],
+  'aparejador-cargas': [
+    'Izar una carga pesada con eslingas a un ángulo menor a 30°.',
+    'Permitir que trabajadores transiten por debajo de la carga suspendida durante la maniobra.'
+  ],
+  'almacenamiento-apilamiento-cargas': [
+    'Sobrecargar un rack industrial por encima de su capacidad máxima señalizada.',
+    'Dejar estibas bloqueando pasillos peatonales, extintores y salidas de emergencia.'
+  ],
+  'riesgo-electrico-no-electricistas': [
+    'Abrir un tablero energizado de 480 V sin ser personal calificado ni autorizado.',
+    'Usar una extensión eléctrica con cable pelado sobre piso húmedo sin protección GFCI.'
+  ],
+  'herramientas-electricas': [
+    'Retirar la guarda protectora de la pulidora para instalar un disco de mayor diámetro.',
+    'Cambiar el disco o la broca sin desconectar previamente la herramienta de la corriente.'
+  ],
+  'mecanica-basica': [
+    'Meter la mano para limpiar un rodillo en movimiento con la guarda de protección retirada.',
+    'Usar mangas sueltas o guantes holgados cerca de ejes, cadenas y poleas en rotación.'
+  ],
+  'seguridad-soldadura-corte': [
+    'Almacenar cilindros de oxígeno y acetileno juntos, sin cadena de sujeción ni capuchón.',
+    'Soldar en un recinto cerrado sin extracción de humos metálicos ni careta con filtro adecuado.'
+  ],
+  copasst: [
+    'Investigar un accidente buscando únicamente culpar al trabajador sin identificar causas raíz.',
+    'Omitir las reuniones periódicas y no levantar actas ni seguimiento a los planes de acción.'
+  ],
+  'comite-convivencia-laboral': [
+    'Comentar los detalles de una queja confidencial con otros compañeros en la cafetería.',
+    'Citar de inmediato a las dos partes a enfrentarse sin escuchar primero a cada una por separado.'
+  ]
+};
+
+export function renderInspectorGame(course, modIndex = 0) {
+  const ck = course.checklist || [];
+  const fails = INSPECTOR_FAILS[course.id] || [
+    'Autorizar el trabajo por teléfono sin inspeccionar el área porque el turno va atrasado.',
+    'Omitir las verificaciones críticas de seguridad porque "la tarea dura solo dos minutos".'
+  ];
+  const items = [
+    { text: ck[0] || 'Permiso de trabajo diligenciado y verificado en el punto de la tarea.', bad: false },
+    { text: fails[0], bad: true },
+    { text: ck[1] || 'EPP específico completo, certificado e inspeccionado antes de iniciar.', bad: false },
+    { text: fails[1], bad: true }
+  ];
+  const order = [items[1], items[0], items[3], items[2]];
+
+  return `
+    <section class="sst-iv-card sst-insp-card" data-inspector-game>
+      <div class="sst-iv-head">
+        <div>
+          <span class="sst-iv-badge">Juego interactivo · Rol Inspector SST</span>
+          <h3 class="sst-iv-title">Inspección previa: detecta las 2 condiciones inseguras</h3>
+          <p class="sst-iv-sub">Marca únicamente las <strong>2 fallas</strong> que obligan a detener el inicio del trabajo.</p>
+        </div>
+        <span class="sst-iv-counter" data-insp-score>0 / 2 marcadas</span>
+      </div>
+      <div class="sst-insp-list">
+        ${order.map((it, i) => `
+          <label class="sst-insp-item" data-insp-bad="${it.bad ? '1' : '0'}">
+            <input type="checkbox" value="${i}" />
+            <span>${esc(it.text)}</span>
+          </label>`).join('')}
+      </div>
+      <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-insp-check style="margin-top:0.75rem;">Emitir dictamen de inspección</button>
+      <div class="sst-game-fb" data-insp-fb aria-live="polite"></div>
+    </section>`;
+}
+
+function bindInspectorGames(scope) {
+  if (!scope) return;
+  scope.querySelectorAll('[data-inspector-game]').forEach((card) => {
+    if (card.dataset.boundInsp) return;
+    card.dataset.boundInsp = '1';
+    const scoreEl = card.querySelector('[data-insp-score]');
+    const fb = card.querySelector('[data-insp-fb]');
+    const boxes = card.querySelectorAll('input[type="checkbox"]');
+    boxes.forEach((b) => b.addEventListener('change', () => {
+      const checked = [...boxes].filter((x) => x.checked).length;
+      if (scoreEl) scoreEl.textContent = `${checked} / 2 marcadas`;
+    }));
+    card.querySelector('[data-insp-check]')?.addEventListener('click', () => {
+      const rows = [...card.querySelectorAll('.sst-insp-item')];
+      let hits = 0;
+      let mistakes = 0;
+      rows.forEach((row) => {
+        const isBad = row.dataset.inspBad === '1';
+        const checked = row.querySelector('input').checked;
+        row.classList.remove('ok', 'bad');
+        if (checked && isBad) { hits++; row.classList.add('ok'); }
+        else if (checked && !isBad) { mistakes++; row.classList.add('bad'); }
+        else if (!checked && isBad) { mistakes++; row.classList.add('bad'); }
+      });
+      if (fb) {
+        if (hits === 2 && mistakes === 0) {
+          fb.className = 'sst-game-fb ok';
+          fb.innerHTML = '<strong>¡Inspección aprobada!</strong> Detectaste exactamente las 2 condiciones que debían detener el trabajo.';
+        } else {
+          fb.className = 'sst-game-fb bad';
+          fb.innerHTML = `<strong>Revisa tu inspección:</strong> acertaste ${hits} de 2 fallas. Marca únicamente las 2 condiciones inseguras (atajos sin verificar en sitio).`;
+        }
+      }
     });
   });
 }

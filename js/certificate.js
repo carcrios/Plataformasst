@@ -155,11 +155,11 @@ export async function generateCertificatePDF(cert) {
     doc.addImage(logo.watermark, 'PNG', cx - 44, 108, 88, 88);
   }
 
-  // Encabezado superior: República de Colombia
-  doc.setFont('times', 'normal');
-  doc.setFontSize(12);
+  // Encabezado superior: Educación informal SST
+  doc.setFont('times', 'bold');
+  doc.setFontSize(10.5);
   doc.setTextColor(...BODY);
-  doc.text('República de Colombia', cx, 26, { align: 'center' });
+  doc.text('CONSTANCIA DE EDUCACIÓN INFORMAL · FORMACIÓN TEÓRICA SST', cx, 26, { align: 'center', maxWidth: 176 });
 
   // Logo institucional centrado
   if (logo?.crisp) {
@@ -184,9 +184,9 @@ export async function generateCertificatePDF(cert) {
     83,
     { align: 'center', maxWidth: 174 }
   );
-  doc.setFontSize(8.8);
+  doc.setFontSize(8.5);
   doc.setTextColor(...MUTED);
-  doc.text('Educación informal de apoyo al SG-SST (Decreto 1075 de 2015 · Decreto 1072 de 2015)', cx, 89, { align: 'center', maxWidth: 174 });
+  doc.text('Educación informal (Art. 2.6.6.8 Decreto 1075/2015) · No conduce a título ni certificado de aptitud ocupacional', cx, 89, { align: 'center', maxWidth: 176 });
 
   doc.setFontSize(11);
   doc.setTextColor(...BODY);
@@ -207,13 +207,13 @@ export async function generateCertificatePDF(cert) {
   const idLine = `C.C. ${cert.documentId || ''}${cert.company ? `   —   ${cert.company}` : ''}`;
   doc.text(idLine, cx, curY, { align: 'center', maxWidth: 168 });
 
-  // Fórmula de aprobación
+  // Fórmula de aprobación (honesta con educación informal)
   curY += 15;
   doc.setFont('times', 'normal');
-  doc.setFontSize(11);
+  doc.setFontSize(10.8);
   doc.setTextColor(...BODY);
-  doc.text('Aprobó los estudios programados y cumplió con las exigencias', cx, curY, { align: 'center' });
-  doc.text('académicas de evaluación, se le otorga la presente Constancia en:', cx, curY + 6, { align: 'center' });
+  doc.text('Completó el contenido teórico virtual y aprobó la evaluación de conocimientos,', cx, curY, { align: 'center', maxWidth: 172 });
+  doc.text('por lo cual se expide la presente Constancia de Formación Teórica en:', cx, curY + 6, { align: 'center', maxWidth: 172 });
 
   // Nombre del curso
   curY += 20;
@@ -237,7 +237,7 @@ export async function generateCertificatePDF(cert) {
   doc.setFont('times', 'italic');
   doc.setFontSize(9.2);
   doc.setTextColor(...MUTED);
-  doc.text(`Constancia vigente hasta el ${expStr}`, cx, curY + 5.5, { align: 'center' });
+  doc.text(`Actualización periódica sugerida (SG-SST): ${expStr}`, cx, curY + 5.5, { align: 'center' });
 
   // Cláusula de fecha al estilo clásico colombiano
   const dateY = Math.max(204, curY + 18);

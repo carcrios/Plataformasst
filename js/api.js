@@ -319,7 +319,7 @@ export const API = {
         'seguridad-soldadura-corte': 150000, 'riesgo-electrico-no-electricistas': 150000,
         'almacenamiento-apilamiento-cargas': 150000, copasst: 150000,
         'loto-operarios': 60000, 'comite-convivencia-laboral': 150000,
-        'primeros-auxilios-svb': 150000
+        'primeros-auxilios-svb': 150000, 'brigada-emergencias': 150000
       };
       return {
         ok: true,
@@ -327,8 +327,13 @@ export const API = {
         courses: COURSES.map((c) => ({ id: c.id, price: demoPrices[c.id] || 150000 })),
         bundles: [
           { id: 'paquete-operario-planta', name: 'Paquete Operario de Planta', courses: ['loto-bloqueo', 'trabajo-caliente', 'riesgo-electrico-no-electricistas', 'herramientas-electricas'], percent: 20, total: 600000, finalPrice: 480000 },
-          { id: 'paquete-mantenimiento', name: 'Paquete Mantenimiento Industrial', courses: ['loto-bloqueo', 'mecanica-basica', 'aislamiento-energias-avanzado', 'aparejador-cargas'], percent: 20, total: 620000, finalPrice: 496000 },
-          { id: 'paquete-comites-sst', name: 'Paquete Comités del SG-SST (COPASST y Convivencia)', courses: ['copasst', 'comite-convivencia-laboral'], percent: 20, total: 300000, finalPrice: 240000 }
+          { id: 'paquete-mantenimiento', name: 'Paquete Mantenimiento Industrial', courses: ['loto-bloqueo', 'mecanica-basica', 'herramientas-electricas', 'aparejador-cargas'], percent: 20, total: 600000, finalPrice: 480000 },
+          { id: 'paquete-comites-sst', name: 'Paquete Comités del SG-SST (COPASST y Convivencia)', courses: ['copasst', 'comite-convivencia-laboral'], percent: 20, total: 300000, finalPrice: 240000 },
+          { id: 'paquete-brigada-emergencias', name: 'Paquete Brigada de Emergencias', courses: ['brigada-emergencias', 'primeros-auxilios-svb', 'observador-fuego'], percent: 20, total: 450000, finalPrice: 360000 },
+          { id: 'paquete-trabajo-caliente-soldadura', name: 'Paquete Soldadura y Trabajo en Caliente', courses: ['trabajo-caliente', 'seguridad-soldadura-corte', 'observador-fuego'], percent: 20, total: 450000, finalPrice: 360000 },
+          { id: 'paquete-quimicos-frio', name: 'Paquete Químicos y Refrigeración (SGA + NH₃)', courses: ['sustancias-quimicas', 'manejo-amoniaco', 'primeros-auxilios-svb'], percent: 20, total: 450000, finalPrice: 360000 },
+          { id: 'paquete-bodega-logistica', name: 'Paquete Bodega, Logística e Izaje', courses: ['almacenamiento-apilamiento-cargas', 'aparejador-cargas', 'andamiero'], percent: 20, total: 480000, finalPrice: 384000 },
+          { id: 'paquete-alimentos-inocuidad', name: 'Paquete Planta de Alimentos (BPM + SGA + SVB)', courses: ['manipulacion-alimentos', 'sustancias-quimicas', 'primeros-auxilios-svb'], percent: 20, total: 480000, finalPrice: 384000 }
         ],
         volumeTiers: [{ min: 30, percent: 20 }, { min: 10, percent: 10 }],
         minSeats: 2
@@ -389,5 +394,18 @@ export const API = {
   async getMyOrders() {
     const remote = await callAppsScript('myOrders');
     return remote && remote.ok ? remote.orders : [];
+  },
+
+  async submitReview({ courseId, stars, comment }) {
+    return callAppsScript('submitReview', { courseId, stars, comment });
+  },
+
+  async getReviews(courseId) {
+    const remote = await callAppsScript('getReviews', { courseId: courseId || '' });
+    return remote && remote.ok ? remote : { ok: false, count: 0, avg: 0, reviews: [] };
+  },
+
+  async submitLead(data) {
+    return requireServer('submitLead', data);
   }
 };

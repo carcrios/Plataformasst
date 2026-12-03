@@ -35,7 +35,8 @@
           { "@type": "ListItem", "position": 4, "item": { "@type": "Course", "name": "Manejo Seguro de Sustancias Químicas (SGA)", "inLanguage": "es-CO" } },
           { "@type": "ListItem", "position": 5, "item": { "@type": "Course", "name": "LOTO para Operarios", "inLanguage": "es-CO" } },
           { "@type": "ListItem", "position": 6, "item": { "@type": "Course", "name": "COPASST y Comité de Convivencia Laboral", "inLanguage": "es-CO" } },
-          { "@type": "ListItem", "position": 7, "item": { "@type": "Course", "name": "Primeros Auxilios y Soporte Vital Básico (SVB)", "inLanguage": "es-CO" } }
+          { "@type": "ListItem", "position": 7, "item": { "@type": "Course", "name": "Primeros Auxilios y Soporte Vital Básico (SVB)", "inLanguage": "es-CO" } },
+          { "@type": "ListItem", "position": 8, "item": { "@type": "Course", "name": "Fundamentos de Brigada de Emergencias y Evacuación (SG-SST)", "inLanguage": "es-CO" } }
         ]
       }
     ]
@@ -70,9 +71,11 @@
       </a>
       <nav class="iui-nav" aria-label="Navegación principal" id="main-nav"></nav>
       <div style="display:flex; align-items:center; gap:0.5rem;">
-        <button type="button" class="sst-theme-btn" id="theme-toggle" aria-label="Activar o desactivar modo oscuro" title="Modo oscuro">🌙</button>
+        <button type="button" class="sst-theme-btn" id="theme-toggle" aria-label="Activar o desactivar modo oscuro" title="Modo oscuro"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
         <button class="sst-menu-btn" id="menu-btn" aria-controls="main-nav" aria-expanded="false" aria-label="Abrir menú">
-          <span></span><span></span><span></span>
+          <span class="sst-menu-ico" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="sst-menu-label" id="menu-btn-label">Menú</span>
+          <span class="sst-menu-badge" id="menu-cart-badge" hidden></span>
         </button>
       </div>
     </div>

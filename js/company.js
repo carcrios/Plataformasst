@@ -91,7 +91,7 @@ export async function renderCompanyStore() {
       <div class="iui-card">
         <h2 class="iui-h3" style="margin-top:0;">1. ¿Cuántos cupos de cada curso?</h2>
         <div class="sst-co-list">
-          ${COURSES.map((c) => `
+          ${COURSES.filter((c) => c.id !== 'loto-operarios' && c.id !== 'aislamiento-energias-avanzado').map((c) => `
             <label class="sst-co-row">
               <span class="sst-co-course"><strong>${esc(c.title)}</strong><span class="iui-xs iui-muted">${fmtHours(c.hours)} · ${prices[c.id] ? fmtCOP(prices[c.id]) + ' por cupo' : ''}</span></span>
               <input class="iui-input sst-co-qty" type="number" min="0" max="500" step="1" inputmode="numeric" value="0" data-course="${esc(c.id)}" aria-label="Cupos de ${esc(c.title)}" />
@@ -116,8 +116,8 @@ export async function renderCompanyStore() {
           ${legalChecks()}
           <button type="submit" class="iui-btn iui-btn-primary" id="ce-pay" style="width:100%;" ${ready ? '' : 'disabled'}>Continuar al pago seguro</button>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:0.55rem;">
-            <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" id="ce-pdf">📄 Cotización PDF</button>
-            <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" id="ce-wa">💬 Enviar por WhatsApp</button>
+            <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" id="ce-pdf"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Cotización PDF</button>
+            <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" id="ce-wa"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> Enviar por WhatsApp</button>
           </div>
           <p class="iui-xs iui-muted" style="margin-top:0.6rem;">Pago con Wompi: tarjeta, PSE, Nequi o Bancolombia. Al aprobarse, recibe los códigos por correo y en "Mi empresa".</p>
         </form>

@@ -5,11 +5,35 @@ import { APP_CONFIG } from './config.js';
 import { COURSES, LEGAL_CATEGORIES } from './catalog.js';
 import { esc, fmtCOP, fmtDate, fmtHours, richText, readSeconds, wordCount, cleanTitle, root, toast } from './dom.js';
 import { addToCart, toggleCourseInCart, toggleBundleInCart, getCart, saveCart } from './store.js';
-import { renderCourseScene, renderModuleVisual, renderModuleVideo, renderModuleActivity, renderProblemSolution, renderMiniGame, renderCourseSimulator, renderMasterySummary, bindInteractiveVisuals, coursePhoto } from './interactive-visuals.js';
+import { renderCourseScene, renderModuleVisual, renderModuleVideo, renderModuleActivity, renderProblemSolution, renderMatchGame, renderInspectorGame, renderMiniGame, renderCourseSimulator, renderMasterySummary, bindInteractiveVisuals, coursePhoto } from './interactive-visuals.js';
 import { renderPermitsGuide } from './permits-guide.js';
 import { generateSampleCertificatePDF } from './sample-certificate.js';
 
 export const byId = Object.fromEntries(COURSES.map((c) => [c.id, c]));
+const RETIRED_PUBLIC = new Set(['loto-operarios', 'aislamiento-energias-avanzado']);
+const PUBLIC_COURSES = COURSES.filter((c) => !RETIRED_PUBLIC.has(c.id));
+
+// Rutas de cursos complementarios para sugerir el siguiente curso lógico
+const RELATED_COURSES = {
+  'loto-bloqueo': ['trabajo-caliente', 'riesgo-electrico-no-electricistas', 'mecanica-basica'],
+  'trabajo-caliente': ['observador-fuego', 'seguridad-soldadura-corte', 'loto-bloqueo'],
+  'observador-fuego': ['trabajo-caliente', 'brigada-emergencias', 'seguridad-soldadura-corte'],
+  'seguridad-soldadura-corte': ['trabajo-caliente', 'observador-fuego', 'loto-bloqueo'],
+  'primeros-auxilios-svb': ['brigada-emergencias', 'observador-fuego', 'sustancias-quimicas'],
+  'brigada-emergencias': ['primeros-auxilios-svb', 'observador-fuego', 'trabajo-caliente'],
+  'sustancias-quimicas': ['manejo-amoniaco', 'primeros-auxilios-svb', 'manipulacion-alimentos'],
+  'manejo-amoniaco': ['sustancias-quimicas', 'primeros-auxilios-svb', 'brigada-emergencias'],
+  'manipulacion-alimentos': ['sustancias-quimicas', 'primeros-auxilios-svb', 'brigada-emergencias'],
+  'riesgo-electrico-no-electricistas': ['loto-bloqueo', 'herramientas-electricas', 'trabajo-caliente'],
+  'herramientas-electricas': ['mecanica-basica', 'riesgo-electrico-no-electricistas', 'loto-bloqueo'],
+  'mecanica-basica': ['loto-bloqueo', 'herramientas-electricas', 'aparejador-cargas'],
+  'aparejador-cargas': ['almacenamiento-apilamiento-cargas', 'andamiero', 'mecanica-basica'],
+  'almacenamiento-apilamiento-cargas': ['aparejador-cargas', 'andamiero', 'sustancias-quimicas'],
+  andamiero: ['aparejador-cargas', 'almacenamiento-apilamiento-cargas', 'primeros-auxilios-svb'],
+  copasst: ['comite-convivencia-laboral', 'brigada-emergencias', 'primeros-auxilios-svb'],
+  'comite-convivencia-laboral': ['copasst', 'brigada-emergencias', 'primeros-auxilios-svb']
+};
+const relatedFor = (id) => (RELATED_COURSES[id] || ['loto-bloqueo', 'primeros-auxilios-svb', 'brigada-emergencias']).map((x) => byId[x]).filter(Boolean);
 const session = () => API.getSession();
 const isAdmin = () => session()?.role === 'admin';
 const isDemo = () => !APP_CONFIG.APPS_SCRIPT_URL;
@@ -51,7 +75,8 @@ const COURSE_MARKS = {
   'manipulacion-alimentos': 'BPM',
   copasst: 'CP',
   'comite-convivencia-laboral': 'CCL',
-  'primeros-auxilios-svb': 'SVB'
+  'primeros-auxilios-svb': 'SVB',
+  'brigada-emergencias': 'BE'
 };
 const iconFor = (c) => COURSE_MARKS[c.id] || esc(c.title.replace(/\(.*?\)/g, '').trim().split(/\s+/).filter((w) => w.length > 3).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'SST');
 
@@ -72,18 +97,18 @@ export async function renderLanding() {
         <h1 class="sst-hero-title">Capacitación SST práctica e interactiva para equipos de alto desempeño</h1>
         <p class="sst-hero-sub">Cursos virtuales con diagramas interactivos, simuladores de campo y casos reales de planta. Su equipo aprende de verdad, a su ritmo y con constancia verificable al aprobar.</p>
         <div class="sst-hero-cta">
-          <button class="iui-btn iui-btn-primary sst-btn-lg" id="go-courses">Explorar los ${COURSES.length} cursos</button>
-          <a class="iui-btn iui-btn-secondary sst-btn-lg" href="#demo">▶ Probar 1 módulo gratis</a>
+          <button class="iui-btn iui-btn-primary sst-btn-lg" id="go-courses">Explorar los ${PUBLIC_COURSES.length} cursos</button>
+          <a class="iui-btn iui-btn-secondary sst-btn-lg" href="#demo"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg> Probar 1 módulo gratis</a>
           <a class="iui-btn sst-btn-empresas sst-btn-lg" href="#empresas">Planes para empresas</a>
         </div>
       </div>
       <div class="sst-hero-visual">
-        <img src="./img/scenes/hero-sst-seamless.jpg" alt="Especialista SST y operario revisando capacitación en tablet" class="sst-hero-cutout" />
+        <img src="./img/scenes/hero-sst-seamless.jpg" alt="Especialista SST y operaria revisando capacitación desde el celular" class="sst-hero-cutout" />
       </div>
     </section>
 
     <section class="sst-trust" aria-label="Cómo funciona">
-      <div><strong>1. Elija su curso</strong><span>${COURSES.length} cursos y paquetes · 12 meses de acceso</span></div>
+      <div><strong>1. Elija su curso</strong><span>${PUBLIC_COURSES.length} cursos y paquetes · 12 meses de acceso</span></div>
       <div><strong>2. Practique en línea</strong><span>Escenas reales, simuladores y casos de planta</span></div>
       <div><strong>3. Presente el examen</strong><span>Aprueba con ${MIN_SCORE} % desde celular o PC</span></div>
       <div><strong>4. Constancia con QR</strong><span>PDF inmediato verificable por empresas</span></div>
@@ -91,18 +116,28 @@ export async function renderLanding() {
 
     <section class="sst-section" id="cursos">
       <div class="sst-section-head">
-        <h2 class="sst-section-title">Cursos disponibles</h2>
+        <div>
+          <h2 class="sst-section-title" style="margin:0;">Explora nuestros cursos SST</h2>
+          <span class="iui-xs iui-muted">Elige un área temática o busca por tema o norma</span>
+        </div>
         <div class="sst-filters">
-          <input class="iui-input" id="f-q" type="search" placeholder="Buscar: altura, químicos, soldadura…" aria-label="Buscar cursos" />
-          <div class="sst-chips" role="group" aria-label="Filtrar por tipo">
-            <button class="sst-chip active" data-cat="">Todos</button>
-            <button class="sst-chip" data-cat="prevencion_sst">Prevención SST</button>
-            <button class="sst-chip" data-cat="gestion_sst">Comités COPASST y Convivencia</button>
-            <button class="sst-chip" data-cat="regimen_especial">Requieren práctica reglamentada</button>
-          </div>
+          <input class="iui-input" id="f-q" type="search" placeholder="Buscar: LOTO, primeros auxilios, químicos…" aria-label="Buscar cursos" />
         </div>
       </div>
-      <div class="sst-course-grid" id="course-grid">${COURSES.map((c) => courseCard(c, {})).join('')}</div>
+
+      <div class="sst-tabs" role="tablist" aria-label="Categorías de cursos">
+        <button type="button" class="sst-tab active" data-tab="destacados" role="tab" aria-selected="true"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Más pedidos <span>6</span></button>
+        <button type="button" class="sst-tab" data-tab="criticas" role="tab" aria-selected="false"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> Alto riesgo y bloqueo <span>4</span></button>
+        <button type="button" class="sst-tab" data-tab="emergencias" role="tab" aria-selected="false"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8m-4-4h8"/></svg> Emergencias y comités <span>4</span></button>
+        <button type="button" class="sst-tab" data-tab="izaje" role="tab" aria-selected="false"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Izaje, alturas y eléctrico <span>5</span></button>
+        <button type="button" class="sst-tab" data-tab="quimicos" role="tab" aria-selected="false"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6m-5 0v6l-4.5 7.5A2 2 0 0 0 7.2 19.5h9.6a2 2 0 0 0 1.7-3L14 9V3"/></svg> Químicos y alimentos <span>4</span></button>
+        <button type="button" class="sst-tab" data-tab="todos" role="tab" aria-selected="false">Ver todos <span>${PUBLIC_COURSES.length}</span></button>
+      </div>
+
+      <div class="sst-course-grid" id="course-grid">${PUBLIC_COURSES.map((c) => courseCard(c, {})).join('')}</div>
+      <div id="catalog-more-wrap" style="text-align:center; margin-top:1.25rem;">
+        <button type="button" class="iui-btn iui-btn-secondary" id="btn-show-all-courses">Ver los ${PUBLIC_COURSES.length} cursos completos →</button>
+      </div>
       <p class="sst-empty-filter" id="no-results" hidden>No hay cursos con ese criterio.</p>
     </section>
 
@@ -118,12 +153,49 @@ export async function renderLanding() {
       </div>
     </section>
 
-    <section class="sst-section sst-company">
-      <div>
-        <h2 class="sst-section-title">¿Capacita a un equipo de 10 o más personas?</h2>
-        <p>Compre cupos por cantidad con descuento por volumen (10 % o 20 %), asigne un código a cada trabajador y siga su avance desde el panel empresarial.</p>
+    <section class="sst-section sst-authority">
+      <div class="sst-auth-grid">
+        <div class="sst-auth-trainer">
+          <div class="sst-auth-head">
+            <span class="sst-brand-logo-wrap" style="width:52px;height:52px;border-radius:12px;">
+              <img src="./img/logo-cr.png" alt="Logo Carlos Ríos" style="width:46px;height:46px;object-fit:contain;" />
+            </span>
+            <div>
+              <span class="sst-eyebrow">Respaldo técnico en Colombia</span>
+              <h2 class="sst-section-title" style="margin:0.25rem 0 0;">${esc(APP_CONFIG.about?.trainerName || 'Carlos Andrés Ríos Castillo')}</h2>
+            </div>
+          </div>
+          <p class="iui-small" style="margin:0.65rem 0 0.5rem; font-weight:600; color:var(--iui-text);">${esc(APP_CONFIG.about?.trainerRole || 'Especialista en Seguridad y Salud en el Trabajo')} · ${esc(APP_CONFIG.about?.trainerLicense || 'Licencia SST · Resolución No. 36688-2026')}</p>
+          <p class="iui-small iui-muted" style="margin:0 0 0.85rem; line-height:1.6;">Formación teórica virtual de educación informal (Art. 2.6.6.8 Decreto 1075/2015) diseñada para plantas, contratistas y empresas en Colombia. Cada constancia sale firmada, con intensidad horaria, temario detallado y código QR verificable en línea.</p>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" id="btn-sample-pdf">Ver ejemplo de constancia (PDF)</button>
+            <a class="iui-btn iui-btn-secondary iui-btn-sm" href="#nosotros">Conoce más sobre el formador</a>
+          </div>
+        </div>
+        <div class="sst-auth-lead">
+          <h3 class="iui-h3" style="margin:0 0 0.35rem;">¿Capacita a su empresa o necesita propuesta formal?</h3>
+          <p class="iui-xs iui-muted" style="margin:0 0 0.85rem;">Déjenos sus datos y reciba el portafolio SST con descuentos por volumen (10 % desde 10 cupos · 20 % desde 30 cupos).</p>
+          <form id="b2b-lead-form" class="sst-lead-form">
+            <div class="sst-lead-row">
+              <input class="iui-input" name="fullName" required placeholder="Tu nombre *" aria-label="Nombre" />
+              <input class="iui-input" name="company" placeholder="Empresa" aria-label="Empresa" />
+            </div>
+            <div class="sst-lead-row">
+              <input class="iui-input" name="email" type="email" placeholder="Correo electrónico" aria-label="Correo" />
+              <input class="iui-input" name="phone" type="tel" required placeholder="WhatsApp / Teléfono *" aria-label="WhatsApp" />
+            </div>
+            <div class="sst-lead-row">
+              <select class="iui-select" name="teamSize" aria-label="Tamaño del equipo">
+                <option value="2-9 personas">Equipo de 2 a 9 personas</option>
+                <option value="10-29 personas" selected>10 a 29 personas (10 % desc.)</option>
+                <option value="30+ personas">30 o más personas (20 % desc.)</option>
+              </select>
+              <button type="submit" class="iui-btn iui-btn-primary" id="btn-lead-send">Solicitar propuesta</button>
+            </div>
+            <div id="lead-status" class="iui-xs" aria-live="polite"></div>
+          </form>
+        </div>
       </div>
-      <a class="iui-btn iui-btn-primary sst-btn-lg" href="#empresas">Ver planes para empresas</a>
     </section>
 
     <section class="sst-section">
@@ -144,36 +216,79 @@ export async function renderLanding() {
 
   document.getElementById('go-courses').addEventListener('click', () => document.getElementById('cursos').scrollIntoView({ behavior: 'smooth' }));
   document.getElementById('btn-sample-pdf')?.addEventListener('click', () => generateSampleCertificatePDF());
+  document.getElementById('b2b-lead-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const fd = new FormData(form);
+    const btn = document.getElementById('btn-lead-send');
+    const stEl = document.getElementById('lead-status');
+    btn.disabled = true;
+    btn.textContent = 'Enviando…';
+    try {
+      await API.submitLead({
+        fullName: fd.get('fullName'),
+        company: fd.get('company'),
+        email: fd.get('email'),
+        phone: fd.get('phone'),
+        teamSize: fd.get('teamSize'),
+        interest: 'Portafolio y cotización empresarial SST'
+      });
+      form.reset();
+      stEl.innerHTML = `<span class="sst-ok">✓ Recibido. Te contactaremos muy pronto con la propuesta para tu empresa.</span>`;
+      toast('Solicitud enviada correctamente.', 'success');
+    } catch (err) {
+      stEl.innerHTML = `<span style="color:var(--iui-danger-600);">${esc(err.message)}</span>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Solicitar propuesta';
+    }
+  });
 
-  // Filtros
-  let cat = '';
+  // Pestañas temáticas + buscador en tiempo real (abre en "Más pedidos" con 6 cursos)
+  const TAB_GROUPS = {
+    destacados: new Set(['loto-bloqueo', 'trabajo-caliente', 'primeros-auxilios-svb', 'brigada-emergencias', 'sustancias-quimicas', 'copasst']),
+    criticas: new Set(['loto-bloqueo', 'trabajo-caliente', 'observador-fuego', 'loto-operarios', 'aislamiento-energias-avanzado', 'seguridad-soldadura-corte']),
+    emergencias: new Set(['primeros-auxilios-svb', 'brigada-emergencias', 'copasst', 'comite-convivencia-laboral']),
+    izaje: new Set(['andamiero', 'aparejador-cargas', 'riesgo-electrico-no-electricistas', 'herramientas-electricas', 'mecanica-basica']),
+    quimicos: new Set(['sustancias-quimicas', 'manejo-amoniaco', 'manipulacion-alimentos', 'almacenamiento-apilamiento-cargas'])
+  };
+  let activeTab = 'destacados';
+  const moreWrap = document.getElementById('catalog-more-wrap');
   const apply = () => {
     const q = document.getElementById('f-q').value.trim().toLowerCase();
     let shown = 0;
     document.querySelectorAll('#course-grid [data-course-card]').forEach((el) => {
-      const c = byId[el.dataset.courseCard];
+      const id = el.dataset.courseCard;
+      const c = byId[id];
       const hay = (c.title + ' ' + c.summary + ' ' + c.regulation).toLowerCase();
-      const ok = (!cat || c.category === cat) && (!q || hay.includes(q));
+      const inTab = q ? true : (activeTab === 'todos' || TAB_GROUPS[activeTab]?.has(id));
+      const ok = inTab && (!q || hay.includes(q));
       el.hidden = !ok;
       if (ok) shown++;
     });
     document.getElementById('no-results').hidden = shown > 0;
+    if (moreWrap) moreWrap.hidden = !!q || activeTab === 'todos';
+  };
+  const setTab = (tabName) => {
+    activeTab = tabName;
+    document.querySelectorAll('.sst-tab').forEach((b) => {
+      const isAct = b.dataset.tab === tabName;
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-selected', String(isAct));
+    });
+    apply();
   };
   document.getElementById('f-q').addEventListener('input', apply);
-  document.querySelectorAll('.sst-chip').forEach((b) =>
-    b.addEventListener('click', () => {
-      document.querySelectorAll('.sst-chip').forEach((x) => x.classList.toggle('active', x === b));
-      cat = b.dataset.cat;
-      apply();
-    })
-  );
+  document.querySelectorAll('.sst-tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  document.getElementById('btn-show-all-courses')?.addEventListener('click', () => setTab('todos'));
+  apply();
 
   // Precios y paquetes desde el servidor
   const catData = await API.getCatalog();
   const p = catData ? Object.fromEntries(catData.courses.map((c) => [c.id, c.price])) : await prices();
   if (!document.getElementById('course-grid')) return;
   document.getElementById('course-grid').querySelectorAll('[data-price]').forEach((el) => {
-    const v = p[el.dataset.price];
+    const v = p[el.dataset.price] || (el.dataset.price === 'loto-operarios' ? 60000 : 150000);
     el.textContent = v ? fmtCOP(v) : '';
   });
 
@@ -263,7 +378,8 @@ const COURSE_SHORT_DESC = {
   'manipulacion-alimentos': 'Controla higiene, temperaturas seguras y prevención de contaminación cruzada (BPM).',
   copasst: 'Lidera inspecciones planeadas, investigación de accidentes y vigilancia del SG-SST.',
   'comite-convivencia-laboral': 'Gestiona quejas con confidencialidad, escucha imparcial y acuerdos de convivencia.',
-  'primeros-auxilios-svb': 'Evalúa la escena, aplica RCP 30:2, usa el DEA (Ley 1831), controla hemorragias y atiende OVACE.'
+  'primeros-auxilios-svb': 'Evalúa la escena, aplica RCP 30:2, usa el DEA (Ley 1831), controla hemorragias y atiende OVACE.',
+  'brigada-emergencias': 'Organiza la brigada del SG-SST, dirige evacuaciones seguras, controla conatos y ejecuta simulacros.'
 };
 
 function courseCard(c, opts) {
@@ -373,15 +489,13 @@ export function renderPlayableDemo() {
       <div style="margin:0.85rem 0 1rem;">
         <span class="sst-eyebrow">Prueba gratuita sin registro · Muestra real</span>
         <h1 class="iui-h1" style="margin:0.45rem 0 0.25rem;">Así se aprende en ${esc(c.title)}</h1>
-        <p class="iui-muted" style="margin:0;">Prueba el Recap interactivo, el simulador de gases y el mini-juego tal como lo viven tus trabajadores desde el celular.</p>
-      </div>
-      <div class="sst-case-box">
-        <p><strong>Caso real:</strong> ${esc(c.fieldCase || '')}</p>
-        ${c.failureAnalysis ? `<p class="sst-case-why"><strong>¿Qué falló?</strong> ${esc(c.failureAnalysis.replace(/^Falla raíz:\s*/i, ''))}</p>` : ''}
+        <p class="iui-muted" style="margin:0;">Prueba el ejemplo interactivo, el Recap, el simulador de gases y el mini-juego tal como lo viven tus trabajadores desde el celular.</p>
       </div>
       ${renderProblemSolution(c)}
       ${renderModuleVideo(c, 0)}
       ${renderCourseSimulator(c.id)}
+      ${renderMatchGame(c, 0)}
+      ${renderInspectorGame(c, 0)}
       ${renderMiniGame(c)}
       <section class="iui-card" style="margin-top:1.25rem; text-align:center; padding:1.5rem;">
         <h2 class="iui-h2" style="margin-top:0;">¿Te gustó esta experiencia de aprendizaje?</h2>
@@ -446,6 +560,7 @@ export async function renderCourseInfo(courseId) {
             ? `<a class="iui-btn iui-btn-primary sst-btn-block" href="#course/${esc(c.id)}">Ir al curso</a>`
             : `<button type="button" class="iui-btn ${(!getCart().bundleId && getCart().items.includes(c.id)) ? 'sst-btn-in-cart' : 'iui-btn-primary'} sst-btn-block" data-add="${esc(c.id)}">${(!getCart().bundleId && getCart().items.includes(c.id)) ? '✓ En el carrito' : 'Agregar al carrito'}</button>
                <a class="iui-btn iui-btn-secondary sst-btn-block" href="#store">Ir al carrito y pagar →</a>`}
+          <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm sst-btn-block" id="btn-info-sample-pdf" style="margin-top:0.25rem;">Ver constancia de ejemplo (PDF)</button>
         </aside>
       </div>
 
@@ -477,7 +592,7 @@ export async function renderCourseInfo(courseId) {
           ${c.failureAnalysis ? `
           <div class="sst-case-pane sst-case-root">
             <span class="sst-case-tag">¿Qué falló?</span>
-            <p>${esc(c.failureAnalysis.replace(/^Falla raíz:\s*/i, ''))}</p>
+            <p>${esc((() => { const t = c.failureAnalysis.replace(/^Falla raíz:\s*/i, '').trim(); return t ? t[0].toUpperCase() + t.slice(1) : ''; })())}</p>
           </div>` : ''}
         </div>
       </section>` : ''}
@@ -489,12 +604,71 @@ export async function renderCourseInfo(courseId) {
         <div class="iui-alert ${c.category === 'regimen_especial' ? 'iui-alert-warning' : 'iui-alert-info'}">${esc(c.legalNotice)}${cat ? `<br/><span class="iui-xs">${esc(cat.description)}</span>` : ''}</div>
         ${c.onSiteClosure ? `<p class="iui-small"><strong>Cierre práctico recomendado en su empresa:</strong> ${esc(c.onSiteClosure)}</p>` : ''}
       </section>
+
+      <section class="sst-section" id="info-reviews-box" hidden></section>
+
+      <section class="sst-section" id="info-related-section">
+        <div id="info-bundle-upsell"></div>
+        <div class="sst-section-head" style="margin-top:1.25rem;">
+          <div>
+            <h2 class="sst-section-title" style="margin:0;">Completa tu ruta SST · Cursos recomendados</h2>
+            <span class="iui-xs iui-muted">Quienes toman este curso suelen complementar su formación con estos temas</span>
+          </div>
+        </div>
+        <div class="sst-course-grid" id="info-related-grid">
+          ${relatedFor(c.id).map((rc) => courseCard(rc, {})).join('')}
+        </div>
+      </section>
     </article>`;
   bindCartButtons(root());
   bindInteractiveVisuals(root());
-  const p = await prices();
+  document.getElementById('btn-info-sample-pdf')?.addEventListener('click', () => generateSampleCertificatePDF());
+  API.getReviews(c.id).then((rev) => {
+    const host = document.getElementById('info-reviews-box');
+    if (!host || !rev?.count) return;
+    host.hidden = false;
+    host.innerHTML = `
+      <div class="sst-section-head">
+        <h2 class="sst-section-title" style="margin:0;">Opiniones de estudiantes (${rev.avg.toFixed(1)} / 5)</h2>
+        <span class="iui-xs iui-muted">${rev.count} calificación${rev.count > 1 ? 'es' : ''} verificada${rev.count > 1 ? 's' : ''}</span>
+      </div>
+      <div class="sst-reviews-grid">
+        ${rev.reviews.filter((r) => r.comment).slice(0, 3).map((r) => `
+          <article class="sst-review-card">
+            <div class="sst-review-stars" aria-label="${r.stars} de 5">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>
+            <p class="iui-small" style="margin:0.4rem 0 0.5rem;">"${esc(r.comment)}"</p>
+            <span class="iui-xs iui-muted"><strong>${esc(r.studentName)}</strong>${r.company ? ` · ${esc(r.company)}` : ''}</span>
+          </article>`).join('')}
+      </div>`;
+  }).catch(() => {});
+  const catData = await API.getCatalog();
+  const p = catData ? Object.fromEntries(catData.courses.map((x) => [x.id, x.price])) : await prices();
   const el = root().querySelector('.sst-buy-price');
-  if (el) el.textContent = p[c.id] ? fmtCOP(p[c.id]) : 'Consulte en la tienda';
+  if (el) el.textContent = fmtCOP(p[c.id] || 150000);
+  root().querySelectorAll('#info-related-grid [data-price]').forEach((pr) => {
+    pr.textContent = fmtCOP(p[pr.dataset.price] || 150000);
+  });
+  const matchingBundle = (catData?.bundles || []).find((b) => b.courses.includes(c.id));
+  const upsellHost = document.getElementById('info-bundle-upsell');
+  if (matchingBundle && upsellHost) {
+    const sub = matchingBundle.courses.reduce((s, id) => s + (p[id] || 150000), 0);
+    const fin = Math.round(sub * (1 - matchingBundle.percent / 100));
+    upsellHost.innerHTML = `
+      <div class="sst-upsell-banner">
+        <div>
+          <span class="iui-badge iui-badge-success">Ahorra ${matchingBundle.percent} % con paquete</span>
+          <strong style="display:block; margin-top:0.35rem;">Este curso hace parte del ${esc(matchingBundle.name)}</strong>
+          <p class="iui-xs iui-muted" style="margin:0.2rem 0 0;">Lleva ${matchingBundle.courses.length} cursos completos por <strong>${fmtCOP(fin)}</strong> (en vez de <s>${fmtCOP(sub)}</s>).</p>
+        </div>
+        <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" id="btn-info-bundle">Elegir paquete →</button>
+      </div>`;
+    document.getElementById('btn-info-bundle')?.addEventListener('click', () => {
+      if (isDemo()) return toast('La tienda no está disponible en el modo demostración.', 'warning');
+      toggleBundleInCart(matchingBundle.id);
+      toast('Paquete agregado al carrito con 20 % de descuento.', 'success');
+      window.location.hash = '#store';
+    });
+  }
 }
 
 function keyLine(m) {
@@ -551,7 +725,43 @@ export async function renderDashboard() {
       ${list === null ? `<div class="iui-alert iui-alert-warning">No pudimos consultar su avance en el servidor. Revise su conexión.</div>` : ''}
       ${active.length
         ? `<div class="sst-dash-grid">${active.map((x) => dashCard(byId[x.id], x)).join('')}</div>`
-        : `<div class="iui-empty">Cuando compre un curso aparecerá aquí.<br/><a href="#store" class="iui-btn iui-btn-primary" style="margin-top:1rem;">Ver cursos en la tienda</a></div>`}
+        : `<div class="iui-empty">Cuando compre un curso aparecerá aquí.<br/><a href="#catalog" class="iui-btn iui-btn-primary" style="margin-top:1rem;">Explorar cursos</a></div>`}
+
+      ${(() => {
+        const passedSet = new Set(items.filter((x) => x.exam?.passed).map((x) => x.id));
+        const ownedSet = new Set(active.map((x) => x.id));
+        const ROLE_ROUTES = [
+          { name: 'Ruta Operario de Planta', ids: ['loto-bloqueo', 'trabajo-caliente', 'riesgo-electrico-no-electricistas', 'herramientas-electricas'] },
+          { name: 'Ruta Brigada de Emergencias', ids: ['brigada-emergencias', 'primeros-auxilios-svb', 'observador-fuego'] },
+          { name: 'Ruta Mantenimiento Industrial', ids: ['loto-bloqueo', 'mecanica-basica', 'herramientas-electricas', 'aparejador-cargas'] },
+          { name: 'Ruta Comités del SG-SST', ids: ['copasst', 'comite-convivencia-laboral'] }
+        ];
+        const relevant = ROLE_ROUTES.filter((r) => r.ids.some((id) => ownedSet.has(id) || passedSet.has(id)));
+        const routesToShow = relevant.length ? relevant : ROLE_ROUTES.slice(0, 2);
+        return `
+          <section class="sst-section" style="margin-top:2rem;">
+            <h2 class="sst-section-title">Tu progreso por ruta de cargo</h2>
+            <div class="sst-routes-grid">
+              ${routesToShow.map((r) => {
+                const done = r.ids.filter((id) => passedSet.has(id)).length;
+                const pct = Math.round((done / r.ids.length) * 100);
+                const nextId = r.ids.find((id) => !passedSet.has(id));
+                const nextCourse = nextId ? byId[nextId] : null;
+                return `
+                  <article class="iui-card sst-route-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                      <strong>${esc(r.name)}</strong>
+                      <span class="iui-xs iui-muted">${done} de ${r.ids.length} aprobados</span>
+                    </div>
+                    ${progressBar(pct, r.name)}
+                    ${nextCourse
+                      ? `<a class="iui-xs" href="${ownedSet.has(nextCourse.id) ? `#course/${esc(nextCourse.id)}` : `#info/${esc(nextCourse.id)}`}" style="font-weight:600; color:var(--iui-primary-600); text-decoration:none;">Siguiente: ${esc(nextCourse.title)} →</a>`
+                      : `<span class="iui-xs sst-ok">✓ ¡Ruta completada al 100 %!</span>`}
+                  </article>`;
+              }).join('')}
+            </div>
+          </section>`;
+      })()}
       ${expired.length ? `
         <h2 class="iui-h2" style="margin-top:2rem;">Cursos vencidos</h2>
         <p class="iui-small iui-muted">La vigencia de 12 meses terminó. Su constancia sigue registrada; para volver a estudiar o presentar la evaluación, renueve el curso.</p>
@@ -762,8 +972,8 @@ function stepHtml(c, step, st) {
       <span class="sst-step-kicker">Módulo ${i + 1} de ${c.modules.length}</span>
       <h2 class="sst-step-title">${esc(cleanTitle(m.title))}</h2>
       <div class="sst-mod-meta">
-        <span>⏱ Unos ${Math.max(2, Math.round(wordCount(m.content) / 150))} min de lectura</span>
-        <button type="button" class="sst-listen" id="btn-listen" aria-pressed="false">🔊 Escuchar el módulo</button>
+        <span><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Unos ${Math.max(2, Math.round(wordCount(m.content) / 150))} min de lectura</span>
+        <button type="button" class="sst-listen" id="btn-listen" aria-pressed="false"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> Escuchar el módulo</button>
       </div>
       ${m.keyPoints?.length ? `
         <section class="sst-essentials" aria-label="Lo esencial">
@@ -849,13 +1059,39 @@ function stepHtml(c, step, st) {
   const ex = st.exam || {};
   const left = Math.max(0, (ex.maxAttempts || 3) - (ex.attemptsUsed || 0));
   if (ex.passed) {
+    const savedFb = (() => { try { return JSON.parse(localStorage.getItem('sst_course_fb_' + c.id) || 'null'); } catch { return null; } })();
+    const nextCourses = relatedFor(c.id).filter((rc) => !hasAccess(rc.id)).slice(0, 2);
     return `
       <span class="sst-step-kicker">Evaluación final</span>
       <h2 class="sst-step-title">¡Aprobado!</h2>
       <div class="sst-result ok"><strong>${esc(ex.score)} %</strong><span>Puntaje registrado en el servidor</span></div>
       ${st.certificateCode
         ? `<p>Su constancia ya fue emitida con el código <strong>${esc(st.certificateCode)}</strong>.</p><a class="iui-btn iui-btn-primary" href="#certs">Ver y descargar constancia</a>`
-        : `<p>Emita su constancia. Quedará registrada con un código de verificación único.</p><button class="iui-btn iui-btn-primary" id="btn-issue">Emitir constancia</button>`}`;
+        : `<p>Emita su constancia. Quedará registrada con un código de verificación único.</p><button class="iui-btn iui-btn-primary" id="btn-issue">Emitir constancia</button>`}
+
+      <section class="sst-feedback-box" id="course-feedback-box">
+        <h3>¿Qué te pareció este curso?</h3>
+        ${savedFb ? `<p class="iui-small sst-ok">✓ ¡Gracias por tu calificación de ${savedFb.stars}/5! Tu opinión nos ayuda a mejorar.</p>` : `
+          <p class="iui-xs iui-muted" style="margin:0 0 0.6rem;">Tu calificación nos ayuda a mejorar y orienta a otros trabajadores.</p>
+          <div class="sst-stars" id="fb-stars" role="radiogroup" aria-label="Calificación del curso">
+            ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="sst-star-btn" data-star="${n}" aria-label="${n} estrellas"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>`).join('')}
+          </div>
+          <textarea class="iui-input" id="fb-comment" rows="2" placeholder="¿Qué fue lo más útil o qué mejorarías? (opcional)" style="margin-top:0.65rem;"></textarea>
+          <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" id="btn-send-fb" style="margin-top:0.55rem;">Enviar calificación</button>
+        `}
+      </section>
+
+      ${nextCourses.length ? `
+      <section class="sst-next-route">
+        <h3>Siguiente paso recomendado en tu ruta SST</h3>
+        <div class="sst-next-grid">
+          ${nextCourses.map((rc) => `
+            <a class="sst-next-card" href="#info/${esc(rc.id)}">
+              <strong>${esc(rc.title)}</strong>
+              <span class="iui-xs iui-muted">${fmtHours(rc.hours)} · Ver temario y precio →</span>
+            </a>`).join('')}
+        </div>
+      </section>` : ''}`;
   }
   return `
     <span class="sst-step-kicker">Evaluación final</span>
@@ -873,6 +1109,25 @@ function bindStep(c, step, st) {
   bindInteractiveVisuals(document.getElementById('step-panel'));
   const permitHost = document.getElementById('course-permit-host');
   if (permitHost) renderPermitsGuide(permitHost);
+
+  // Retroalimentación rápida de 5 estrellas al aprobar
+  const fbBox = document.getElementById('course-feedback-box');
+  if (fbBox && document.getElementById('btn-send-fb')) {
+    let pickedStars = 5;
+    const paintStars = (n) => {
+      pickedStars = n;
+      fbBox.querySelectorAll('[data-star]').forEach((b) => b.classList.toggle('active', Number(b.dataset.star) <= n));
+    };
+    paintStars(5);
+    fbBox.querySelectorAll('[data-star]').forEach((b) => b.addEventListener('click', () => paintStars(Number(b.dataset.star))));
+    document.getElementById('btn-send-fb').addEventListener('click', async () => {
+      const comment = (document.getElementById('fb-comment')?.value || '').trim().slice(0, 300);
+      try { localStorage.setItem('sst_course_fb_' + c.id, JSON.stringify({ stars: pickedStars, comment, at: new Date().toISOString() })); } catch { /* noop */ }
+      try { await API.submitReview({ courseId: c.id, stars: pickedStars, comment }); } catch { /* respaldo local */ }
+      fbBox.innerHTML = `<h3>¿Qué te pareció este curso?</h3><p class="iui-small sst-ok">✓ ¡Gracias por tu calificación de ${pickedStars}/5! Tu opinión ya quedó registrada.</p>`;
+      toast('¡Gracias por tu calificación!', 'success');
+    });
+  }
   // Lectura: el temporizador empieza cuando el módulo se abre
   const readBtn = document.getElementById('btn-read');
   if (readBtn) {
@@ -976,38 +1231,73 @@ function bindListen() {
     return;
   }
   const synth = window.speechSynthesis;
-  synth.cancel();
+  let active = false;
+  let idx = 0;
+  let chunks = [];
+
+  // Precarga lista de voces en Safari/iOS y Android
+  try { synth.getVoices(); } catch { /* noop */ }
+
+  const VOL_SVG = '<svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+  const STOP_SVG = '<svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+
   const reset = () => {
-    btn.textContent = '🔊 Escuchar el módulo';
+    active = false;
+    btn.innerHTML = `${VOL_SVG} Escuchar el módulo`;
     btn.setAttribute('aria-pressed', 'false');
   };
+
+  const speakNext = () => {
+    if (!active || idx >= chunks.length) return reset();
+    const textPart = chunks[idx++].trim();
+    if (!textPart) return speakNext();
+    const voices = synth.getVoices() || [];
+    const voice =
+      voices.find((v) => /^es[-_](CO|419|MX|US)/i.test(v.lang)) ||
+      voices.find((v) => /^es[-_]ES/i.test(v.lang)) ||
+      voices.find((v) => /^es/i.test(v.lang));
+    const u = new SpeechSynthesisUtterance(textPart);
+    u.lang = voice?.lang || 'es-ES';
+    if (voice) u.voice = voice;
+    u.rate = 0.95;
+    u.volume = 1;
+    u.onend = () => { if (active) speakNext(); };
+    u.onerror = () => reset();
+    if (synth.paused) synth.resume();
+    synth.speak(u);
+  };
+
   btn.addEventListener('click', () => {
-    if (synth.speaking) {
-      synth.cancel();
+    if (active || synth.speaking) {
+      active = false;
+      try { synth.cancel(); } catch { /* noop */ }
       return reset();
     }
     const title = document.querySelector('.sst-step-title')?.textContent || '';
     const text = title + '. ' + box.innerText.replace(/\s+/g, ' ');
-    const chunks = text.match(/[^.!?:;]+[.!?:;]*/g) || [text];
-    const voice = synth.getVoices().find((v) => /^es(-|_)(CO|419|MX|US)/i.test(v.lang)) || synth.getVoices().find((v) => /^es/i.test(v.lang));
-    chunks.forEach((t, k) => {
-      const u = new SpeechSynthesisUtterance(t.trim());
-      u.lang = voice?.lang || 'es-CO';
-      if (voice) u.voice = voice;
-      u.rate = 0.95;
-      if (k === chunks.length - 1) u.onend = reset;
-      synth.speak(u);
-    });
-    btn.textContent = '⏹ Detener lectura';
+    chunks = (text.match(/[^.!?:;]+[.!?:;]*/g) || [text]).filter((s) => s.trim().length > 1);
+    idx = 0;
+    active = true;
+    if (synth.speaking || synth.pending) {
+      try { synth.cancel(); } catch { /* noop */ }
+    }
+    btn.innerHTML = `${STOP_SVG} Detener lectura`;
     btn.setAttribute('aria-pressed', 'true');
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
+      toast('Si usas iPhone, desactiva el modo silencio lateral para escuchar la voz.', 'info');
+    }
+    speakNext();
   });
-  window.addEventListener('hashchange', () => synth.cancel(), { once: true });
+  window.addEventListener('hashchange', () => {
+    active = false;
+    try { if (synth.speaking || synth.pending) synth.cancel(); } catch { /* noop */ }
+  }, { once: true });
 }
 
 // Dictado por voz para los talleres (Chrome en Android y en computador)
 function micButton(name) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  return SR ? `<button type="button" class="sst-mic" data-mic="${name}" aria-label="Dictar por voz">🎤 Dictar</button>` : '';
+  return SR ? `<button type="button" class="sst-mic" data-mic="${name}" aria-label="Dictar por voz"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg> Dictar</button>` : '';
 }
 function bindMics(form, update) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1028,7 +1318,7 @@ function bindMics(form, update) {
       };
       rec.onend = () => {
         b.classList.remove('on');
-        b.textContent = '🎤 Dictar';
+        b.innerHTML = '<svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg> Dictar';
       };
       rec.onerror = () => toast('No se pudo usar el micrófono. Revise el permiso del navegador.', 'warning');
       rec.start();
