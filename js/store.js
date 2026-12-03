@@ -136,7 +136,7 @@ export async function renderStore() {
                 <li style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.75rem 0.9rem; border:1px solid var(--iui-border); border-radius:0.65rem; background:var(--iui-surface-alt);">
                   <div>
                     <strong style="display:block; font-size:0.95rem;">${esc(c?.title || id)}</strong>
-                    <span class="iui-xs iui-muted">${fmtHours(c?.hours || 1.5)} · Acceso 12 meses · Constancia QR</span>
+                    <span class="iui-xs iui-muted">${fmtHours(c?.hours || 2)} · Acceso 12 meses · Constancia QR</span>
                   </div>
                   <div style="display:flex; align-items:center; gap:0.75rem; flex-shrink:0;">
                     <strong>${fmtCOP(c?.price || 0)}</strong>

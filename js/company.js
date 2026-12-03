@@ -204,7 +204,7 @@ export async function renderCompanyStore() {
       id,
       course: byId[id] || null,
       title: byId[id]?.title || id,
-      hours: byId[id]?.hours || 1.5,
+      hours: byId[id]?.hours || 2,
       qty: s[id],
       unit: prices[id] || 150000,
       sub: (prices[id] || 150000) * s[id]

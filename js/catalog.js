@@ -3422,7 +3422,7 @@ export const COURSES = [
     {
         "id":  "sustancias-quimicas",
         "title":  "Manejo Seguro de Sustancias Químicas (SGA)",
-        "hours":  1.5,
+        "hours":  2,
         "category":  "prevencion_sst",
         "regulation":  "Decreto 1496 de 2018 (SGA), Res. 773 de 2021, Ley 55 de 1993, Decreto 1072 de 2015",
         "legalNotice":  "Formación teórica en riesgo químico para trabajadores que almacenan, trasvasan o usan productos químicos. No reemplaza la ficha de datos de seguridad de cada producto, el entrenamiento en el puesto, el plan de emergencias ni el curso obligatorio para conductores de mercancías peligrosas (Decreto 1079 de 2015 / Res. 1223 de 2014).",
@@ -3829,7 +3829,7 @@ export const COURSES = [
     {
         "id":  "riesgo-electrico-no-electricistas",
         "title":  "Riesgo Eléctrico Básico para Personal No Electricista (RETIE)",
-        "hours":  1.5,
+        "hours":  2,
         "category":  "prevencion_sst",
         "regulation":  "RETIE (Res. 40117 de 2024), Decreto 1072 de 2015, Res. 0312 de 2019; referencias: NFPA 70E",
         "legalNotice":  "Formación para trabajadores que NO son electricistas. No habilita para intervenir instalaciones eléctricas: esas tareas solo las hace personal calificado y autorizado.",
@@ -4236,7 +4236,7 @@ export const COURSES = [
     {
         "id":  "herramientas-electricas",
         "title":  "Manejo Seguro de Herramientas Eléctricas Portátiles",
-        "hours":  1.5,
+        "hours":  2,
         "category":  "prevencion_sst",
         "regulation":  "Decreto 1072 de 2015, Res. 0312 de 2019, Res. 2400 de 1979, RETIE (Res. 40117 de 2024), Res. 1792 de 1990",
         "legalNotice":  "Formación teórica para usuarios de herramientas eléctricas portátiles. No reemplaza el manual del fabricante de cada herramienta ni el entrenamiento práctico supervisado en el puesto.",
@@ -4643,7 +4643,7 @@ export const COURSES = [
     {
         "id":  "mecanica-basica",
         "title":  "Mecánica Básica Industrial y Seguridad en Mantenimiento",
-        "hours":  1.5,
+        "hours":  2,
         "category":  "prevencion_sst",
         "regulation":  "Decreto 1072 de 2015, Res. 0312 de 2019, Res. 2400 de 1979",
         "legalNotice":  "Formación teórica en seguridad para personal de mantenimiento mecánico y operarios que hacen ajustes básicos. No reemplaza el entrenamiento técnico en cada equipo, el manual del fabricante ni el procedimiento de bloqueo de energías.",
@@ -5050,7 +5050,7 @@ export const COURSES = [
     {
         "id":  "aislamiento-energias-avanzado",
         "title":  "Aislamiento Seguro de Energías Peligrosas (Nivel Avanzado)",
-        "hours":  1.5,
+        "hours":  2,
         "category":  "prevencion_sst",
         "regulation":  "Decreto 1072 de 2015, Res. 0312 de 2019, Res. 0491 de 2020, RETIE (Res. 40117 de 2024); referencias: OSHA 1910.147, ANSI/ASSP Z244.1",
         "legalNotice":  "Formación teórica avanzada para técnicos, supervisores y planeadores de mantenimiento. Se recomienda haber aprobado el curso de LOTO. No reemplaza los procedimientos específicos de aislamiento de su planta, la autorización para ejecutarlos ni la certificación presencial obligatoria en Espacios Confinados (Res. 0491 de 2020).",
@@ -5449,7 +5449,7 @@ export const COURSES = [
     {
         "id":  "seguridad-soldadura-corte",
         "title":  "Seguridad en Soldadura y Corte (Oxicorte, MIG, TIG, Electrodo)",
-        "hours":  1.5,
+        "hours":  2,
         "category":  "prevencion_sst",
         "regulation":  "Decreto 1072 de 2015, Res. 0312 de 2019, Res. 2400 de 1979; referencias: ANSI/AWS Z49.1, NFPA 51B, OSHA 1910.252-254",
         "legalNotice":  "Formación teórica en seguridad para soldadores y ayudantes. No certifica la competencia técnica en soldadura ni reemplaza el entrenamiento práctico con los equipos de la empresa ni el permiso de trabajo en caliente.",
@@ -5856,7 +5856,7 @@ export const COURSES = [
     {
         "id":  "aparejador-cargas",
         "title":  "Fundamentos Teóricos de Aparejamiento de Cargas (Izaje Seguro)",
-        "hours":  1.5,
+        "hours":  2,
         "category":  "prevencion_sst",
         "regulation":  "Decreto 1072 de 2015, Res. 0312 de 2019, Res. 2400 de 1979; referencias: ASME B30.9, B30.26, B30.10 y B30.5",
         "legalNotice":  "Formación teórica en aparejamiento de cargas. No certifica la competencia como aparejador, señalero ni operador de grúa: la empresa o el cliente pueden exigir certificación por un organismo acreditado y evaluación práctica.",
@@ -6263,7 +6263,7 @@ export const COURSES = [
     {
         "id":  "almacenamiento-apilamiento-cargas",
         "title":  "Seguridad en Almacenamiento y Apilamiento de Cargas",
-        "hours":  1.5,
+        "hours":  2,
         "category":  "prevencion_sst",
         "regulation":  "Decreto 1072 de 2015, Res. 0312 de 2019, Res. 2400 de 1979; referencias: ANSI MH16.1, EN 15635 y NFPA 13",
         "legalNotice":  "Formación teórica en almacenamiento seguro. La operación de montacargas requiere entrenamiento y autorización específicos de operador, que este curso no reemplaza.",
@@ -6670,7 +6670,7 @@ export const COURSES = [
     {
         "id":  "andamiero",
         "title":  "Fundamentos Teóricos en Armado y Desarmado Seguro de Andamios",
-        "hours":  1.5,
+        "hours":  2,
         "category":  "regimen_especial",
         "regulation":  "Res. 4272 de 2021 (trabajo en alturas), Decreto 1072 de 2015, Res. 0312 de 2019; referencias: manual del fabricante del andamio y normas técnicas de andamios",
         "legalNotice":  "ATENCIÓN MARCO LEGAL ESPECIAL: este curso es fundamentación teórica sobre andamios. En Colombia, para trabajar con riesgo de caída igual o superior a 2,00 metros es obligatorio contar con certificación presencial vigente en trabajo en alturas expedida por un centro autorizado (Res. 4272 de 2021). Esta constancia no reemplaza esa certificación.",
@@ -7077,7 +7077,7 @@ export const COURSES = [
     {
         "id":  "manejo-amoniaco",
         "title":  "Manejo Seguro de Amoniaco (NH3) en Refrigeración Industrial",
-        "hours":  1.5,
+        "hours":  2,
         "category":  "prevencion_sst",
         "regulation":  "Decreto 1072 de 2015, Decreto 1496 de 2018, Res. 773 de 2021, Decreto 1347 de 2021; referencias: IIAR, OSHA 1910.119",
         "legalNotice":  "Formación teórica para personal que trabaja cerca de sistemas de refrigeración con amoniaco. No habilita para operar ni intervenir el sistema: eso requiere entrenamiento específico del fabricante o de la empresa, procedimientos escritos y autorización.",
@@ -7484,10 +7484,10 @@ export const COURSES = [
     {
         "id":  "manipulacion-alimentos",
         "title":  "Manipulación Higiénica de Alimentos (BPM)",
-        "hours":  1.5,
+        "hours":  2,
         "category":  "regimen_especial",
         "regulation":  "Resolución 2674 de 2013 (Ministerio de Salud y Protección Social), Ley 9 de 1979; referencias técnicas: OMS (cinco claves para la inocuidad) y FDA Food Code",
-        "legalNotice":  "ATENCIÓN MARCO LEGAL ESPECIAL: según la Res. 2674 de 2013, los manipuladores de alimentos deben tener reconocimiento médico de aptitud y recibir capacitación continua, con un mínimo de 10 horas al año. Esta constancia cubre 1,5 horas de ese plan. Valide con la Secretaría de Salud de su municipio si exige que el capacitador o la entidad estén inscritos o autorizados.",
+        "legalNotice":  "ATENCIÓN MARCO LEGAL ESPECIAL: según la Res. 2674 de 2013, los manipuladores de alimentos deben tener reconocimiento médico de aptitud y recibir capacitación continua, con un mínimo de 10 horas al año. Esta constancia cubre 2 horas de ese plan. Valide con la Secretaría de Salud de su municipio si exige que el capacitador o la entidad estén inscritos o autorizados.",
         "summary":  "Por qué los alimentos enferman, qué exige la Res. 2674 de 2013 al manipulador, la higiene personal y el lavado de manos, la contaminación cruzada y los alérgenos, el control de temperaturas, la recepción y el almacenamiento, la limpieza, desinfección y control de plagas, y qué hacer ante un posible brote.",
         "fieldCase":  "En un casino de empresa se cortó pollo crudo en una tabla y, sin lavarla ni desinfectarla, se usó la misma tabla para picar la ensalada. Esa tarde, varios trabajadores presentaron diarrea, fiebre y vómito. El laboratorio confirmó Salmonella.",
         "checklist":  [
@@ -7523,7 +7523,7 @@ export const COURSES = [
                         },
                         {
                             "title":  "El manipulador: estado de salud y capacitación obligatoria",
-                            "content":  "\n        \u003cp\u003eUn \u003cstrong\u003emanipulador de alimentos\u003c/strong\u003e es toda persona que interviene directamente, aunque sea de forma ocasional, en actividades de fabricación, preparación, envase, almacenamiento, transporte o servicio de alimentos.\u003c/p\u003e\n        \u003cp\u003e\u003cstrong\u003eEstado de salud.\u003c/strong\u003e La Resolución 2674 de 2013 exige:\u003c/p\u003e\n        \u003cul\u003e\n          \u003cli\u003eUn \u003cstrong\u003ereconocimiento médico\u003c/strong\u003e que certifique la aptitud para manipular alimentos, antes de empezar y al menos una vez al año, y cada vez que se considere necesario por razones clínicas o epidemiológicas, por ejemplo después de una enfermedad que pueda contaminar los alimentos.\u003c/li\u003e\n          \u003cli\u003eQue la empresa tome medidas para que \u003cstrong\u003eno manipule alimentos\u003c/strong\u003e ninguna persona de quien se sepa o se sospeche que padece una enfermedad que pueda transmitirse por los alimentos, o que tenga heridas infectadas, irritaciones de la piel o diarrea.\u003c/li\u003e\n        \u003c/ul\u003e\n        \u003cp\u003e\u003cstrong\u003eSu responsabilidad como manipulador:\u003c/strong\u003e informar al supervisor \u003cstrong\u003eantes de trabajar\u003c/strong\u003e si tiene diarrea, vómito, fiebre, ictericia (piel u ojos amarillos), dolor de garganta con fiebre, secreción por oídos, ojos o nariz, o heridas y lesiones en manos y brazos. La empresa lo reubicará en tareas sin contacto con alimentos o lo enviará a valoración médica. Trabajar enfermo \"para no fallar\" es uno de los orígenes más comunes de los brotes.\u003c/p\u003e\n        \u003cp\u003e\u003cstrong\u003eHeridas pequeñas:\u003c/strong\u003e se cubren con un vendaje impermeable de color visible y, encima, un guante.\u003c/p\u003e\n        \u003cp\u003e\u003cstrong\u003eCapacitación.\u003c/strong\u003e La resolución exige que la empresa tenga un \u003cstrong\u003eplan de capacitación continuo y permanente\u003c/strong\u003e para los manipuladores, desde el momento de su contratación, con una \u003cstrong\u003eintensidad mínima de 10 horas al año\u003c/strong\u003e, sobre:\u003c/p\u003e\n        \u003cul\u003e\n          \u003cli\u003eprácticas higiénicas en la manipulación;\u003c/li\u003e\n          \u003cli\u003elos riesgos de contaminación y su control;\u003c/li\u003e\n          \u003cli\u003elimpieza y desinfección, y los demás programas del plan de saneamiento;\u003c/li\u003e\n          \u003cli\u003elas tareas específicas que realiza cada persona.\u003c/li\u003e\n        \u003c/ul\u003e\n        \u003cp\u003eEl plan debe estar \u003cstrong\u003eescrito, documentado y con evidencia\u003c/strong\u003e de su cumplimiento. La capacitación puede darla la empresa, personas naturales o entidades con la idoneidad requerida. Algunas secretarías de salud verifican o exigen que el capacitador esté inscrito o autorizado: consulte en su municipio.\u003c/p\u003e\n        \u003cp\u003e\u003cstrong\u003eEste curso\u003c/strong\u003e aporta 1,5 horas a ese plan. Las horas restantes y la práctica se completan en su empresa.\u003c/p\u003e\n      ",
+                            "content":  "\n        \u003cp\u003eUn \u003cstrong\u003emanipulador de alimentos\u003c/strong\u003e es toda persona que interviene directamente, aunque sea de forma ocasional, en actividades de fabricación, preparación, envase, almacenamiento, transporte o servicio de alimentos.\u003c/p\u003e\n        \u003cp\u003e\u003cstrong\u003eEstado de salud.\u003c/strong\u003e La Resolución 2674 de 2013 exige:\u003c/p\u003e\n        \u003cul\u003e\n          \u003cli\u003eUn \u003cstrong\u003ereconocimiento médico\u003c/strong\u003e que certifique la aptitud para manipular alimentos, antes de empezar y al menos una vez al año, y cada vez que se considere necesario por razones clínicas o epidemiológicas, por ejemplo después de una enfermedad que pueda contaminar los alimentos.\u003c/li\u003e\n          \u003cli\u003eQue la empresa tome medidas para que \u003cstrong\u003eno manipule alimentos\u003c/strong\u003e ninguna persona de quien se sepa o se sospeche que padece una enfermedad que pueda transmitirse por los alimentos, o que tenga heridas infectadas, irritaciones de la piel o diarrea.\u003c/li\u003e\n        \u003c/ul\u003e\n        \u003cp\u003e\u003cstrong\u003eSu responsabilidad como manipulador:\u003c/strong\u003e informar al supervisor \u003cstrong\u003eantes de trabajar\u003c/strong\u003e si tiene diarrea, vómito, fiebre, ictericia (piel u ojos amarillos), dolor de garganta con fiebre, secreción por oídos, ojos o nariz, o heridas y lesiones en manos y brazos. La empresa lo reubicará en tareas sin contacto con alimentos o lo enviará a valoración médica. Trabajar enfermo \"para no fallar\" es uno de los orígenes más comunes de los brotes.\u003c/p\u003e\n        \u003cp\u003e\u003cstrong\u003eHeridas pequeñas:\u003c/strong\u003e se cubren con un vendaje impermeable de color visible y, encima, un guante.\u003c/p\u003e\n        \u003cp\u003e\u003cstrong\u003eCapacitación.\u003c/strong\u003e La resolución exige que la empresa tenga un \u003cstrong\u003eplan de capacitación continuo y permanente\u003c/strong\u003e para los manipuladores, desde el momento de su contratación, con una \u003cstrong\u003eintensidad mínima de 10 horas al año\u003c/strong\u003e, sobre:\u003c/p\u003e\n        \u003cul\u003e\n          \u003cli\u003eprácticas higiénicas en la manipulación;\u003c/li\u003e\n          \u003cli\u003elos riesgos de contaminación y su control;\u003c/li\u003e\n          \u003cli\u003elimpieza y desinfección, y los demás programas del plan de saneamiento;\u003c/li\u003e\n          \u003cli\u003elas tareas específicas que realiza cada persona.\u003c/li\u003e\n        \u003c/ul\u003e\n        \u003cp\u003eEl plan debe estar \u003cstrong\u003eescrito, documentado y con evidencia\u003c/strong\u003e de su cumplimiento. La capacitación puede darla la empresa, personas naturales o entidades con la idoneidad requerida. Algunas secretarías de salud verifican o exigen que el capacitador esté inscrito o autorizado: consulte en su municipio.\u003c/p\u003e\n        \u003cp\u003e\u003cstrong\u003eEste curso\u003c/strong\u003e aporta 2 horas a ese plan. Las horas restantes y la práctica se completan en su empresa.\u003c/p\u003e\n      ",
                             "keyPoints":  [
                                               "Reconocimiento médico de aptitud antes de empezar, al menos una vez al año y cuando haya razones clínicas.",
                                               "El manipulador enfermo, con diarrea o heridas infectadas, no manipula alimentos: lo informa antes de trabajar.",
@@ -7891,7 +7891,7 @@ export const COURSES = [
     {
         "id":  "copasst",
         "title":  "COPASST: Comité Paritario de Seguridad y Salud en el Trabajo",
-        "hours":  1.5,
+        "hours":  2,
         "category":  "gestion_sst",
         "regulation":  "Res. 2013 de 1986, Decreto-Ley 1295 de 1994, Decreto 1072 de 2015, Res. 0312 de 2019, Res. 1401 de 2007",
         "legalNotice":  "Formación para integrantes del COPASST y vigías de SST. Complementa la capacitación que deben brindar el empleador y la ARL. No reemplaza la conformación formal del comité, sus actas ni el acompañamiento del responsable del SG-SST.",
@@ -8298,7 +8298,7 @@ export const COURSES = [
     {
         "id":  "comite-convivencia-laboral",
         "title":  "Comité de Convivencia Laboral: prevención del acoso laboral",
-        "hours":  1.5,
+        "hours":  2,
         "category":  "gestion_sst",
         "regulation":  "Ley 1010 de 2006, Res. 3461 de 2025 (deroga Res. 652 y 1356 de 2012), Ley 2365 de 2024, Res. 2646 de 2008 y Res. 2764 de 2022",
         "legalNotice":  "Formación para integrantes del Comité de Convivencia Laboral, jefes y talento humano. No es asesoría jurídica. Cada caso debe tramitarse con el procedimiento interno de la empresa y el texto vigente de la norma.",
