@@ -1222,7 +1222,7 @@ export function renderCourseSimulator(courseId) {
         </div>
         <div class="sst-sim-body">
           <div class="sst-gas-stage sst-temp-stage" data-temp-stage role="application" aria-label="Escena interactiva de cocina para medir temperaturas con termómetro">
-            <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="sst-gas-svg" aria-hidden="true">
+            <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
               <rect width="640" height="360" fill="#0f172a"/>
               <rect x="0" y="230" width="640" height="130" fill="#1e293b"/>
               <line x1="0" y1="230" x2="640" y2="230" stroke="#475569" stroke-width="2"/>
@@ -1383,10 +1383,10 @@ export function renderCourseSimulator(courseId) {
               <rect x="70" y="148" width="54" height="58" rx="14" fill="#0ea5e9" opacity="0.28" stroke="#38bdf8" stroke-width="2"/>
               <text x="97" y="256" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">CARETA FACIAL OK</text>
             </svg>
-            <button type="button" class="sst-bench-pin" data-insp-pin="guard" data-hazard="1" style="left:31%;top:42%;">1. Sin guarda / disco</button>
-            <button type="button" class="sst-bench-pin" data-insp-pin="cable" data-hazard="1" style="left:76%;top:57%;">2. Empalme cinta</button>
-            <button type="button" class="sst-bench-pin" data-insp-pin="plug" data-hazard="1" style="left:87%;top:64%;">3. Sin tierra</button>
-            <button type="button" class="sst-bench-pin safe-pin" data-insp-pin="ppe" data-hazard="0" style="left:15%;top:56%;">Careta OK</button>
+            <button type="button" class="sst-bench-pin" data-insp-pin="guard" data-hazard="1" style="left:32%;top:38%;">1. Sin guarda / disco</button>
+            <button type="button" class="sst-bench-pin" data-insp-pin="cable" data-hazard="1" style="left:72%;top:48%;">2. Empalme cinta</button>
+            <button type="button" class="sst-bench-pin" data-insp-pin="plug" data-hazard="1" style="left:78%;top:72%;">3. Sin tierra</button>
+            <button type="button" class="sst-bench-pin safe-pin" data-insp-pin="ppe" data-hazard="0" style="left:20%;top:66%;">Careta OK</button>
           </div>
           <div class="sst-gas-actions" style="margin-top:0.75rem;">
             <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-insp-run>Verificar y probar arranque</button>
@@ -1433,10 +1433,10 @@ export function renderCourseSimulator(courseId) {
               <text x="552" y="116" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="900">⚡</text>
               <text x="552" y="148" text-anchor="middle" fill="#86efac" font-size="10.5" font-weight="700">SEÑAL RETIE OK</text>
             </svg>
-            <button type="button" class="sst-bench-pin" data-elec-pin="panel" data-hazard="1" style="left:22%;top:42%;">1. Tablero abierto</button>
-            <button type="button" class="sst-bench-pin" data-elec-pin="blocked" data-hazard="1" style="left:44%;top:62%;">2. Acceso obstruido</button>
-            <button type="button" class="sst-bench-pin" data-elec-pin="wet" data-hazard="1" style="left:74%;top:80%;">3. Cable en agua</button>
-            <button type="button" class="sst-bench-pin safe-pin" data-elec-pin="sign" data-hazard="0" style="left:86%;top:32%;">Señal OK</button>
+            <button type="button" class="sst-bench-pin" data-elec-pin="panel" data-hazard="1" style="left:24%;top:40%;">1. Tablero abierto</button>
+            <button type="button" class="sst-bench-pin" data-elec-pin="blocked" data-hazard="1" style="left:46%;top:62%;">2. Acceso obstruido</button>
+            <button type="button" class="sst-bench-pin" data-elec-pin="wet" data-hazard="1" style="left:72%;top:80%;">3. Cable en agua</button>
+            <button type="button" class="sst-bench-pin safe-pin" data-elec-pin="sign" data-hazard="0" style="left:80%;top:32%;">Señal OK</button>
           </div>
           <div class="sst-gas-actions" style="margin-top:0.75rem;">
             <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-elec-run>Validar reporte a Mantenimiento Eléctrico</button>
@@ -1846,7 +1846,7 @@ export function bindSimulators(scope) {
           { id: 'low', label: 'Sumidero / drenaje (vapores pesados)', x: 78, y: 80, lel: 15, o2: 19.8, r: 24, note: 'Vapores pesados de solventes acumulados al ras del piso.' }
         ],
         svg: () => `
-          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="sst-gas-svg" aria-hidden="true">
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
             <defs>
               <linearGradient id="gasWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="72%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient>
               <radialGradient id="gasCloudRed"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.48"/><stop offset="65%" stop-color="#f97316" stop-opacity="0.18"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
@@ -1888,7 +1888,7 @@ export function bindSimulators(scope) {
           { id: 'low', label: 'Fondo del tanque (sedimentos / O₂ bajo)', x: 52, y: 80, lel: 18, o2: 18.3, r: 24, note: 'Vapores pesados de hidrocarburos y deficiencia de oxígeno (< 19,5 %).' }
         ],
         svg: () => `
-          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="sst-gas-svg" aria-hidden="true">
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
             <defs>
               <radialGradient id="gasCloudTank"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.52"/><stop offset="70%" stop-color="#f59e0b" stop-opacity="0.2"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
             </defs>
@@ -1924,7 +1924,7 @@ export function bindSimulators(scope) {
           { id: 'low', label: 'Área exterior despejada', x: 50, y: 78, lel: 0, o2: 20.9, r: 22, note: 'Atmósfera limpia fuera de la línea.' }
         ],
         svg: () => `
-          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="sst-gas-svg" aria-hidden="true">
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
             <defs>
               <radialGradient id="gasCloudPipe"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.5"/><stop offset="68%" stop-color="#f97316" stop-opacity="0.18"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
             </defs>
@@ -2399,7 +2399,7 @@ export function bindSimulators(scope) {
         plume: { cx: 74, cy: 50, rx: 28, ry: 22 },
         safes: [{ x: 14, y: 50, name: 'Punto Oeste (contra el viento)' }, { x: 50, y: 15, name: 'Punto Norte (perpendicular)' }],
         svg: () => `
-          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="sst-gas-svg" aria-hidden="true">
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
             <rect width="640" height="360" fill="#0f172a"/>
             <path d="M 320 180 L 630 85 L 630 275 Z" fill="#ef4444" opacity="0.32" class="sst-gas-cloud"/>
             <ellipse cx="480" cy="180" rx="140" ry="72" fill="#f97316" opacity="0.22" class="sst-gas-cloud"/>
@@ -2423,7 +2423,7 @@ export function bindSimulators(scope) {
         plume: { cx: 50, cy: 76, rx: 24, ry: 24 },
         safes: [{ x: 50, y: 15, name: 'Punto Norte (contra el viento)' }, { x: 16, y: 50, name: 'Punto Oeste (perpendicular)' }],
         svg: () => `
-          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="sst-gas-svg" aria-hidden="true">
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
             <rect width="640" height="360" fill="#0f172a"/>
             <path d="M 320 165 L 185 355 L 455 355 Z" fill="#ef4444" opacity="0.34" class="sst-gas-cloud"/>
             <circle cx="320" cy="165" r="26" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
@@ -2443,7 +2443,7 @@ export function bindSimulators(scope) {
         plume: { cx: 24, cy: 26, rx: 28, ry: 24 },
         safes: [{ x: 84, y: 78, name: 'Punto Sureste (contra el viento)' }, { x: 82, y: 24, name: 'Punto Noreste (perpendicular)' }],
         svg: () => `
-          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" class="sst-gas-svg" aria-hidden="true">
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
             <rect width="640" height="360" fill="#0f172a"/>
             <path d="M 340 190 L 20 10 L 180 10 L 20 160 Z" fill="#ef4444" opacity="0.34" class="sst-gas-cloud"/>
             <ellipse cx="170" cy="100" rx="135" ry="74" transform="rotate(32 170 100)" fill="#f97316" opacity="0.24" class="sst-gas-cloud"/>
