@@ -100,27 +100,44 @@ export async function renderCompanyStore() {
       </div>
 
       <div class="iui-card sst-co-summary">
-        <h2 class="iui-h3" style="margin-top:0;">2. Resumen</h2>
+        <h2 class="iui-h3" style="margin-top:0;">2. Resumen de cupos</h2>
         <div id="co-quote" class="sst-co-quote"><p class="iui-muted iui-small">Indique la cantidad de cupos.</p></div>
-        <h2 class="iui-h3">3. Datos de facturación y acceso</h2>
-        <p class="iui-xs iui-muted">Con esta cuenta usted administra los cupos. Si es nueva, le enviaremos un enlace al correo para crear la contraseña.</p>
-        <div id="co-error" class="iui-alert iui-alert-danger" style="display:none;"></div>
-        <form id="co-form">
-          <div class="iui-field"><label class="iui-label" for="ce-company">Empresa *</label><input class="iui-input" id="ce-company" name="company" required value="${esc(prefill.company && prefill.company !== 'Independiente' ? prefill.company : '')}" /></div>
-          <div class="iui-field"><label class="iui-label" for="ce-nit">NIT de la empresa (para cotización / facturación)</label><input class="iui-input" id="ce-nit" name="companyNit" placeholder="Ej: 900.123.456-7" /></div>
-          <div class="iui-field"><label class="iui-label" for="ce-name">Nombre del responsable *</label><input class="iui-input" id="ce-name" name="fullName" required value="${esc(prefill.fullName || '')}" /></div>
-          <div class="iui-field"><label class="iui-label" for="ce-doc">Documento *</label><input class="iui-input" id="ce-doc" name="documentId" required value="${esc(prefill.documentId || '')}" /></div>
-          <div class="iui-field"><label class="iui-label" for="ce-email">Correo *</label><input class="iui-input" id="ce-email" name="email" type="email" required value="${esc(prefill.email || '')}" /></div>
-          <div class="iui-field"><label class="iui-label" for="ce-pass">Contraseña (solo si ya tiene cuenta)</label><input class="iui-input" id="ce-pass" name="password" type="password" autocomplete="current-password" /></div>
-          <div class="iui-field"><label class="iui-label" for="ce-code">Cupón (opcional)</label><input class="iui-input" id="ce-code" name="discountCode" style="text-transform:uppercase;" /></div>
-          ${legalChecks()}
-          <button type="submit" class="iui-btn iui-btn-primary" id="ce-pay" style="width:100%;" ${ready ? '' : 'disabled'}>Continuar al pago seguro</button>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:0.55rem;">
-            <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" id="ce-pdf"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Cotización PDF</button>
-            <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" id="ce-wa"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> Enviar por WhatsApp</button>
+
+        <div class="sst-co-mode-tabs" role="tablist" aria-label="Modo cotizar o comprar">
+          <button type="button" class="sst-co-mtab active" data-co-mode="quote" role="tab" aria-selected="true">Cotizar (PDF / WhatsApp)</button>
+          <button type="button" class="sst-co-mtab" data-co-mode="pay" role="tab" aria-selected="false">Comprar en línea</button>
+        </div>
+
+        <!-- MODO 1: COTIZADOR FORMAL (SIN PAGO) -->
+        <div id="co-panel-quote">
+          <p class="iui-xs iui-muted" style="margin:0 0 0.75rem;">Genere una <strong>propuesta comercial en PDF</strong> con logo, precios, descuentos y el <strong>temario completo de cada curso cotizado</strong> para presentar a compras o gerencia.</p>
+          <div class="iui-field"><label class="iui-label" for="cq-company">Empresa</label><input class="iui-input" id="cq-company" placeholder="Nombre de la empresa" value="${esc(prefill.company && prefill.company !== 'Independiente' ? prefill.company : '')}" /></div>
+          <div class="iui-field"><label class="iui-label" for="cq-nit">NIT de la empresa</label><input class="iui-input" id="cq-nit" placeholder="Ej: 900.123.456-7" /></div>
+          <div class="iui-field"><label class="iui-label" for="cq-contact">Persona de contacto</label><input class="iui-input" id="cq-contact" placeholder="Nombre y cargo" value="${esc(prefill.fullName || '')}" /></div>
+          <div class="iui-field"><label class="iui-label" for="cq-email">Correo de contacto</label><input class="iui-input" id="cq-email" type="email" placeholder="correo@empresa.com" value="${esc(prefill.email || '')}" /></div>
+          <div style="display:flex; flex-direction:column; gap:0.55rem; margin-top:0.85rem;">
+            <button type="button" class="iui-btn iui-btn-primary" id="ce-pdf" style="width:100%;"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Descargar Cotización Formal (PDF)</button>
+            <button type="button" class="iui-btn iui-btn-secondary" id="ce-wa" style="width:100%;"><svg class="sst-wa-ico" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.86 11.86 0 0 0 5.76 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.18-3.47-8.42zM12.07 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.52-5.25c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.14 1.03 7.01 2.9a9.85 9.85 0 0 1 2.9 7c0 5.47-4.45 9.88-9.91 9.88zm5.43-7.42c-.3-.15-1.76-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.48-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg> Enviar cotización por WhatsApp</button>
           </div>
-          <p class="iui-xs iui-muted" style="margin-top:0.6rem;">Pago con Wompi: tarjeta, PSE, Nequi o Bancolombia. Al aprobarse, recibe los códigos por correo y en "Mi empresa".</p>
-        </form>
+        </div>
+
+        <!-- MODO 2: COMPRA Y PAGO EN LÍNEA (SEPARADO) -->
+        <div id="co-panel-pay" hidden>
+          <p class="iui-xs iui-muted" style="margin:0 0 0.75rem;">Con esta cuenta usted administra los cupos y descarga reportes. Si es nueva, le enviaremos un enlace al correo para crear la contraseña.</p>
+          <div id="co-error" class="iui-alert iui-alert-danger" style="display:none;"></div>
+          <form id="co-form">
+            <div class="iui-field"><label class="iui-label" for="ce-company">Empresa *</label><input class="iui-input" id="ce-company" name="company" required value="${esc(prefill.company && prefill.company !== 'Independiente' ? prefill.company : '')}" /></div>
+            <div class="iui-field"><label class="iui-label" for="ce-nit">NIT de la empresa</label><input class="iui-input" id="ce-nit" name="companyNit" placeholder="Ej: 900.123.456-7" /></div>
+            <div class="iui-field"><label class="iui-label" for="ce-name">Nombre del responsable *</label><input class="iui-input" id="ce-name" name="fullName" required value="${esc(prefill.fullName || '')}" /></div>
+            <div class="iui-field"><label class="iui-label" for="ce-doc">Documento *</label><input class="iui-input" id="ce-doc" name="documentId" required value="${esc(prefill.documentId || '')}" /></div>
+            <div class="iui-field"><label class="iui-label" for="ce-email">Correo *</label><input class="iui-input" id="ce-email" name="email" type="email" required value="${esc(prefill.email || '')}" /></div>
+            <div class="iui-field"><label class="iui-label" for="ce-pass">Contraseña (solo si ya tiene cuenta)</label><input class="iui-input" id="ce-pass" name="password" type="password" autocomplete="current-password" /></div>
+            <div class="iui-field"><label class="iui-label" for="ce-code">Cupón (opcional)</label><input class="iui-input" id="ce-code" name="discountCode" style="text-transform:uppercase;" /></div>
+            ${legalChecks()}
+            <button type="submit" class="iui-btn iui-btn-primary" id="ce-pay" style="width:100%;" ${ready ? '' : 'disabled'}>Continuar al pago seguro</button>
+            <p class="iui-xs iui-muted" style="margin-top:0.6rem;">Pago con Wompi: tarjeta, PSE, Nequi o Bancolombia. Al aprobarse, recibe los códigos por correo y en "Mi empresa".</p>
+          </form>
+        </div>
       </div>
     </section>`;
 
@@ -155,14 +172,42 @@ export async function renderCompanyStore() {
   root().querySelectorAll('.sst-co-qty').forEach((i) => i.addEventListener('input', quote));
   quote();
 
+  // Cambio entre Cotizador y Compra en línea (sincronizando datos entre ambos)
+  root().querySelectorAll('[data-co-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.coMode;
+      root().querySelectorAll('[data-co-mode]').forEach((b) => {
+        const act = b.dataset.coMode === mode;
+        b.classList.toggle('active', act);
+        b.setAttribute('aria-selected', String(act));
+      });
+      document.getElementById('co-panel-quote').hidden = mode !== 'quote';
+      document.getElementById('co-panel-pay').hidden = mode !== 'pay';
+      if (mode === 'pay') {
+        const copyVal = (src, dst) => {
+          const s = document.getElementById(src)?.value?.trim();
+          const d = document.getElementById(dst);
+          if (s && d && !d.value.trim()) d.value = s;
+        };
+        copyVal('cq-company', 'ce-company');
+        copyVal('cq-nit', 'ce-nit');
+        copyVal('cq-contact', 'ce-name');
+        copyVal('cq-email', 'ce-email');
+      }
+    });
+  });
+
   const byId = Object.fromEntries(COURSES.map((c) => [c.id, c]));
   const quoteData = () => {
     const s = seats();
     const rows = Object.keys(s).map((id) => ({
+      id,
+      course: byId[id] || null,
       title: byId[id]?.title || id,
+      hours: byId[id]?.hours || 1.5,
       qty: s[id],
-      unit: prices[id] || 0,
-      sub: (prices[id] || 0) * s[id]
+      unit: prices[id] || 150000,
+      sub: (prices[id] || 150000) * s[id]
     }));
     const totalQty = rows.reduce((a, r) => a + r.qty, 0);
     const subtotal = rows.reduce((a, r) => a + r.sub, 0);
@@ -173,63 +218,266 @@ export async function renderCompanyStore() {
     return { rows, totalQty, subtotal, pct, discount, total };
   };
 
-  document.getElementById('ce-pdf')?.addEventListener('click', () => {
+  async function loadQuoteLogo() {
+    try {
+      const res = await fetch('./img/logo-cr.png');
+      if (!res.ok) return null;
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = url;
+      });
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.drawImage(img, 0, 0, 256, 256);
+      URL.revokeObjectURL(url);
+      return c.toDataURL('image/png');
+    } catch {
+      return null;
+    }
+  }
+
+  document.getElementById('ce-pdf')?.addEventListener('click', async () => {
     const q = quoteData();
     if (!q.totalQty) return toast('Indique la cantidad de cupos antes de descargar la cotización.', 'warning');
     const jsPDF = window.jspdf?.jsPDF;
     if (!jsPDF) return toast('No se pudo cargar el generador de PDF.', 'danger');
+
     const doc = new jsPDF({ unit: 'mm', format: 'letter' });
-    const companyName = document.getElementById('ce-company')?.value.trim() || 'Cliente empresarial';
-    const companyNit = document.getElementById('ce-nit')?.value.trim() || '';
+    const logoUrl = await loadQuoteLogo();
+    const companyName = document.getElementById('cq-company')?.value.trim() || document.getElementById('ce-company')?.value.trim() || 'Cliente empresarial';
+    const companyNit = document.getElementById('cq-nit')?.value.trim() || document.getElementById('ce-nit')?.value.trim() || '';
+    const contactName = document.getElementById('cq-contact')?.value.trim() || '';
+    const contactEmail = document.getElementById('cq-email')?.value.trim() || '';
     const resp = APP_CONFIG.responsable || {};
-    doc.setFontSize(16);
-    doc.setTextColor(11, 27, 51);
-    doc.text(APP_CONFIG.platformName || 'Carlos Ríos · Formación SST', 18, 22);
-    doc.setFontSize(10);
-    doc.setTextColor(71, 85, 105);
-    doc.text(`Cotización formal de cupos · ${new Date().toLocaleDateString('es-CO')}`, 18, 29);
-    doc.text(`Cliente: ${companyName}${companyNit ? ' · NIT ' + companyNit : ''}`, 18, 36);
-    if (resp.razonSocial && !resp.razonSocial.includes('CONFIGURAR')) {
-      doc.text(`Emisor: ${resp.razonSocial} · NIT ${resp.nit || ''}`, 18, 42);
-    }
-    let y = 54;
-    doc.setFontSize(10);
+    const todayStr = new Date().toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' });
+    const quoteNo = 'COT-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(Math.floor(100 + Math.random() * 900));
+
+    // ----- PÁGINA 1: PROPUESTA COMERCIAL -----
+    // Encabezado con logo y datos del proveedor
+    if (logoUrl) doc.addImage(logoUrl, 'PNG', 16, 12, 24, 24);
+    const tx = logoUrl ? 44 : 16;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
     doc.setTextColor(15, 23, 42);
-    doc.text('Curso', 18, y);
-    doc.text('Cupos', 135, y);
-    doc.text('Subtotal', 165, y);
-    y += 4;
-    doc.line(18, y, 196, y);
-    y += 7;
-    q.rows.forEach((r) => {
-      const lines = doc.splitTextToSize(r.title, 110);
-      doc.text(lines, 18, y);
-      doc.text(String(r.qty), 138, y);
-      doc.text(r.sub ? fmtCOP(r.sub) : 'A confirmar', 165, y);
-      y += Math.max(7, lines.length * 5.5 + 2);
-    });
-    y += 4;
-    doc.line(18, y, 196, y);
-    y += 8;
-    if (q.pct) {
-      doc.text(`Descuento por volumen (${q.pct} %): -${fmtCOP(q.discount)}`, 120, y);
-      y += 7;
-    }
-    doc.setFontSize(12);
-    doc.text(`TOTAL (${q.totalQty} cupos): ${q.total ? fmtCOP(q.total) : 'A confirmar'}`, 120, y);
+    doc.text(resp.razonSocial || 'Carlos Andrés Ríos Castillo', tx, 19);
+    doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
+    doc.setTextColor(71, 85, 105);
+    doc.text(`NIT ${resp.nit || '1018455016-7'} (No Responsable de IVA · RUT 49) · ${APP_CONFIG.about?.trainerLicense || 'Licencia SST · Resolución No. 36688-2026'}`, tx, 24.5, { maxWidth: 155 });
+    doc.text(`${resp.domicilio || 'Bogotá D.C., Colombia'} · ${resp.correo || 'carcrios@gmail.com'} · ${resp.telefono || '+57 311 444 6425'}`, tx, 29.5, { maxWidth: 155 });
+    doc.text(`Plataforma: ${APP_CONFIG.platformName || 'Carlos Ríos · Formación SST'}`, tx, 34.5);
+
+    // Banda azul marino de título
+    doc.setFillColor(15, 23, 42);
+    doc.rect(16, 40, 184, 13, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(255, 255, 255);
+    doc.text('PROPUESTA COMERCIAL Y COTIZACIÓN DE CAPACITACIÓN SST', 20, 48);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.text(`${quoteNo} · ${todayStr}`, 196, 48, { align: 'right' });
+
+    // Bloque datos del cliente
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(226, 232, 240);
+    doc.rect(16, 57, 184, 20, 'FD');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(30, 41, 59);
+    doc.text('PARA:', 20, 63.5);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`${companyName}${companyNit ? '   ·   NIT ' + companyNit : ''}`, 34, 63.5, { maxWidth: 162 });
+    doc.setFont('helvetica', 'bold');
+    doc.text('CONTACTO:', 20, 70.5);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`${contactName || 'Área SST / Talento Humano'}${contactEmail ? '   ·   ' + contactEmail : ''}`, 42, 70.5, { maxWidth: 154 });
+
+    // Tabla de cursos cotizados
+    let y = 85;
+    doc.setFillColor(30, 58, 138);
+    doc.rect(16, y, 184, 8, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.8);
+    doc.setTextColor(255, 255, 255);
+    doc.text('Curso virtual SST', 20, y + 5.4);
+    doc.text('Horas', 118, y + 5.4, { align: 'center' });
+    doc.text('Cupos', 136, y + 5.4, { align: 'center' });
+    doc.text('V. Unitario', 164, y + 5.4, { align: 'right' });
+    doc.text('Subtotal', 196, y + 5.4, { align: 'right' });
+    y += 8;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.8);
+    q.rows.forEach((r, idx) => {
+      const lines = doc.splitTextToSize(r.title, 90);
+      const rowH = Math.max(8, lines.length * 4.5 + 4);
+      if (y + rowH > 235) {
+        doc.addPage('letter', 'portrait');
+        y = 20;
+      }
+      if (idx % 2 === 1) {
+        doc.setFillColor(248, 250, 252);
+        doc.rect(16, y, 184, rowH, 'F');
+      }
+      doc.setDrawColor(226, 232, 240);
+      doc.line(16, y + rowH, 200, y + rowH);
+      doc.setTextColor(15, 23, 42);
+      doc.text(lines, 20, y + 5);
+      doc.text(fmtHours(r.hours, true), 118, y + 5, { align: 'center' });
+      doc.text(String(r.qty), 136, y + 5, { align: 'center' });
+      doc.text(fmtCOP(r.unit), 164, y + 5, { align: 'right' });
+      doc.text(fmtCOP(r.sub), 196, y + 5, { align: 'right' });
+      y += rowH;
+    });
+
+    // Totales
+    y += 5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(51, 65, 85);
+    doc.text(`Subtotal (${q.totalQty} cupos):`, 156, y, { align: 'right' });
+    doc.text(fmtCOP(q.subtotal), 196, y, { align: 'right' });
+    y += 6;
+    if (q.pct) {
+      doc.setTextColor(22, 163, 74);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Descuento por volumen (${q.pct} %):`, 156, y, { align: 'right' });
+      doc.text(`-${fmtCOP(q.discount)}`, 196, y, { align: 'right' });
+      y += 6;
+    }
+    doc.setFillColor(239, 246, 255);
+    doc.setDrawColor(37, 99, 235);
+    doc.rect(118, y - 4.5, 82, 10, 'FD');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(30, 58, 138);
+    doc.text('TOTAL COP:', 156, y + 2, { align: 'right' });
+    doc.text(fmtCOP(q.total), 196, y + 2, { align: 'right' });
+
+    // Entregables y condiciones comerciales
+    y += 14;
+    if (y > 215) { doc.addPage('letter', 'portrait'); y = 20; }
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(203, 213, 225);
+    doc.rect(16, y, 184, 44, 'FD');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.2);
+    doc.setTextColor(15, 23, 42);
+    doc.text('QUÉ INCLUYE ESTA PROPUESTA Y CONDICIONES COMERCIALES', 20, y + 6.5);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.3);
+    doc.setTextColor(51, 65, 85);
+    const terms = [
+      '• Acceso virtual 24/7 durante 12 meses desde celular, tablet o computador (un código de activación por cupo).',
+      '• Escenas interactivas de planta, simuladores, casos reales, juegos de práctica y evaluación en línea (aprueba con 80 %).',
+      '• Constancia PDF firmada por Especialista SST con intensidad horaria, temario completo y código QR verificable en línea.',
+      '• Panel empresarial de seguimiento en tiempo real y reporte descargable en Excel listo para auditorías del SG-SST.',
+      '• Modalidad de pago: en línea con Wompi (PSE, Nequi, Tarjeta) o mediante Cuenta de Cobro + RUT + PILA (No Responsable de IVA).',
+      '• Validez de la oferta: 15 días calendario. Consulte el contenido detallado y temario de cada curso en las páginas siguientes.'
+    ];
+    terms.forEach((t, k) => doc.text(t, 20, y + 12.5 + k * 5.2, { maxWidth: 176 }));
+
+    // ----- PÁGINA 2+: DESCRIPCIÓN DETALLADA Y TEMARIO DE CADA CURSO COTIZADO -----
+    doc.addPage('letter', 'portrait');
+    y = 18;
+    const drawDetailHeader = () => {
+      doc.setFillColor(15, 23, 42);
+      doc.rect(16, 12, 184, 10, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(255, 255, 255);
+      doc.text('CONTENIDO DETALLADO Y TEMARIO DE LOS CURSOS COTIZADOS', 20, 18.5);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.text(quoteNo, 196, 18.5, { align: 'right' });
+      y = 29;
+    };
+    drawDetailHeader();
+
+    q.rows.forEach((r, idx) => {
+      const c = r.course;
+      if (!c) return;
+      const sumLines = doc.splitTextToSize(c.summary || '', 176);
+      const regLines = doc.splitTextToSize(`Normativa de referencia: ${c.regulation || ''}`, 176);
+      const mods = c.modules || [];
+      const estHeight = 20 + sumLines.length * 4 + regLines.length * 3.8 + mods.length * 4.5 + 10;
+      if (y + estHeight > 258 && y > 35) {
+        doc.addPage('letter', 'portrait');
+        drawDetailHeader();
+      }
+      // Encabezado del curso
+      doc.setFillColor(239, 246, 255);
+      doc.setDrawColor(191, 219, 254);
+      doc.rect(16, y, 184, 9, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.8);
+      doc.setTextColor(30, 58, 138);
+      doc.text(`${idx + 1}. ${c.title}`, 20, y + 6, { maxWidth: 138 });
+      doc.setFontSize(8.2);
+      doc.text(`${fmtHours(c.hours)} · ${mods.length} módulos · ${r.qty} cupo${r.qty > 1 ? 's' : ''}`, 196, y + 6, { align: 'right' });
+      y += 13;
+
+      // Qué se va a ver (resumen)
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(30, 41, 59);
+      doc.text(sumLines, 20, y);
+      y += sumLines.length * 4 + 2.5;
+
+      // Normativa
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(8);
+      doc.setTextColor(71, 85, 105);
+      doc.text(regLines, 20, y);
+      y += regLines.length * 3.8 + 3;
+
+      // Temario numerado
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.3);
+      doc.setTextColor(15, 23, 42);
+      doc.text('Temario que verá el trabajador:', 20, y);
+      y += 4.5;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.1);
+      doc.setTextColor(51, 65, 85);
+      mods.forEach((m, mi) => {
+        if (y > 262) {
+          doc.addPage('letter', 'portrait');
+          drawDetailHeader();
+        }
+        const mLines = doc.splitTextToSize(`${mi + 1}. ${String(m.title || '').replace(/^\s*\d+\.\s*/, '')}`, 172);
+        doc.text(mLines, 24, y);
+        y += mLines.length * 4 + 0.8;
+      });
+      y += 6;
+    });
+
+    // Nota de alcance legal al final
+    if (y > 246) { doc.addPage('letter', 'portrait'); drawDetailHeader(); }
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(7.5);
     doc.setTextColor(100, 116, 139);
-    doc.text('Validez de la cotización: 15 días calendario. Acceso a los cursos por 12 meses con constancia verificable por QR.', 18, y + 16);
-    doc.save(`Cotizacion-SST-${new Date().toISOString().slice(0, 10)}.pdf`);
-    toast('Cotización PDF descargada.', 'success');
+    const scopeLines = doc.splitTextToSize(`Alcance legal: ${APP_CONFIG.legalScopeStatement}`, 184);
+    doc.text(scopeLines, 16, Math.min(256, y + 2));
+
+    doc.save(`Cotizacion-SST-${companyName.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 24)}-${new Date().toISOString().slice(0, 10)}.pdf`);
+    toast('Cotización formal PDF descargada con logo y temarios.', 'success');
   });
 
   document.getElementById('ce-wa')?.addEventListener('click', async () => {
     const q = quoteData();
     if (!q.totalQty) return toast('Indique la cantidad de cupos antes de enviar la cotización.', 'warning');
-    const companyName = document.getElementById('ce-company')?.value.trim();
-    const lines = q.rows.map((r) => `• ${r.qty}x ${r.title}`).join('\n');
-    const msg = `Hola, quiero cotizar cupos empresariales${companyName ? ' para ' + companyName : ''}:\n${lines}\nTotal: ${q.totalQty} cupos${q.total ? ' (' + fmtCOP(q.total) + ')' : ''}.`;
+    const companyName = document.getElementById('cq-company')?.value.trim() || document.getElementById('ce-company')?.value.trim();
+    const lines = q.rows.map((r) => `• ${r.qty}x ${r.title} (${fmtHours(r.hours, true)})`).join('\n');
+    const msg = `Hola Carlos, quiero cotizar cupos empresariales${companyName ? ' para ' + companyName : ''}:\n${lines}\nTotal: ${q.totalQty} cupos${q.total ? ' (' + fmtCOP(q.total) + ')' : ''}.`;
     const num = String(APP_CONFIG.WHATSAPP_NUMBER || '').replace(/\D/g, '');
     if (num.length >= 10) {
       window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
