@@ -3864,3 +3864,35 @@ body:has(#catalog-cart-bar .sst-cartbar) .iui-footer {
   height: 18px;
   flex-shrink: 0;
 }
+
+/* Pestañas separadas Cotizador vs Pago en línea en #empresas (v88) */
+.sst-co-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  padding: 0.3rem;
+  border-radius: 0.75rem;
+  background: var(--iui-surface-alt);
+  border: 1px solid var(--iui-border);
+  margin: 0.85rem 0 1rem;
+}
+.sst-co-mtab {
+  border: 0;
+  background: transparent;
+  color: var(--iui-text-secondary);
+  font-weight: 700;
+  font-size: 0.83rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: 0.55rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.sst-co-mtab.active {
+  background: var(--iui-primary-600);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+}
+[data-theme="dark"] .sst-co-mtab.active {
+  background: #2563eb;
+  color: #ffffff;
+}
