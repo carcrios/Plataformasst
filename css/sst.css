@@ -3852,3 +3852,15 @@ body:has(#catalog-cart-bar .sst-cartbar) .iui-footer {
     grid-template-columns: 1fr;
   }
 }
+
+/* Logo oficial de WhatsApp alineado dentro del botón flotante (v87) */
+.sst-wa-float {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.sst-wa-ico {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}

@@ -173,7 +173,7 @@ export async function renderLanding() {
         </div>
         <div class="sst-auth-lead">
           <h3 class="iui-h3" style="margin:0 0 0.35rem;">¿Capacita a su empresa o necesita propuesta formal?</h3>
-          <p class="iui-xs iui-muted" style="margin:0 0 0.85rem;">Déjenos sus datos y reciba el portafolio SST con descuentos por volumen (10 % desde 10 cupos · 20 % desde 30 cupos).</p>
+          <p class="iui-xs iui-muted" style="margin:0 0 0.75rem;">Déjenos sus datos o <a href="#empresas" style="font-weight:700;">genere su cotización PDF inmediata aquí →</a> (10 % desde 10 cupos · 20 % desde 30 cupos).</p>
           <form id="b2b-lead-form" class="sst-lead-form">
             <div class="sst-lead-row">
               <input class="iui-input" name="fullName" required placeholder="Tu nombre *" aria-label="Nombre" />
@@ -235,7 +235,14 @@ export async function renderLanding() {
       stEl.innerHTML = `<span class="sst-ok">✓ Recibido. Te contactaremos muy pronto con la propuesta para tu empresa.</span>`;
       toast('Solicitud enviada correctamente.', 'success');
     } catch (err) {
-      stEl.innerHTML = `<span style="color:var(--iui-danger-600);">${esc(err.message)}</span>`;
+      const wa = String(APP_CONFIG.WHATSAPP_NUMBER || '').replace(/\D/g, '');
+      if (wa.length >= 10) {
+        const msg = `Hola Carlos, solicito propuesta SST para ${fd.get('company') || 'mi empresa'}. Nombre: ${fd.get('fullName')}. Equipo: ${fd.get('teamSize')}. Correo: ${fd.get('email') || 'N/A'}. Tel: ${fd.get('phone')}.`;
+        const waUrl = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
+        stEl.innerHTML = `<span class="sst-ok">✓ Envía tu solicitud directo por WhatsApp: <a href="${waUrl}" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline;">Abrir WhatsApp con tus datos →</a></span>`;
+      } else {
+        stEl.innerHTML = `<span style="color:var(--iui-danger-600);">${esc(err.message)}</span>`;
+      }
     } finally {
       btn.disabled = false;
       btn.textContent = 'Solicitar propuesta';
@@ -348,7 +355,8 @@ function waLink() {
   const n = String(APP_CONFIG.WHATSAPP_NUMBER || '').replace(/\D/g, '');
   if (n.length < 10) return '';
   const msg = 'Hola, quiero cotizar cursos virtuales de SST para los trabajadores de mi empresa.';
-  return `<a class="sst-wa-float" href="https://wa.me/${n}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" aria-label="Cotizar para empresas por WhatsApp">Cotizar para empresas</a>`;
+  const waSvg = '<svg class="sst-wa-ico" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.86 11.86 0 0 0 5.76 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.18-3.47-8.42zM12.07 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.52-5.25c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.14 1.03 7.01 2.9a9.85 9.85 0 0 1 2.9 7c0 5.47-4.45 9.88-9.91 9.88zm5.43-7.42c-.3-.15-1.76-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.48-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>';
+  return `<a class="sst-wa-float" href="https://wa.me/${n}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" aria-label="Cotizar para empresas por WhatsApp">${waSvg}<span>Cotizar para empresas</span></a>`;
 }
 
 // Cursos de tareas de alto riesgo que incluyen el paso de permiso de trabajo y ATS
