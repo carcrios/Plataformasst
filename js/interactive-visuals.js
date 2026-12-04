@@ -129,11 +129,11 @@ export const COURSE_SCENES = {
       <circle cx="268" cy="225" r="5" fill="#f59e0b"/>
     `,
     hotspots: [
-      { x: 150, y: 115, label: '1. Dedicación exclusiva', risk: 'Si el vigía ayuda a soldar o trae herramientas, pierde de vista las chispas.', control: 'Su única tarea es vigilar y tiene autoridad para detener el trabajo.' },
-      { x: 211, y: 136, label: '2. Extintor adecuado y listo', risk: 'Usar el agente equivocado o un extintor descargado impide controlar un conato.', control: 'Verificar presión, pasador y tipo de agente (ej. PQS ABC) antes de iniciar.' },
-      { x: 352, y: 87, label: '3. Medio de alarma inmediata', risk: 'Intentar apagar un incendio avanzado sin avisar pone en riesgo toda la planta.', control: 'Tener radio, pulsador o teléfono listo para activar la brigada de inmediato.' },
-      { x: 280, y: 205, label: '4. Vigilar niveles inferiores', risk: 'La escoria atraviesa rejillas y enciende materiales fuera de la vista.', control: 'Sellar aberturas o asignar un segundo vigía en el nivel inferior/opuesto.' },
-      { x: 455, y: 95, label: '5. Guardia post-trabajo (60 min)', risk: 'Muchos incendios nacen de brasas ocultas 30–50 minutos después de terminar.', control: 'Permanecer al menos 60 minutos inspeccionando puntos calientes antes de cerrar el permiso.' }
+      { x: 222, y: 135, label: '1. Dedicación exclusiva', risk: 'Si el vigía ayuda a soldar o trae herramientas, pierde de vista las chispas.', control: 'Su única tarea es vigilar y tiene autoridad para detener el trabajo.' },
+      { x: 192, y: 234, label: '2. Extintor adecuado y listo', risk: 'Usar el agente equivocado o un extintor descargado impide controlar un conato.', control: 'Verificar presión, pasador y tipo de agente (ej. PQS ABC) antes de iniciar.' },
+      { x: 444, y: 126, label: '3. Medio de alarma inmediata', risk: 'Intentar apagar un incendio avanzado sin avisar pone en riesgo toda la planta.', control: 'Tener radio, pulsador o teléfono listo para activar la brigada de inmediato.' },
+      { x: 480, y: 234, label: '4. Vigilar niveles inferiores', risk: 'La escoria atraviesa rejillas y enciende materiales fuera de la vista.', control: 'Sellar aberturas o asignar un segundo vigía en el nivel inferior/opuesto.' },
+      { x: 378, y: 78, label: '5. Guardia post-trabajo (60 min)', risk: 'Muchos incendios nacen de brasas ocultas 30–50 minutos después de terminar.', control: 'Permanecer al menos 60 minutos inspeccionando puntos calientes antes de cerrar el permiso.' }
     ]
   },
 
@@ -209,10 +209,10 @@ export const COURSE_SCENES = {
       <text x="485" y="199" text-anchor="middle" fill="#0369a1" font-size="10" font-weight="800">HUMEDAD = RIESGO</text>
     `,
     hotspots: [
-      { x: 130, y: 125, label: '1. Tableros siempre cerrados', risk: 'Abrir un tablero sin competencia expone a choque eléctrico y arco eléctrico.', control: 'Nunca abrir tableros ni reponer breakers sin autorización; reportar a mantenimiento.' },
-      { x: 280, y: 202, label: '2. Espacio libre frente a tableros', risk: 'Apilar cajas frente al tablero impide desconectar en una emergencia.', control: 'Mantener siempre despejado el acceso frente a tableros e interruptores.' },
-      { x: 325, y: 105, label: '3. Cables y tomas en buen estado', risk: 'Empalmes con cinta o cables pelados causan electrocución e incendios.', control: 'Inspeccionar antes de conectar; retirar de servicio y etiquetar cualquier cable dañado.' },
-      { x: 485, y: 195, label: '4. Agua y electricidad', risk: 'La humedad reduce la resistencia del cuerpo y multiplica la gravedad de la descarga.', control: 'No operar equipos eléctricos con manos mojadas ni sobre pisos húmedos sin protección GFCI.' }
+      { x: 288, y: 144, label: '1. Tableros siempre cerrados', risk: 'Abrir un tablero sin competencia expone a choque eléctrico y arco eléctrico.', control: 'Nunca abrir tableros ni reponer breakers sin autorización; reportar a mantenimiento.' },
+      { x: 378, y: 228, label: '2. Espacio libre frente a tableros', risk: 'Apilar cajas frente al tablero impide desconectar en una emergencia.', control: 'Mantener siempre despejado el acceso frente a tableros e interruptores.' },
+      { x: 252, y: 60, label: '3. Cables y tomas en buen estado', risk: 'Empalmes con cinta o cables pelados causan electrocución e incendios.', control: 'Inspeccionar antes de conectar; retirar de servicio y etiquetar cualquier cable dañado.' },
+      { x: 132, y: 234, label: '4. Agua y electricidad', risk: 'La humedad reduce la resistencia del cuerpo y multiplica la gravedad de la descarga.', control: 'No operar equipos eléctricos con manos mojadas ni sobre pisos húmedos sin protección GFCI.' }
     ]
   },
 
@@ -267,10 +267,10 @@ export const COURSE_SCENES = {
       <text x="490" y="176" text-anchor="middle" fill="#854d0e" font-size="9.5" font-weight="800">PARADA EMERG.</text>
     `,
     hotspots: [
-      { x: 255, y: 112, label: '1. Punto de atrapamiento', risk: 'Bandas, cadenas y engranajes atrapan dedos, guantes o ropa suelta en milisegundos.', control: 'Nunca acercar manos ni limpiar en movimiento; usar herramientas manuales adecuadas.' },
-      { x: 145, y: 92, label: '2. Guardas fijas y resguardos', risk: 'Operar sin guarda expone a amputaciones y proyección de piezas.', control: 'Verificar que todas las guardas estén instaladas y aseguradas antes de encender.' },
-      { x: 490, y: 136, label: '3. Parada de emergencia', risk: 'No ubicar el paro de emergencia retrasa la respuesta ante un incidente.', control: 'Conocer su ubicación exacta y mantenerla libre. Ojo: no reemplaza el bloqueo LOTO.' },
-      { x: 340, y: 150, label: '4. Bloquear antes de intervenir', risk: 'El arranque remoto o automático puede activar el eje durante el ajuste.', control: 'Detener, aislar y aplicar bloqueo LOTO antes de lubricar, tensar o destrabar.' }
+      { x: 258, y: 174, label: '1. Punto de atrapamiento', risk: 'Bandas, cadenas y engranajes atrapan dedos, guantes o ropa suelta en milisegundos.', control: 'Nunca acercar manos ni limpiar en movimiento; usar herramientas manuales adecuadas.' },
+      { x: 354, y: 162, label: '2. Guardas fijas y resguardos', risk: 'Operar sin guarda expone a amputaciones y proyección de piezas.', control: 'Verificar que todas las guardas estén instaladas y aseguradas antes de encender.' },
+      { x: 180, y: 66, label: '3. Parada de emergencia', risk: 'No ubicar el paro de emergencia retrasa la respuesta ante un incidente.', control: 'Conocer su ubicación exacta y mantenerla libre. Ojo: no reemplaza el bloqueo LOTO.' },
+      { x: 498, y: 138, label: '4. Bloquear antes de intervenir', risk: 'El arranque remoto o automático puede activar el eje durante el ajuste.', control: 'Detener, aislar y aplicar bloqueo LOTO antes de lubricar, tensar o destrabar.' }
     ]
   },
 
@@ -329,10 +329,10 @@ export const COURSE_SCENES = {
       <text x="490" y="166" text-anchor="middle" fill="#9a3412" font-size="9">ANTI-ARCO</text>
     `,
     hotspots: [
-      { x: 117, y: 145, label: '1. Cilindros asegurados verticalmente', risk: 'Si un cilindro cae y se rompe la válvula, sale disparado como un proyectil.', control: 'Mantener siempre verticales, encadenados, con capuchón al transportar y lejos de chispas.' },
-      { x: 211, y: 115, label: '2. Válvulas antirretroceso de llama', risk: 'Un retroceso de llama por la manguera puede hacer explotar el cilindro de acetileno.', control: 'Instalar válvulas antirretroceso en reguladores y soplete; revisar fugas con agua jabonosa.' },
-      { x: 350, y: 70, label: '3. Extracción de humos metálicos', risk: 'Los humos de soldadura contienen óxidos metálicos y gases tóxicos.', control: 'Usar extracción localizada o ventilación forzada y protección respiratoria adecuada.' },
-      { x: 490, y: 150, label: '4. Mamparas y protección del arco', risk: 'La radiación UV del arco causa queratoconjuntivitis ("golpe de arco") a terceros.', control: 'Instalar mamparas incombustibles y usar careta con filtro adecuado + ropa de cuero/algodón.' }
+      { x: 288, y: 150, label: '1. Cilindros asegurados verticalmente', risk: 'Si un cilindro cae y se rompe la válvula, sale disparado como un proyectil.', control: 'Mantener siempre verticales, encadenados, con capuchón al transportar y lejos de chispas.' },
+      { x: 246, y: 72, label: '2. Válvulas antirretroceso de llama', risk: 'Un retroceso de llama por la manguera puede hacer explotar el cilindro de acetileno.', control: 'Instalar válvulas antirretroceso en reguladores y soplete; revisar fugas con agua jabonosa.' },
+      { x: 408, y: 132, label: '3. Extracción de humos metálicos', risk: 'Los humos de soldadura contienen óxidos metálicos y gases tóxicos.', control: 'Usar extracción localizada o ventilación forzada y protección respiratoria adecuada.' },
+      { x: 144, y: 42, label: '4. Mamparas y protección del arco', risk: 'La radiación UV del arco causa queratoconjuntivitis ("golpe de arco") a terceros.', control: 'Instalar mamparas incombustibles y usar careta con filtro adecuado + ropa de cuero/algodón.' }
     ]
   },
 
@@ -393,10 +393,10 @@ export const COURSE_SCENES = {
       <text x="450" y="211" text-anchor="middle" fill="#166534" font-size="10" font-weight="800">PASILLO DESPEJADO</text>
     `,
     hotspots: [
-      { x: 215, y: 212, label: '1. Pesado abajo, liviano arriba', risk: 'Colocar peso excesivo en niveles altos desestabiliza la estantería.', control: 'Ubicar las cargas más pesadas en el nivel inferior y las livianas en niveles superiores.' },
-      { x: 450, y: 96, label: '2. Respetar capacidad máxima', risk: 'Sobrecargar vigas provoca pandeo y colapso en cadena.', control: 'Verificar siempre el rótulo de carga máxima por nivel y reportar parales golpeados.' },
-      { x: 157, y: 90, label: '3. Estibas sanas y centradas', risk: 'Estibas rotas o mal apoyadas caen al ser manipuladas por montacargas.', control: 'Inspeccionar estibas antes de subirlas y centrarlas correctamente sobre las vigas.' },
-      { x: 450, y: 208, label: '4. Pasillos y salidas libres', risk: 'Obstruir pasillos o extintores impide evacuar y causa atropellos.', control: 'Mantener demarcación visible, pasillos despejados y respetar altura libre bajo rociadores.' }
+      { x: 84, y: 210, label: '1. Pesado abajo, liviano arriba', risk: 'Colocar peso excesivo en niveles altos desestabiliza la estantería.', control: 'Ubicar las cargas más pesadas en el nivel inferior y las livianas en niveles superiores.' },
+      { x: 504, y: 66, label: '2. Respetar capacidad máxima', risk: 'Sobrecargar vigas provoca pandeo y colapso en cadena.', control: 'Verificar siempre el rótulo de carga máxima por nivel y reportar parales golpeados.' },
+      { x: 96, y: 120, label: '3. Estibas sanas y centradas', risk: 'Estibas rotas o mal apoyadas caen al ser manipuladas por montacargas.', control: 'Inspeccionar estibas antes de subirlas y centrarlas correctamente sobre las vigas.' },
+      { x: 300, y: 228, label: '4. Pasillos y salidas libres', risk: 'Obstruir pasillos o extintores impide evacuar y causa atropellos.', control: 'Mantener demarcación visible, pasillos despejados y respetar altura libre bajo rociadores.' }
     ]
   },
 
@@ -427,10 +427,10 @@ export const COURSE_SCENES = {
       <text x="490" y="150" text-anchor="middle" fill="#dcfce7" font-size="11" font-weight="800">VERDE ✓</text>
     `,
     hotspots: [
-      { x: 270, y: 80, label: '1. Barandas y rodapié', risk: 'Caídas de personas y de herramientas hacia niveles inferiores.', control: 'Instalar baranda superior, intermedia y rodapié completo en todo el perímetro de trabajo.' },
-      { x: 270, y: 132, label: '2. Plataformas completas y aseguradas', risk: 'Tablones sueltos o huecos provocan tropiezos y caídas a distinto nivel.', control: 'Cubrir 100 % del nivel con plataformas metálicas antideslizantes con seguro contra levantamiento.' },
-      { x: 150, y: 238, label: '3. Base nivelada y diagonales', risk: 'Un apoyo sobre terreno blando o sin diagonales hace colapsar el andamio.', control: 'Usar placas base/niveladores sobre superficie firme y todas las diagonales del fabricante.' },
-      { x: 490, y: 142, label: '4. Tarjeta de inspección vigente', risk: 'Subir a un andamio en armado o modificado sin inspección es crítico.', control: 'Solo usar si tiene tarjeta verde firmada del turno. Tarjeta roja = prohibido subir.' }
+      { x: 276, y: 60, label: '1. Barandas y rodapié', risk: 'Caídas de personas y de herramientas hacia niveles inferiores.', control: 'Instalar baranda superior, intermedia y rodapié completo en todo el perímetro de trabajo.' },
+      { x: 276, y: 111, label: '2. Plataformas completas y aseguradas', risk: 'Tablones sueltos o huecos provocan tropiezos y caídas a distinto nivel.', control: 'Cubrir 100 % del nivel con plataformas metálicas antideslizantes con seguro contra levantamiento.' },
+      { x: 252, y: 216, label: '3. Base nivelada y diagonales', risk: 'Un apoyo sobre terreno blando o sin diagonales hace colapsar el andamio.', control: 'Usar placas base/niveladores sobre superficie firme y todas las diagonales del fabricante.' },
+      { x: 384, y: 168, label: '4. Tarjeta de inspección vigente', risk: 'Subir a un andamio en armado o modificado sin inspección es crítico.', control: 'Solo usar si tiene tarjeta verde firmada del turno. Tarjeta roja = prohibido subir.' }
     ]
   },
 
@@ -456,10 +456,10 @@ export const COURSE_SCENES = {
       <text x="504" y="166" text-anchor="middle" fill="#166534" font-size="9">15 MIN AGUA</text>
     `,
     hotspots: [
-      { x: 153, y: 63, label: '1. Detector fijo y alarma', risk: 'El NH₃ es altamente tóxico y corrosivo; concentraciones altas incapacitan en segundos.', control: 'Ante alarma visual/sonora, evacuar de inmediato sin intentar "oler" para buscar la fuga.' },
-      { x: 380, y: 85, label: '2. Evacuar perpendicular al viento', risk: 'Correr a favor del viento mantiene a la persona dentro de la nube tóxica.', control: 'Mirar la manga de viento y desplazarse en sentido contrario o perpendicular hacia el punto de encuentro.' },
-      { x: 152, y: 158, label: '3. Solo personal con SCBA interviene', risk: 'Los filtros comunes no protegen en fugas masivas o atmósferas IDLH.', control: 'El cierre de válvulas en emergencia corresponde solo a brigada entrenada con equipo autónomo (SCBA).' },
-      { x: 504, y: 152, label: '4. Descontaminación con agua', risk: 'El amoníaco causa quemaduras alcalinas severas en ojos y piel.', control: 'Lavar con abundante agua durante al menos 15 minutos retirando ropa contaminada.' }
+      { x: 366, y: 144, label: '1. Detector fijo y alarma', risk: 'El NH₃ es altamente tóxico y corrosivo; concentraciones altas incapacitan en segundos.', control: 'Ante alarma visual/sonora, evacuar de inmediato sin intentar "oler" para buscar la fuga.' },
+      { x: 396, y: 252, label: '2. Evacuar perpendicular al viento', risk: 'Correr a favor del viento mantiene a la persona dentro de la nube tóxica.', control: 'Mirar la manga de viento y desplazarse en sentido contrario o perpendicular hacia el punto de encuentro.' },
+      { x: 168, y: 174, label: '3. Solo personal con SCBA interviene', risk: 'Los filtros comunes no protegen en fugas masivas o atmósferas IDLH.', control: 'El cierre de válvulas en emergencia corresponde solo a brigada entrenada con equipo autónomo (SCBA).' },
+      { x: 498, y: 108, label: '4. Descontaminación con agua', risk: 'El amoníaco causa quemaduras alcalinas severas en ojos y piel.', control: 'Lavar con abundante agua durante al menos 15 minutos retirando ropa contaminada.' }
     ]
   },
 
@@ -488,9 +488,9 @@ export const COURSE_SCENES = {
       <text x="472" y="185" text-anchor="middle" fill="#166534" font-size="10.5" font-weight="800">LISTO (VERDE)</text>
     `,
     hotspots: [
-      { x: 112, y: 145, label: '1. Higiene y lavado de manos', risk: 'Las manos son el principal vehículo de contaminación biológica.', control: 'Lavar con agua y jabón desinfectante antes de iniciar, tras ir al baño o cambiar de alimento.' },
-      { x: 287, y: 140, label: '2. Zona de peligro (5 °C a 60 °C)', risk: 'En ese rango las bacterias se multiplican rápidamente.', control: 'Mantener refrigerados a ≤ 4 °C y calientes a ≥ 60 °C; medir y registrar temperaturas.' },
-      { x: 472, y: 142, label: '3. Evitar contaminación cruzada', risk: 'Usar la misma tabla o cuchillo pasa patógenos de carnes crudas a alimentos listos.', control: 'Separar utensilios, tablas y almacenamiento entre crudos y listos para consumo.' }
+      { x: 420, y: 72, label: '1. Higiene y lavado de manos', risk: 'Las manos son el principal vehículo de contaminación biológica.', control: 'Lavar con agua y jabón desinfectante antes de iniciar, tras ir al baño o cambiar de alimento.' },
+      { x: 294, y: 168, label: '2. Zona de peligro (5 °C a 60 °C)', risk: 'En ese rango las bacterias se multiplican rápidamente.', control: 'Mantener refrigerados a ≤ 4 °C y calientes a ≥ 60 °C; medir y registrar temperaturas.' },
+      { x: 138, y: 156, label: '3. Evitar contaminación cruzada', risk: 'Usar la misma tabla o cuchillo pasa patógenos de carnes crudas a alimentos listos.', control: 'Separar utensilios, tablas y almacenamiento entre crudos y listos para consumo.' }
     ]
   },
 
@@ -539,10 +539,10 @@ export const COURSE_SCENES = {
       <text x="300" y="232" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="800">CONFIDENCIALIDAD · IMPARCIALIDAD · NO SANCIÓN</text>
     `,
     hotspots: [
-      { x: 105, y: 145, label: '1. Recepción confidencial', risk: 'Filtrar la queja genera revictimización y desconfianza.', control: 'Recibir la queja por escrito o canal seguro y custodiar el expediente bajo reserva.' },
-      { x: 235, y: 145, label: '2. Escucha individual imparcial', risk: 'Prejuzgar a cualquiera de las partes invalida el rol preventivo.', control: 'Escuchar por separado a ambas partes, sin tomar partido ni calificar conductas como delito.' },
-      { x: 365, y: 145, label: '3. Espacio de diálogo y acuerdos', risk: 'El CCL no sanciona; su fin es construir compromisos de convivencia.', control: 'Promover un plan de mejora concertado con compromisos claros y verificables.' },
-      { x: 495, y: 145, label: '4. Seguimiento y remisión', risk: 'Dejar el caso sin seguimiento permite que el conflicto escale.', control: 'Verificar cumplimiento de acuerdos; si no hay acuerdo, remitir a la alta dirección o instancia competente.' }
+      { x: 228, y: 246, label: '1. Recepción confidencial', risk: 'Filtrar la queja genera revictimización y desconfianza.', control: 'Recibir la queja por escrito o canal seguro y custodiar el expediente bajo reserva.' },
+      { x: 150, y: 132, label: '2. Escucha individual imparcial', risk: 'Prejuzgar a cualquiera de las partes invalida el rol preventivo.', control: 'Escuchar por separado a ambas partes, sin tomar partido ni calificar conductas como delito.' },
+      { x: 438, y: 126, label: '3. Espacio de diálogo y acuerdos', risk: 'El CCL no sanciona; su fin es construir compromisos de convivencia.', control: 'Promover un plan de mejora concertado con compromisos claros y verificables.' },
+      { x: 366, y: 246, label: '4. Seguimiento y remisión', risk: 'Dejar el caso sin seguimiento permite que el conflicto escale.', control: 'Verificar cumplimiento de acuerdos; si no hay acuerdo, remitir a la alta dirección o instancia competente.' }
     ]
   },
   'primeros-auxilios-svb': {
@@ -550,10 +550,10 @@ export const COURSE_SCENES = {
     subtitle: 'Toca cada punto numerado para revisar las 4 acciones críticas de primeros auxilios y soporte vital básico.',
     theme: 'mgmt',
     hotspots: [
-      { x: 110, y: 120, label: '1. Seguridad de la escena', risk: 'Acercarse sin evaluar peligros eléctricos, químicos o de tráfico genera una segunda víctima.', control: 'Verificar escena segura, usar guantes de nitrilo y activar el SEM (123) y el DEA.' },
-      { x: 245, y: 155, label: '2. Compresiones RCP (30:2)', risk: 'Retrasar compresiones o comprimir superficialmente reduce drásticamente la supervivencia.', control: 'Comprimir en el centro del pecho a 100–120/min, 5–6 cm de profundidad, permitiendo expansión total.' },
-      { x: 380, y: 125, label: '3. Desfibrilador (DEA)', risk: 'No usar el DEA disponible o tocar al paciente durante el análisis/descarga.', control: 'Encender el DEA, colocar parches en pecho seco, seguir indicaciones de voz y despejar antes de descargar.' },
-      { x: 500, y: 155, label: '4. Control de hemorragias', risk: 'Un sangrado arterial masivo puede causar shock hipovolémico en pocos minutos.', control: 'Presión directa firme con apósito limpio; en hemorragia exsanguinante de extremidad, torniquete certificado.' }
+      { x: 408, y: 126, label: '1. Seguridad de la escena', risk: 'Acercarse sin evaluar peligros eléctricos, químicos o de tráfico genera una segunda víctima.', control: 'Verificar escena segura, usar guantes de nitrilo y activar el SEM (123) y el DEA.' },
+      { x: 306, y: 204, label: '2. Compresiones RCP (30:2)', risk: 'Retrasar compresiones o comprimir superficialmente reduce drásticamente la supervivencia.', control: 'Comprimir en el centro del pecho a 100–120/min, 5–6 cm de profundidad, permitiendo expansión total.' },
+      { x: 420, y: 252, label: '3. Desfibrilador (DEA)', risk: 'No usar el DEA disponible o tocar al paciente durante el análisis/descarga.', control: 'Encender el DEA, colocar parches en pecho seco, seguir indicaciones de voz y despejar antes de descargar.' },
+      { x: 138, y: 240, label: '4. Control de hemorragias', risk: 'Un sangrado arterial masivo puede causar shock hipovolémico en pocos minutos.', control: 'Presión directa firme con apósito limpio; en hemorragia exsanguinante de extremidad, torniquete certificado.' }
     ]
   },
   'brigada-emergencias': {
@@ -561,10 +561,10 @@ export const COURSE_SCENES = {
     subtitle: 'Toca cada punto numerado para revisar los 4 pasos clave de evacuación, control de conatos y conteo en punto de encuentro.',
     theme: 'fire',
     hotspots: [
-      { x: 110, y: 115, label: '1. Alarma y activación', risk: 'Retrasar la alarma o evacuar sin orden genera pánico y atrapamientos.', control: 'Activar la alarma, notificar al coordinador de emergencias y activar el MEDEVAC (123 / Bomberos).' },
-      { x: 250, y: 150, label: '2. Rutas y barrido de área', risk: 'Dejar visitantes o trabajadores rezagados en baños, cuartos técnicos o bodegas.', control: 'Guiar por rutas despejadas sin correr ni devolverse, verificando áreas cerradas y apoyando a personas con movilidad reducida.' },
-      { x: 385, y: 120, label: '3. Control inicial de conatos', risk: 'Intentar atacar un incendio declarado con un extintor portátil pone en riesgo mortal al brigadista.', control: 'Solo atacar conatos incipientes con el extintor adecuado, siempre con la salida a la espalda y sin humo denso.' },
-      { x: 500, y: 155, label: '4. Punto de encuentro y conteo', risk: 'No confirmar si falta alguien impide entregar información vital a los bomberos.', control: 'Realizar conteo contra listado de asistencia/visitantes y reportar novedades al comandante del incidente.' }
+      { x: 330, y: 135, label: '1. Alarma y activación', risk: 'Retrasar la alarma o evacuar sin orden genera pánico y atrapamientos.', control: 'Activar la alarma, notificar al coordinador de emergencias y activar el MEDEVAC (123 / Bomberos).' },
+      { x: 528, y: 54, label: '2. Rutas y barrido de área', risk: 'Dejar visitantes o trabajadores rezagados en baños, cuartos técnicos o bodegas.', control: 'Guiar por rutas despejadas sin correr ni devolverse, verificando áreas cerradas y apoyando a personas con movilidad reducida.' },
+      { x: 540, y: 186, label: '3. Control inicial de conatos', risk: 'Intentar atacar un incendio declarado con un extintor portátil pone en riesgo mortal al brigadista.', control: 'Solo atacar conatos incipientes con el extintor adecuado, siempre con la salida a la espalda y sin humo denso.' },
+      { x: 144, y: 168, label: '4. Punto de encuentro y conteo', risk: 'No confirmar si falta alguien impide entregar información vital a los bomberos.', control: 'Realizar conteo contra listado de asistencia/visitantes y reportar novedades al comandante del incidente.' }
     ]
   }
 };
@@ -746,8 +746,9 @@ export function renderCourseScene(courseId) {
         ${hotspots.map((h, i) => {
           const left = Math.max(8, Math.min(92, Math.round((h.x / 600) * 100)));
           const top = Math.max(12, Math.min(88, Math.round((h.y / 300) * 100)));
+          const edgeCls = `${left <= 24 ? ' tip-left' : left >= 74 ? ' tip-right' : ''}${top <= 22 ? ' tip-below' : ''}`;
           return `
-            <button type="button" class="sst-photo-pin ${i === 0 ? 'active visited' : ''}" data-iv-pin="${i}" style="left:${left}%;top:${top}%;" aria-label="${esc(h.label)}">
+            <button type="button" class="sst-photo-pin${edgeCls} ${i === 0 ? 'active visited' : ''}" data-iv-pin="${i}" style="left:${left}%;top:${top}%;" aria-label="${esc(h.label)}">
               <span class="sst-photo-pin-ring" aria-hidden="true"></span>
               <span class="sst-photo-pin-num">${i + 1}</span>
               <span class="sst-photo-pin-tip">${esc(h.label)}</span>
