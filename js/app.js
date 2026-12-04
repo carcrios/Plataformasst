@@ -8,7 +8,8 @@ import { buildVerifyUrl, generateCertificatePDF } from './certificate.js';
 import { renderStore, renderCheckout, renderPaymentReturn, renderOrders, cartCount } from './store.js';
 import { renderLegal } from './legal.js';
 import { renderPermitsGuide } from './permits-guide.js';
-import { renderCompanyStore, renderRedeem, renderCompanyPanel, renderAbout, renderPqr } from './company.js';
+import { renderCompanyStore, renderRedeem, renderCompanyPanel, renderAbout, renderPqr, generateCompanyExecutivePDF } from './company.js';
+import { downloadWorkersTemplateXlsx, downloadReportXlsx, parseWorkersSpreadsheet } from './excel.js';
 
 const nav = () => document.getElementById('main-nav');
 const isDemo = () => !APP_CONFIG.APPS_SCRIPT_URL;
@@ -259,14 +260,41 @@ async function renderAdmin() {
     listError = e.message;
   }
   setTimeout(loadMetrics, 0);
+  setTimeout(loadAnalytics, 0);
+  setTimeout(loadCompanies, 0);
+  setTimeout(loadCoupons, 0);
   setTimeout(loadPqr, 0);
+  const activeCoursesBulk = COURSES.filter((c) => c.id !== 'loto-operarios' && c.id !== 'aislamiento-energias-avanzado');
   root().innerHTML = `
     <section>
       <h1 class="iui-h1">Administración</h1>
       ${demoBanner()}
       ${listError ? `<div class="iui-alert iui-alert-warning">No se pudo cargar la lista de alumnos: ${esc(listError)}</div>` : ''}
+      <div class="iui-card" style="margin-bottom:1rem;" id="analytics-card"><h2 class="iui-h3" style="margin-top:0;">Tablero Gerencial y Toma de Decisiones</h2><p class="iui-small iui-muted">Cargando ingresos, CRM de leads y salud académica…</p></div>
       <div class="iui-card" style="margin-bottom:1rem;" id="metrics-card"><h2 class="iui-h3" style="margin-top:0;">Embudo de venta · últimos 30 días</h2><p class="iui-small iui-muted">Cargando…</p></div>
       ${adminInsightsHtml(users)}
+      <div class="iui-card" style="margin-bottom:1rem;" id="companies-card"><h2 class="iui-h3" style="margin-top:0;">Empresas clientes (seguimiento y cupos)</h2><p class="iui-small iui-muted">Cargando empresas…</p></div>
+      <div class="iui-card" style="margin-bottom:1rem;" id="bulk-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.65rem;">
+          <div>
+            <h2 class="iui-h3" style="margin:0;">Carga masiva de personal (Excel .xlsx)</h2>
+            <p class="iui-xs iui-muted" style="margin:0.2rem 0 0;">Sube hasta 150 trabajadores desde un archivo de Excel en 1 clic (crea cuentas, habilita el curso y envía acceso por correo).</p>
+          </div>
+          <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" id="btn-bulk-tpl">Descargar plantilla Excel (.xlsx)</button>
+        </div>
+        <form id="adm-bulk-form" class="iui-form">
+          <input class="iui-input" name="company" placeholder="Nombre de la empresa *" required />
+          <select class="iui-select" name="courseId" required>
+            <option value="">Selecciona el curso a habilitar…</option>
+            ${activeCoursesBulk.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('')}
+          </select>
+          <input class="iui-input" type="file" id="adm-bulk-file" accept=".xlsx,.xls,.csv" required />
+          <p class="iui-xs iui-muted" id="adm-bulk-preview" style="margin:0;">Columnas de Excel: <strong>NombreCompleto</strong> | <strong>Documento</strong> | <strong>Correo</strong></p>
+          <button type="submit" class="iui-btn iui-btn-primary" id="adm-bulk-submit" disabled>Cargar personal masivamente</button>
+        </form>
+        <div id="adm-bulk-out" style="margin-top:0.65rem;"></div>
+      </div>
+      <div class="iui-card" style="margin-bottom:1rem;" id="coupons-card"><h2 class="iui-h3" style="margin-top:0;">Cupones y Aliados / Referidos</h2><p class="iui-small iui-muted">Cargando cupones…</p></div>
       <div class="iui-card" style="margin-bottom:1rem;" id="pqr-card"><h2 class="iui-h3" style="margin-top:0;">PQR</h2><p class="iui-small iui-muted">Cargando…</p></div>
       <div class="iui-card" style="margin-bottom:1rem;">
         <h2 class="iui-h3">Registrar alumno</h2>
@@ -282,14 +310,18 @@ async function renderAdmin() {
         </form>
         <div id="reg-card"></div>
       </div>
-      <h2 class="iui-h3">Alumnos (${users.length})</h2>
-      <div class="iui-table-wrap"><table class="iui-table"><thead><tr><th>Nombre</th><th>Correo</th><th>Cursos</th><th>Acciones</th></tr></thead><tbody>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin:1.25rem 0 0.6rem;">
+        <h2 class="iui-h3" style="margin:0;">Alumnos (${users.length})</h2>
+        <input class="iui-input" id="adm-user-q" type="search" placeholder="Buscar por nombre, correo o empresa…" style="max-width:300px;" />
+      </div>
+      <div class="iui-table-wrap"><table class="iui-table" id="adm-users-table"><thead><tr><th>Nombre</th><th>Correo / Empresa</th><th>Cursos</th><th>Acciones</th></tr></thead><tbody>
         ${users
           .map(
-            (u) => `<tr>
-            <td>${esc(u.fullName)}</td><td>${esc(u.email)}</td>
+            (u) => `<tr data-u-search="${esc(`${u.fullName} ${u.email} ${u.documentId || ''} ${u.company || ''}`).toLowerCase()}">
+            <td>${esc(u.fullName)}</td><td>${esc(u.email)}${u.company ? `<br/><span class="iui-xs iui-muted">${esc(u.company)}</span>` : ''}</td>
             <td class="iui-small">${(u.allowedCourses || []).map((id) => `${esc(byId[id]?.title || id)}${byId[id]?.workshops?.length ? ` · <a href="#entregas/${esc(u.id)}/${esc(id)}">entregas</a>` : ''}`).join('<br/>')}</td>
             <td style="white-space:nowrap;">
+              <button class="iui-btn iui-btn-secondary iui-btn-sm" data-act="add-course" data-id="${esc(u.id)}" data-name="${esc(u.fullName)}" data-courses="${esc((u.allowedCourses || []).join(','))}">+ Curso</button>
               <button class="iui-btn iui-btn-ghost iui-btn-sm" data-act="reset" data-id="${esc(u.id)}" data-email="${esc(u.email)}" data-name="${esc(u.fullName)}">Nueva contraseña</button>
               <button class="iui-btn iui-btn-ghost iui-btn-sm" data-act="mail" data-email="${esc(u.email)}" data-name="${esc(u.fullName)}" data-courses="${esc((u.allowedCourses || []).map((id) => byId[id]?.title || id).join('|'))}">Enviar correo</button>
               <button class="iui-btn iui-btn-ghost iui-btn-sm" data-act="attempts" data-id="${esc(u.id)}">Restablecer intentos</button>
@@ -323,8 +355,86 @@ async function renderAdmin() {
       : `<div class="iui-alert iui-alert-info">Cuenta existente: se añadieron los cursos. La contraseña no cambió.</div>`;
   });
 
+  // Carga masiva de personal (plantilla Excel .xlsx + lector + envío)
+  let parsedWorkers = [];
+  document.getElementById('btn-bulk-tpl')?.addEventListener('click', async () => {
+    try { await downloadWorkersTemplateXlsx(); } catch (err) { toast(err.message, 'danger'); }
+  });
+
+  document.getElementById('adm-bulk-file')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    const prev = document.getElementById('adm-bulk-preview');
+    const btn = document.getElementById('adm-bulk-submit');
+    parsedWorkers = [];
+    if (!file) {
+      if (btn) btn.disabled = true;
+      return;
+    }
+    try {
+      parsedWorkers = await parseWorkersSpreadsheet(file);
+      if (prev) {
+        prev.innerHTML = parsedWorkers.length
+          ? `<strong style="color:#15803d;">✓ ${parsedWorkers.length} trabajador${parsedWorkers.length === 1 ? '' : 'es'} listo${parsedWorkers.length === 1 ? '' : 's'} para cargar</strong> (ej: ${esc(parsedWorkers[0].fullName)} · ${esc(parsedWorkers[0].email)}).`
+          : `<strong style="color:#b91c1c;">No se encontraron filas válidas.</strong> Usa la plantilla de Excel con columnas NombreCompleto, Documento y Correo.`;
+      }
+      if (btn) btn.disabled = parsedWorkers.length === 0;
+    } catch (err) {
+      if (prev) prev.innerHTML = `<strong style="color:#b91c1c;">${esc(err.message)}</strong>`;
+    }
+  });
+
+  // Buscador en vivo de la tabla de alumnos
+  document.getElementById('adm-user-q')?.addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('#adm-users-table tbody tr').forEach((tr) => {
+      tr.hidden = !!q && !(tr.dataset.uSearch || '').includes(q);
+    });
+  });
+
+  document.getElementById('adm-bulk-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!parsedWorkers.length) return toast('Adjunta un archivo CSV/Excel válido.', 'warning');
+    const fd = new FormData(e.target);
+    const btn = document.getElementById('adm-bulk-submit');
+    const out = document.getElementById('adm-bulk-out');
+    btn.disabled = true;
+    btn.innerHTML = `<span class="iui-spinner"></span> Cargando ${parsedWorkers.length} trabajadores…`;
+    try {
+      const res = await API.adminBulkEnroll({
+        company: fd.get('company'),
+        courseId: fd.get('courseId'),
+        workers: parsedWorkers
+      });
+      out.innerHTML = `<div class="iui-alert iui-alert-success"><strong>✓ Carga masiva completada (${esc(res.courseTitle)} · ${esc(res.company)}):</strong> ${res.created} cuenta(s) nueva(s), ${res.updated} actualizada(s), ${res.skipped} omitida(s).${res.errors?.length ? `<br/><span class="iui-xs">${res.errors.map(esc).join('<br/>')}</span>` : ''}</div>`;
+      toast(`Carga masiva lista: ${res.created + res.updated} trabajadores habilitados.`, 'success');
+      setTimeout(loadCompanies, 600);
+    } catch (err) {
+      out.innerHTML = `<div class="iui-alert iui-alert-danger">${esc(err.message)}</div>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Cargar personal masivamente';
+    }
+  });
+
   root().querySelectorAll('[data-act]').forEach((btn) =>
     btn.addEventListener('click', async () => {
+      if (btn.dataset.act === 'add-course') {
+        const current = (btn.dataset.courses || '').split(',').filter(Boolean);
+        const options = activeCoursesBulk.filter((c) => !current.includes(c.id));
+        if (!options.length) return toast('Este alumno ya tiene todos los cursos activos.', 'info');
+        const listTxt = options.map((c, i) => `${i + 1}. ${c.title}`).join('\n');
+        const pick = window.prompt(`Agregar curso a ${btn.dataset.name}:\nEscribe el número del curso:\n\n${listTxt}`);
+        const idx = Number(pick) - 1;
+        if (!pick || Number.isNaN(idx) || !options[idx]) return;
+        try {
+          await API.adminUpdateUserCourses(btn.dataset.id, [...current, options[idx].id]);
+          toast(`Curso "${options[idx].title}" habilitado para ${btn.dataset.name}.`, 'success');
+          renderAdmin();
+        } catch (err) {
+          toast(err.message, 'danger');
+        }
+        return;
+      }
       if (btn.dataset.act === 'reset') {
         if (!confirm('¿Generar una nueva contraseña? La anterior dejará de funcionar y las sesiones abiertas se cerrarán.')) return;
         const password = randomPassword();
@@ -392,6 +502,397 @@ async function loadPqr() {
       }
     })
   );
+}
+
+// ----- Tablero Gerencial y Toma de Decisiones (Ingresos, UTM, Salud Académica, CRM Leads, Renovaciones) -----
+async function loadAnalytics() {
+  const box = document.getElementById('analytics-card');
+  if (!box) return;
+  let a;
+  try {
+    a = await API.adminAnalytics();
+  } catch (e) {
+    box.innerHTML = `<h2 class="iui-h3" style="margin-top:0;">Tablero Gerencial</h2><p class="iui-small iui-muted">${esc(e.message)} (publica la nueva versión de Code.gs en Apps Script).</p>`;
+    return;
+  }
+  const rev = a.revenue || {};
+  const health = a.health || {};
+  const crm = a.crm || {};
+  const waBtn = (phone, text) => {
+    const clean = String(phone || '').replace(/\D/g, '');
+    if (clean.length < 7) return '';
+    const full = clean.length === 10 ? '57' + clean : clean;
+    return `<a class="iui-btn iui-btn-secondary iui-btn-sm" href="https://wa.me/${full}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">WhatsApp</a>`;
+  };
+
+  box.innerHTML = `
+    <h2 class="iui-h3" style="margin-top:0;">Tablero Gerencial y Toma de Decisiones</h2>
+    <div class="sst-kpis">
+      <div><strong>${fmtCOP(rev.total || 0)}</strong><span>Ingresos totales</span></div>
+      <div><strong>${fmtCOP(rev.b2c || 0)}</strong><span>Personas (${rev.b2cCount || 0})</span></div>
+      <div><strong>${fmtCOP(rev.b2b || 0)}</strong><span>Empresas (${rev.b2bCount || 0})</span></div>
+      <div><strong>${fmtCOP(rev.renewalPotentialCop || 0)}</strong><span>Renovaciones 60d (${rev.renewalCount || 0})</span></div>
+      <div><strong>${crm.closeRatePct || 0} %</strong><span>Cierre Leads (${crm.closed || 0}/${crm.total || 0})</span></div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:0.85rem; margin-top:0.9rem;">
+      <div style="padding:0.8rem; border:1px solid var(--iui-border); border-radius:10px; background:var(--iui-surface-alt);">
+        <strong class="iui-small">Top cursos por ingresos</strong>
+        <ul class="iui-xs" style="margin:0.4rem 0 0; padding-left:1.1rem; line-height:1.6;">
+          ${(rev.topCourses || []).length ? rev.topCourses.map((c) => `<li>${esc(c.title)}: <strong>${fmtCOP(c.revenue)}</strong></li>`).join('') : '<li class="iui-muted">Sin ventas registradas aún.</li>'}
+        </ul>
+      </div>
+      <div style="padding:0.8rem; border:1px solid var(--iui-border); border-radius:10px; background:var(--iui-surface-alt);">
+        <strong class="iui-small">Origen de ventas (UTM / Canal)</strong>
+        <ul class="iui-xs" style="margin:0.4rem 0 0; padding-left:1.1rem; line-height:1.6;">
+          ${(rev.sources || []).length ? rev.sources.map((s) => `<li><code>${esc(s.source)}</code>: <strong>${fmtCOP(s.revenue)}</strong></li>`).join('') : '<li class="iui-muted">Usa enlaces como <code>?utm_source=linkedin</code> o <code>?utm_source=instagram</code>.</li>'}
+        </ul>
+      </div>
+      <div style="padding:0.8rem; border:1px solid var(--iui-border); border-radius:10px; background:var(--iui-surface-alt);">
+        <strong class="iui-small">Alertas de acción hoy</strong>
+        <ul class="iui-xs" style="margin:0.4rem 0 0; padding-left:1.1rem; line-height:1.6;">
+          <li>Alumnos estancados / en riesgo: <strong>${(health.stalled || []).length}</strong></li>
+          <li>Empresas con cupos sin canjear (&gt;15d): <strong>${(health.unusedSeats || []).length}</strong></li>
+          ${(health.unusedSeats || []).slice(0, 3).map((u) => `<li>${esc(u.company)}: <strong>${u.count} cupos</strong> sin usar (${u.maxDays}d)</li>`).join('')}
+        </ul>
+      </div>
+    </div>
+
+    ${(health.courses || []).length ? `
+    <details class="sst-co-pass-toggle" style="margin-top:0.85rem;">
+      <summary>Salud académica por curso (Finalización, Aprobación y Estrellas)</summary>
+      <div class="iui-table-wrap" style="margin-top:0.6rem;">
+        <table class="iui-table">
+          <thead><tr><th>Curso</th><th>Inscritos</th><th>Finalizan</th><th>Aprueban</th><th>Prom.</th><th>Estrellas</th></tr></thead>
+          <tbody>
+            ${health.courses.map((c) => `
+              <tr>
+                <td class="iui-small">${esc(c.title)}</td>
+                <td>${c.enrolled}</td>
+                <td>${c.completionPct} %</td>
+                <td>${c.passPct} %</td>
+                <td>${c.avgScore ? c.avgScore + ' %' : '—'}</td>
+                <td>${c.avgStars !== null ? `★ ${c.avgStars} (${c.reviewsCount})` : '—'}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </details>` : ''}
+
+    ${(health.stalled || []).length ? `
+    <details class="sst-co-pass-toggle" style="margin-top:0.55rem;">
+      <summary>Alumnos estancados o con intentos fallidos (${health.stalled.length})</summary>
+      <div class="iui-table-wrap" style="margin-top:0.6rem;">
+        <table class="iui-table">
+          <thead><tr><th>Alumno</th><th>Empresa</th><th>Curso</th><th>Alerta</th><th>Acción</th></tr></thead>
+          <tbody>
+            ${health.stalled.map((s) => `
+              <tr>
+                <td class="iui-small"><strong>${esc(s.fullName)}</strong><br/><span class="iui-xs iui-muted">${esc(s.email)}</span></td>
+                <td class="iui-small">${esc(s.company)}</td>
+                <td class="iui-small">${esc(s.courseTitle)}</td>
+                <td><span class="iui-badge iui-badge-warning">${esc(s.reason)}</span></td>
+                <td>${waBtn(s.phone, `Hola ${s.fullName}, soy Carlos Ríos de Formación SST. Vi que tienes pendiente tu curso "${s.courseTitle}". ¿Necesitas ayuda para terminarlo y sacar tu constancia?`) || `<a class="iui-xs" href="mailto:${esc(s.email)}">Correo</a>`}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </details>` : ''}
+
+    <details class="sst-co-pass-toggle" style="margin-top:0.55rem;" open>
+      <summary>CRM de Leads y Cotizaciones B2B (${(crm.leads || []).length})</summary>
+      ${(crm.leads || []).length ? `
+      <div class="iui-table-wrap" style="margin-top:0.6rem;">
+        <table class="iui-table">
+          <thead><tr><th>Fecha</th><th>Empresa / Contacto</th><th>Detalle</th><th>Estado</th><th>Contactar</th></tr></thead>
+          <tbody>
+            ${crm.leads.map((l) => `
+              <tr>
+                <td class="iui-xs">${fmtDate(l.timestamp)}</td>
+                <td class="iui-small"><strong>${esc(l.company || l.fullName)}</strong><br/><span class="iui-xs iui-muted">${esc(l.fullName)} · ${esc(l.email || l.phone)}</span></td>
+                <td class="iui-xs">${esc(l.teamSize || '')}${l.interest ? ` · ${esc(l.interest)}` : ''}</td>
+                <td>
+                  <select class="iui-select" data-lead-status="${esc(l.id)}" style="font-size:0.76rem; padding:0.25rem 0.45rem; min-width:112px;">
+                    ${['NUEVO', 'CONTACTADO', 'COTIZADO', 'CERRADO', 'PERDIDO'].map((st) => `<option value="${st}" ${l.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                  </select>
+                </td>
+                <td>${waBtn(l.phone, `Hola ${l.fullName}, soy Carlos Ríos de Formación SST. Te escribo para hacer seguimiento a la cotización de ${l.company || 'tu equipo'}. ¿Tienes alguna duda?`) || (l.email ? `<a class="iui-xs" href="mailto:${esc(l.email)}">Correo</a>` : '—')}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>` : '<p class="iui-xs iui-muted" style="margin:0.5rem 0 0;">Aún no hay leads B2B registrados.</p>'}
+    </details>`;
+
+  box.querySelectorAll('[data-lead-status]').forEach((sel) => {
+    sel.addEventListener('change', async () => {
+      try {
+        await API.adminUpdateLeadStatus(sel.dataset.leadStatus, sel.value);
+        toast('Estado del lead actualizado.', 'success');
+      } catch (err) {
+        toast(err.message, 'danger');
+      }
+    });
+  });
+}
+
+// ----- Empresas clientes (seguimiento por empresa + generación manual de cupos) -----
+async function loadCompanies() {
+  const box = document.getElementById('companies-card');
+  if (!box) return;
+  let data;
+  try {
+    data = await API.adminCompanies();
+  } catch (e) {
+    box.innerHTML = `<h2 class="iui-h3" style="margin-top:0;">Empresas clientes</h2><p class="iui-small iui-muted">${esc(e.message)} (recuerda publicar la nueva versión de Code.gs en Apps Script).</p>`;
+    return;
+  }
+  const companies = data.companies || [];
+  const activeCourses = COURSES.filter((c) => c.id !== 'loto-operarios' && c.id !== 'aislamiento-energias-avanzado');
+
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+      <h2 class="iui-h3" style="margin:0;">Empresas clientes (${companies.length})</h2>
+      <span class="iui-xs iui-muted">Haz clic en cualquier empresa para ver sus trabajadores y descargar su Excel</span>
+    </div>
+
+    <details class="sst-co-pass-toggle" style="margin-bottom:1rem;">
+      <summary>+ Generar cupos para una empresa (pago por transferencia / Cuenta de Cobro)</summary>
+      <form id="adm-seats-form" class="iui-form" style="margin-top:0.75rem;">
+        <input class="iui-input" name="company" placeholder="Nombre de la empresa *" required />
+        <input class="iui-input" name="fullName" placeholder="Nombre del responsable SST / RRHH *" required />
+        <input class="iui-input" name="documentId" placeholder="NIT o Cédula del responsable" />
+        <input class="iui-input" name="email" type="email" placeholder="Correo del responsable *" required />
+        <select class="iui-select" name="courseId" required>
+          <option value="">Selecciona el curso…</option>
+          ${activeCourses.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('')}
+        </select>
+        <input class="iui-input" name="qty" type="number" min="1" max="200" value="10" placeholder="Cantidad de cupos *" required />
+        <input class="iui-input" name="amountCop" type="number" min="0" step="1000" placeholder="Valor cobrado COP (opcional, para sumar a ingresos)" />
+        <button type="submit" class="iui-btn iui-btn-primary">Generar cupos y enviar al correo</button>
+      </form>
+      <div id="adm-seats-out" style="margin-top:0.6rem;"></div>
+    </details>
+
+    ${companies.length ? `
+      <div style="display:flex; flex-direction:column; gap:0.75rem;">
+        ${companies.map((co, idx) => `
+          <div style="border:1px solid var(--iui-border); border-radius:10px; padding:0.85rem; background:var(--iui-surface-alt);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.6rem; flex-wrap:wrap;">
+              <div>
+                <strong style="font-size:1rem;">${esc(co.company)}</strong>
+                ${co.managerEmail ? `<div class="iui-xs iui-muted">Responsable: ${esc(co.managerName || '')} · ${esc(co.managerEmail)}</div>` : ''}
+                <div class="iui-xs" style="margin-top:0.35rem; display:flex; gap:0.65rem; flex-wrap:wrap;">
+                  <span><strong>${co.summary.seats}</strong> cupos</span>
+                  <span><strong>${co.summary.assigned}</strong> asignados</span>
+                  <span><strong>${co.summary.inProgress}</strong> en curso</span>
+                  <span><strong>${co.summary.passed}</strong> aprobados</span>
+                  <span><strong>${co.summary.certificates}</strong> constancias</span>
+                </div>
+              </div>
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" data-co-toggle="${idx}">Ver trabajadores</button>
+                <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" data-co-pdf="${idx}">Informe PDF</button>
+                <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-co-export="${idx}">Excel (.xlsx)</button>
+              </div>
+            </div>
+            <div id="adm-co-detail-${idx}" hidden style="margin-top:0.75rem;">
+              <div class="iui-table-wrap">
+                <table class="iui-table">
+                  <thead><tr><th>Estado</th><th>Trabajador</th><th>Curso</th><th>Código</th><th>Avance</th><th>Constancia / Acción</th></tr></thead>
+                  <tbody>
+                    ${co.rows.map((r) => `
+                      <tr>
+                        <td><span class="iui-badge ${r.passed ? 'iui-badge-success' : r.status === 'ASIGNADO' ? 'iui-badge-primary' : 'iui-badge-neutral'}">${r.passed ? 'Aprobado' : r.status === 'ASIGNADO' ? 'En curso' : 'Disponible'}</span></td>
+                        <td>${r.worker ? `${esc(r.worker.fullName)}<br/><span class="iui-xs iui-muted">${esc(r.worker.documentId)} · ${esc(r.worker.email)}</span>` : '<span class="iui-muted">Sin asignar</span>'}</td>
+                        <td class="iui-small">${esc(r.courseTitle)}</td>
+                        <td><code>${esc(r.code)}</code></td>
+                        <td class="iui-small">${r.worker ? `${r.modulesRead}/${r.modulesTotal} mód.${r.passed ? ` · <strong>${r.score}%</strong>` : ''}` : '—'}</td>
+                        <td class="iui-small">${r.certificateCode ? `<a href="${esc(buildVerifyUrl(r.certificateCode))}" target="_blank" rel="noopener">${esc(r.certificateCode)}</a>` : (r.status === 'ASIGNADO' && !r.passed && r.code !== 'DIRECTO' ? `<button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-seat-release="${esc(r.code)}">Liberar cupo</button>` : '—')}</td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>
+    ` : '<p class="iui-small iui-muted">Aún no hay empresas registradas con cupos o alumnos.</p>'}`;
+
+  box.querySelectorAll('[data-co-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const det = document.getElementById(`adm-co-detail-${btn.dataset.coToggle}`);
+      if (!det) return;
+      det.hidden = !det.hidden;
+      btn.textContent = det.hidden ? 'Ver trabajadores' : 'Ocultar';
+    });
+  });
+
+  box.querySelectorAll('[data-co-pdf]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const co = companies[Number(btn.dataset.coPdf)];
+      if (co) generateCompanyExecutivePDF(co);
+    });
+  });
+
+  box.querySelectorAll('[data-seat-release]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.dataset.seatRelease;
+      if (!confirm(`¿Liberar el cupo ${code}? Se quitará el curso al trabajador actual y el código volverá a quedar disponible.`)) return;
+      btn.disabled = true;
+      try {
+        await API.adminReleaseSeat(code);
+        toast(`Cupo ${code} liberado.`, 'success');
+        loadCompanies();
+      } catch (err) {
+        toast(err.message, 'danger');
+        btn.disabled = false;
+      }
+    });
+  });
+
+  box.querySelectorAll('[data-co-export]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const co = companies[Number(btn.dataset.coExport)];
+      if (!co) return;
+      try {
+        const header = ['Empresa', 'Estado', 'Trabajador', 'Documento', 'Correo', 'Curso', 'Código', 'Módulos leídos', 'Total módulos', 'Puntaje', 'Constancia'];
+        const dataRows = co.rows.map((r) => [
+          co.company,
+          r.passed ? 'Aprobado' : r.status === 'ASIGNADO' ? 'En curso' : 'Disponible',
+          r.worker?.fullName || '',
+          r.worker?.documentId || '',
+          r.worker?.email || '',
+          r.courseTitle,
+          r.code,
+          r.worker ? r.modulesRead : '',
+          r.worker ? r.modulesTotal : '',
+          r.passed ? r.score + '%' : '',
+          r.certificateCode || ''
+        ]);
+        await downloadReportXlsx(
+          `Reporte-${co.company.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 24)}-${new Date().toISOString().slice(0, 10)}.xlsx`,
+          'Reporte Empresa',
+          header,
+          dataRows
+        );
+        toast('Reporte Excel (.xlsx) descargado.', 'success');
+      } catch (err) {
+        toast(err.message, 'danger');
+      }
+    });
+  });
+
+  document.getElementById('adm-seats-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const out = document.getElementById('adm-seats-out');
+    const fd = new FormData(e.target);
+    btn.disabled = true;
+    btn.innerHTML = `<span class="iui-spinner"></span> Generando cupos…`;
+    try {
+      const res = await API.adminCreateSeats({
+        company: fd.get('company'),
+        fullName: fd.get('fullName'),
+        documentId: fd.get('documentId'),
+        email: fd.get('email'),
+        courseId: fd.get('courseId'),
+        qty: Number(fd.get('qty')),
+        amountCop: Number(fd.get('amountCop') || 0)
+      });
+      out.innerHTML = `<div class="iui-alert iui-alert-success"><strong>¡Listo!</strong> Se crearon <strong>${res.codes.length} cupos</strong> de ${esc(res.courseTitle)} para <strong>${esc(res.company)}</strong> y se enviaron a <code>${esc(res.email)}</code>.<br/><code style="display:block;margin-top:0.4rem;white-space:pre-wrap;">${esc(res.codes.join(', '))}</code></div>`;
+      toast('Cupos empresariales generados.', 'success');
+      setTimeout(loadCompanies, 600);
+    } catch (err) {
+      out.innerHTML = `<div class="iui-alert iui-alert-danger">${esc(err.message)}</div>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Generar cupos y enviar al correo';
+    }
+  });
+}
+
+// ----- Cupones y Códigos de Aliados / Referidos -----
+async function loadCoupons() {
+  const box = document.getElementById('coupons-card');
+  if (!box) return;
+  let data;
+  try {
+    data = await API.adminCoupons();
+  } catch (e) {
+    box.innerHTML = `<h2 class="iui-h3" style="margin-top:0;">Cupones y Aliados / Referidos</h2><p class="iui-small iui-muted">${esc(e.message)} (publica la nueva versión de Code.gs en Apps Script).</p>`;
+    return;
+  }
+  const list = data.coupons || [];
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+      <div>
+        <h2 class="iui-h3" style="margin:0;">Cupones y Códigos de Aliados (${list.length})</h2>
+        <p class="iui-xs iui-muted" style="margin:0.2rem 0 0;">Crea códigos para consultores SST, referidos o campañas y mide cuántas ventas e ingresos genera cada uno.</p>
+      </div>
+    </div>
+    <form id="adm-coupon-form" class="iui-form" style="margin-bottom:0.85rem;">
+      <input class="iui-input" name="code" placeholder="Código (ej. ALIADO10)" style="text-transform:uppercase;" required />
+      <input class="iui-input" name="percent" type="number" min="1" max="80" value="10" placeholder="% descuento" required />
+      <input class="iui-input" name="maxUses" type="number" min="0" placeholder="Límite usos (0 = ilimitado)" />
+      <input class="iui-input" name="expiresAt" type="date" aria-label="Fecha de vencimiento (opcional)" />
+      <button type="submit" class="iui-btn iui-btn-primary">Guardar cupón</button>
+    </form>
+    ${list.length ? `
+    <div class="iui-table-wrap">
+      <table class="iui-table">
+        <thead><tr><th>Código</th><th>Dto.</th><th>Estado</th><th>Usos / Ventas</th><th>Ingresos generados</th><th>Acción</th></tr></thead>
+        <tbody>
+          ${list.map((c) => `
+            <tr>
+              <td><strong><code>${esc(c.code)}</code></strong>${c.expiresAt ? `<br/><span class="iui-xs iui-muted">Vence ${esc(c.expiresAt)}</span>` : ''}</td>
+              <td>${c.percent} %</td>
+              <td><span class="iui-badge ${c.active ? 'iui-badge-success' : 'iui-badge-neutral'}">${c.active ? 'Activo' : 'Pausado'}</span></td>
+              <td class="iui-small">${c.usedCount}${c.maxUses ? '/' + c.maxUses : ''} usos · <strong>${c.sales}</strong> pagas</td>
+              <td><strong>${fmtCOP(c.revenue)}</strong></td>
+              <td><button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-cp-toggle="${esc(c.code)}" data-cp-pct="${c.percent}" data-cp-act="${c.active ? 'NO' : 'SI'}" data-cp-exp="${esc(c.expiresAt)}" data-cp-max="${c.maxUses}">${c.active ? 'Pausar' : 'Activar'}</button></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>` : '<p class="iui-xs iui-muted">Aún no hay cupones creados. Crea el primero arriba (ej. <code>ALIADO10</code>).</p>'}`;
+
+  document.getElementById('adm-coupon-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try {
+      await API.adminSaveCoupon({
+        code: fd.get('code'),
+        percent: Number(fd.get('percent')),
+        maxUses: Number(fd.get('maxUses') || 0),
+        expiresAt: fd.get('expiresAt'),
+        active: 'SI'
+      });
+      toast('Cupón guardado y activado.', 'success');
+      loadCoupons();
+    } catch (err) {
+      toast(err.message, 'danger');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  box.querySelectorAll('[data-cp-toggle]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await API.adminSaveCoupon({
+          code: btn.dataset.cpToggle,
+          percent: Number(btn.dataset.cpPct),
+          active: btn.dataset.cpAct,
+          expiresAt: btn.dataset.cpExp,
+          maxUses: Number(btn.dataset.cpMax || 0)
+        });
+        toast('Estado del cupón actualizado.', 'success');
+        loadCoupons();
+      } catch (err) {
+        toast(err.message, 'danger');
+      }
+    });
+  });
 }
 
 // ----- Embudo de venta (conteos anónimos por día) -----

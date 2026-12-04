@@ -5,8 +5,36 @@ import { COURSES } from './catalog.js';
 // Sesión y progreso local. Nunca se guardan contraseñas, respuestas ni constancias como fuente de verdad.
 const KEYS = {
   SESSION: 'sst_session_v1',
-  PROGRESS: 'sst_progress_v1'
+  PROGRESS: 'sst_progress_v1',
+  UTM: 'sst_utm_source_v1'
 };
+
+// Captura automática de origen UTM (?utm_source=instagram|linkedin|google|whatsapp) sin cookies
+(function captureUtm() {
+  try {
+    const params = new URLSearchParams(window.location.search || '');
+    const utm = (params.get('utm_source') || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
+    if (utm) {
+      sessionStorage.setItem(KEYS.UTM, utm);
+    } else if (!sessionStorage.getItem(KEYS.UTM) && document.referrer) {
+      const host = new URL(document.referrer).hostname.toLowerCase();
+      if (host && host !== window.location.hostname.toLowerCase()) {
+        const ref = host.includes('instagram') ? 'instagram'
+          : host.includes('linkedin') ? 'linkedin'
+          : host.includes('facebook') || host.includes('fb.') ? 'facebook'
+          : host.includes('google') ? 'google'
+          : host.includes('tiktok') ? 'tiktok'
+          : host.includes('wa.me') || host.includes('whatsapp') ? 'whatsapp'
+          : host.replace(/^www\./, '').split('.')[0].slice(0, 20);
+        if (ref) sessionStorage.setItem(KEYS.UTM, ref);
+      }
+    }
+  } catch { /* noop */ }
+})();
+
+export function getUtmSource() {
+  try { return sessionStorage.getItem(KEYS.UTM) || 'directo'; } catch { return 'directo'; }
+}
 
 function readJSON(key, fallback) {
   try {
@@ -356,6 +384,9 @@ export const API = {
   async companyDashboard() {
     return requireServer('companyDashboard', {});
   },
+  async companyBulkRedeem(payload) {
+    return requireServer('companyBulkRedeem', payload);
+  },
   async createPqr(payload) {
     return requireServer('createPqr', payload);
   },
@@ -367,6 +398,30 @@ export const API = {
   },
   async adminMetrics() {
     return requireServer('getMetrics', {});
+  },
+  async adminCompanies() {
+    return requireServer('adminCompanies', {});
+  },
+  async adminCreateSeats(payload) {
+    return requireServer('adminCreateSeats', payload);
+  },
+  async adminAnalytics() {
+    return requireServer('adminAnalytics', {});
+  },
+  async adminUpdateLeadStatus(id, status) {
+    return requireServer('adminUpdateLeadStatus', { id, status });
+  },
+  async adminBulkEnroll(payload) {
+    return requireServer('adminBulkEnroll', payload);
+  },
+  async adminCoupons() {
+    return requireServer('adminCoupons', {});
+  },
+  async adminSaveCoupon(payload) {
+    return requireServer('adminSaveCoupon', payload);
+  },
+  async adminReleaseSeat(code) {
+    return requireServer('adminReleaseSeat', { code });
   },
   // Conteo anónimo del embudo (una vez por sesión del navegador para visitas y fichas)
   track(event, onceKey) {
@@ -384,7 +439,7 @@ export const API = {
   },
 
   async createOrder(payload) {
-    return requireServer('createOrder', payload);
+    return requireServer('createOrder', { ...payload, source: getUtmSource() });
   },
 
   async confirmPayment(transactionId) {
@@ -406,6 +461,6 @@ export const API = {
   },
 
   async submitLead(data) {
-    return requireServer('submitLead', data);
+    return requireServer('submitLead', { ...data, source: getUtmSource() });
   }
 };

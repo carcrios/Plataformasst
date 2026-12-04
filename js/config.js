@@ -30,11 +30,11 @@ export const APP_CONFIG = {
   // Página "Quiénes somos" (#nosotros). Una academia con rostro vende más: complete estos datos.
   about: {
     trainerName: 'Carlos Andrés Ríos Castillo',
-    trainerRole: 'Especialista en Seguridad y Salud en el Trabajo',
+    trainerRole: 'Ingeniero Industrial · Tecnólogo en Sistemas Integrados de Gestión',
     trainerLicense: 'Licencia SST · Resolución No. 36688-2026',
-    bio: '',
+    bio: 'Ingeniero Industrial y Tecnólogo en Sistemas Integrados de Gestión con experiencia desde 2021 en el sector metalmecánico e industrial. Acompaño a empresas y trabajadores en la prevención de tareas de alto riesgo y el fortalecimiento del SG-SST, con un enfoque práctico orientado a que cada operario comprenda el riesgo, adopte los conceptos y tome decisiones seguras con criterio propio en planta.',
     photo: '', // ruta a una foto propia, por ejemplo './img/formador.jpg'
-    mission: 'Formación en seguridad y salud en el trabajo pensada para plantas colombianas: casos reales, lenguaje claro y constancias verificables.'
+    mission: 'Formación en Seguridad y Salud en el Trabajo pensada para plantas colombianas: casos reales, simuladores prácticos y lenguaje claro para que cada trabajador tome decisiones con criterio propio.'
   },
 
   // Solo para pruebas locales sin servidor. Déjelas vacías en producción.

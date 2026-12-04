@@ -413,7 +413,7 @@ async function checkPayment(txId, attempt) {
       <p class="iui-small iui-muted">Le enviamos la confirmación a su correo. Si es su primera compra, revise también la carpeta de <strong>Spam o Promociones</strong> para abrir el enlace y crear su contraseña.</p>
       <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:1rem;">
         ${isSeats
-          ? `<a href="#mi-empresa" class="iui-btn iui-btn-primary">Ir a Mi empresa y asignar cupos</a>`
+          ? `<a href="#empresa" class="iui-btn iui-btn-primary">Ir a Mi empresa y asignar cupos</a>`
           : `<a href="${logged ? '#catalog' : '#login'}" class="iui-btn iui-btn-primary">${logged ? 'Ir a mis cursos' : 'Ingresar para empezar'}</a>`}
         <a href="#orders" class="iui-btn iui-btn-secondary">Ver mis compras</a>
       </div>`);

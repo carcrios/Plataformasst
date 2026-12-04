@@ -7,7 +7,8 @@ import { APP_CONFIG } from './config.js';
 import { COURSES } from './catalog.js';
 import { buildWompiCheckoutUrl } from './payments.js';
 import { esc, fmtCOP, fmtDate, fmtHours, root, toast } from './dom.js';
-import { buildVerifyUrl } from './certificate.js';
+import { buildVerifyUrl, generateCertificatePDF } from './certificate.js';
+import { downloadWorkersTemplateXlsx, downloadReportXlsx, parseWorkersSpreadsheet } from './excel.js';
 
 const PENDING_KEY = 'sst_pending_order_v1';
 const LOADING = `<div class="iui-card"><span class="iui-spinner"></span> Cargando…</div>`;
@@ -706,6 +707,13 @@ export async function renderCompanyPanel() {
   const pct = (n) => (s.seats ? Math.round((n / s.seats) * 100) : 0);
   const filters = [['todos', 'Todos'], ['libres', 'Sin asignar'], ['curso', 'En curso'], ['aprobados', 'Aprobados']];
   const courses = [...new Set(d.rows.map((r) => r.courseTitle))];
+  const freeByCourse = {};
+  d.rows.forEach((r) => {
+    if (r.status !== 'ASIGNADO') {
+      freeByCourse[r.courseId] = { title: r.courseTitle, count: (freeByCourse[r.courseId]?.count || 0) + 1 };
+    }
+  });
+  const freeCourseIds = Object.keys(freeByCourse);
 
   root().innerHTML = `
     <section>
@@ -715,7 +723,8 @@ export async function renderCompanyPanel() {
           <h1 class="iui-h1" style="margin:0.35rem 0 0;">${esc(d.company || 'Panel de la empresa')}</h1>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-          <button class="iui-btn iui-btn-secondary" id="co-csv">Descargar reporte (Excel)</button>
+          <button class="iui-btn iui-btn-secondary" id="co-pdf">Informe Ejecutivo (PDF)</button>
+          <button class="iui-btn iui-btn-secondary" id="co-csv">Descargar Excel (.xlsx)</button>
           <a class="iui-btn iui-btn-primary" href="#empresas">Comprar más cupos</a>
         </div>
       </div>
@@ -726,6 +735,26 @@ export async function renderCompanyPanel() {
         <div><strong>${s.passed}</strong><span>Aprobados</span><i style="width:${pct(s.passed)}%"></i></div>
         <div><strong>${s.certificates}</strong><span>Constancias</span></div>
       </div>
+      ${freeCourseIds.length ? `
+      <details class="sst-co-pass-toggle" style="margin:0.85rem 0;">
+        <summary>+ Asignar cupos masivamente con Excel (.xlsx)</summary>
+        <div style="margin-top:0.75rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.65rem;">
+            <span class="iui-xs iui-muted">Descarga la plantilla Excel, llena los cuadros de tu personal y súbela aquí.</span>
+            <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" id="co-bulk-tpl">Descargar plantilla Excel (.xlsx)</button>
+          </div>
+          <form id="co-bulk-form" class="iui-form">
+            <select class="iui-select" name="courseId" required>
+              <option value="">Selecciona el curso con cupos disponibles…</option>
+              ${freeCourseIds.map((cid) => `<option value="${esc(cid)}">${esc(freeByCourse[cid].title)} (${freeByCourse[cid].count} disponibles)</option>`).join('')}
+            </select>
+            <input class="iui-input" type="file" id="co-bulk-file" accept=".xlsx,.xls,.csv" required />
+            <p class="iui-xs iui-muted" id="co-bulk-prev" style="margin:0;">Columnas de Excel: <strong>NombreCompleto</strong> | <strong>Documento</strong> | <strong>Correo</strong></p>
+            <button type="submit" class="iui-btn iui-btn-primary" id="co-bulk-submit" disabled>Asignar cupos desde Excel</button>
+          </form>
+          <div id="co-bulk-out" style="margin-top:0.6rem;"></div>
+        </div>
+      </details>` : ''}
       <div class="sst-co-filters">
         ${filters.map(([k, l], i) => `<button class="sst-chip${i === 0 ? ' active' : ''}" data-f="${k}">${l}</button>`).join('')}
         <select class="iui-select" id="co-course" aria-label="Filtrar por curso"><option value="">Todos los cursos</option>${courses.map((c) => `<option>${esc(c)}</option>`).join('')}</select>
@@ -762,7 +791,11 @@ export async function renderCompanyPanel() {
                 ${r.worker
                   ? `<div class="sst-co-bar" title="${r.modulesRead} de ${r.modulesTotal} módulos"><i style="width:${prog}%"></i></div>
                      <span class="iui-xs iui-muted">${r.modulesRead}/${r.modulesTotal} módulos${r.passed ? ` · ${r.score} %` : r.attemptsUsed ? ` · ${r.attemptsUsed} intento(s)` : ''}</span>
-                     ${r.certificateCode ? `<a class="iui-xs" href="${esc(buildVerifyUrl(r.certificateCode))}" target="_blank" rel="noopener">Ver constancia ✓</a>` : ''}`
+                     <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.25rem;">
+                       ${r.certificate ? `<button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-cert-pdf="${esc(r.certificateCode)}">Descargar PDF</button>` : ''}
+                       ${r.certificateCode ? `<a class="iui-btn iui-btn-ghost iui-btn-sm" href="${esc(buildVerifyUrl(r.certificateCode))}" target="_blank" rel="noopener">Verificar QR ✓</a>` : ''}
+                       ${!r.passed ? `<a class="iui-btn iui-btn-secondary iui-btn-sm" href="https://wa.me/${r.worker.phone ? (r.worker.phone.replace(/\D/g, '').length === 10 ? '57' + r.worker.phone.replace(/\D/g, '') : r.worker.phone.replace(/\D/g, '')) : ''}?text=${encodeURIComponent(`Hola ${r.worker.fullName}, te recordamos completar tu curso "${r.courseTitle}" (${r.modulesRead}/${r.modulesTotal} módulos). Ingresa aquí: ${location.origin + location.pathname}#login`)}" target="_blank" rel="noopener">Recordar</a>` : ''}
+                     </div>`
                   : `<button class="iui-btn iui-btn-primary iui-btn-sm" data-assign="${esc(r.code)}">Asignar</button>
                      <button class="iui-btn iui-btn-ghost iui-btn-sm" data-copy="${esc(r.code)}">Copiar código</button>`}
               </div>
@@ -771,6 +804,23 @@ export async function renderCompanyPanel() {
         }).join('')
       : `<p class="iui-muted">No hay cupos con ese filtro.</p>`;
 
+    root().querySelectorAll('[data-cert-pdf]').forEach((b) =>
+      b.addEventListener('click', async () => {
+        const row = d.rows.find((r) => r.certificateCode === b.dataset.certPdf);
+        if (!row?.certificate) return;
+        const prev = b.textContent;
+        b.disabled = true;
+        b.textContent = 'Generando…';
+        try {
+          await generateCertificatePDF(row.certificate);
+        } catch (err) {
+          toast(err.message || 'No se pudo generar el PDF.', 'danger');
+        } finally {
+          b.disabled = false;
+          b.textContent = prev;
+        }
+      })
+    );
     root().querySelectorAll('[data-copy]').forEach((b) =>
       b.addEventListener('click', async () => {
         try {
@@ -804,15 +854,209 @@ export async function renderCompanyPanel() {
   );
   document.getElementById('co-course').addEventListener('change', draw);
   document.getElementById('co-q').addEventListener('input', draw);
-  document.getElementById('co-csv').addEventListener('click', () => {
-    const blob = new Blob(['﻿' + toCsv(d.rows)], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `Reporte_capacitacion_${(d.company || 'empresa').replace(/[^\w]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  document.getElementById('co-pdf')?.addEventListener('click', () => generateCompanyExecutivePDF(d));
+  document.getElementById('co-csv').addEventListener('click', async () => {
+    try {
+      const headers = ['Código', 'Curso', 'Estado', 'Trabajador', 'Documento', 'Correo', 'Módulos leídos', 'Total módulos', 'Aprobado', 'Puntaje', 'Constancia', 'Vence'];
+      const dataRows = d.rows.map((r) => [
+        r.code, r.courseTitle, STATUS(r)[0], r.worker?.fullName || '', r.worker?.documentId || '', r.worker?.email || '',
+        r.worker ? r.modulesRead : '', r.worker ? r.modulesTotal : '', r.passed ? 'Sí' : 'No', r.score || '', r.certificateCode || '', r.expiresAt ? r.expiresAt.slice(0, 10) : ''
+      ]);
+      await downloadReportXlsx(
+        `Reporte_capacitacion_${(d.company || 'empresa').replace(/[^\w]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.xlsx`,
+        'Capacitacion SST',
+        headers,
+        dataRows
+      );
+      toast('Reporte Excel (.xlsx) descargado.', 'success');
+    } catch (err) {
+      toast(err.message, 'danger');
+    }
+  });
+
+  // Carga masiva Excel (.xlsx) desde #empresa
+  let coWorkers = [];
+  document.getElementById('co-bulk-tpl')?.addEventListener('click', async () => {
+    try { await downloadWorkersTemplateXlsx(); } catch (err) { toast(err.message, 'danger'); }
+  });
+  document.getElementById('co-bulk-file')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    const prev = document.getElementById('co-bulk-prev');
+    const btn = document.getElementById('co-bulk-submit');
+    coWorkers = [];
+    if (!file) { if (btn) btn.disabled = true; return; }
+    try {
+      coWorkers = await parseWorkersSpreadsheet(file);
+      if (prev) {
+        prev.innerHTML = coWorkers.length
+          ? `<strong style="color:#15803d;">✓ ${coWorkers.length} trabajador${coWorkers.length === 1 ? '' : 'es'} detectado${coWorkers.length === 1 ? '' : 's'} en Excel</strong>`
+          : `<strong style="color:#b91c1c;">No se encontraron filas válidas.</strong> Usa la plantilla con columnas NombreCompleto, Documento y Correo.`;
+      }
+      if (btn) btn.disabled = coWorkers.length === 0;
+    } catch (err) {
+      if (prev) prev.innerHTML = `<strong style="color:#b91c1c;">${esc(err.message)}</strong>`;
+    }
+  });
+  document.getElementById('co-bulk-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!coWorkers.length) return;
+    const fd = new FormData(e.target);
+    const btn = document.getElementById('co-bulk-submit');
+    const out = document.getElementById('co-bulk-out');
+    btn.disabled = true;
+    btn.innerHTML = `<span class="iui-spinner"></span> Asignando ${coWorkers.length} cupos…`;
+    try {
+      const res = await API.companyBulkRedeem({ courseId: fd.get('courseId'), workers: coWorkers });
+      out.innerHTML = `<div class="iui-alert iui-alert-success"><strong>✓ Listo:</strong> ${res.assigned} cupo(s) asignado(s), ${res.skipped} omitido(s), ${res.remaining} disponible(s).${res.errors?.length ? `<br/><span class="iui-xs">${res.errors.map(esc).join('<br/>')}</span>` : ''}</div>`;
+      toast(`Se asignaron ${res.assigned} cupos.`, 'success');
+      setTimeout(renderCompanyPanel, 900);
+    } catch (err) {
+      out.innerHTML = `<div class="iui-alert iui-alert-danger">${esc(err.message)}</div>`;
+      btn.disabled = false;
+      btn.textContent = 'Asignar cupos desde Excel';
+    }
   });
   draw();
+}
+
+// Informe Ejecutivo SST en PDF (reutilizable desde #empresa y #admin)
+export async function generateCompanyExecutivePDF(data) {
+  const jsPDF = window.jspdf?.jsPDF;
+  if (!jsPDF) return toast('No se pudo cargar el generador de PDF.', 'danger');
+  const doc = new jsPDF({ unit: 'mm', format: 'letter' });
+  const companyName = data.company || 'Empresa cliente';
+  const s = data.summary || { seats: 0, assigned: 0, inProgress: 0, passed: 0, certificates: 0 };
+  const compliance = s.seats ? Math.round((s.passed / s.seats) * 100) : 0;
+  const rows = data.rows || [];
+
+  let logoUrl = null;
+  try {
+    const res = await fetch('./img/logo-cr.png');
+    if (res.ok) {
+      const blob = await res.blob();
+      const u = URL.createObjectURL(blob);
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = u;
+      });
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 256, 256);
+      ctx.drawImage(img, 0, 0, 256, 256);
+      URL.revokeObjectURL(u);
+      logoUrl = c.toDataURL('image/png');
+    }
+  } catch { /* noop */ }
+
+  const drawHeader = () => {
+    doc.setFillColor(11, 27, 51);
+    doc.rect(0, 0, 216, 28, 'F');
+    if (logoUrl) doc.addImage(logoUrl, 'PNG', 14, 4, 20, 20);
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.text('INFORME EJECUTIVO DE CAPACITACIÓN SST', logoUrl ? 38 : 14, 12);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.text(`${APP_CONFIG.platformName} · ${APP_CONFIG.about?.trainerLicense || ''} · NIT ${APP_CONFIG.responsable?.nit || ''}`, logoUrl ? 38 : 14, 19);
+    doc.text(`Fecha: ${new Date().toLocaleDateString('es-CO')}`, 198, 12, { align: 'right' });
+  };
+
+  drawHeader();
+  doc.setTextColor(15, 23, 42);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  doc.text(companyName, 14, 38);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(71, 85, 105);
+  doc.text('Resumen de cobertura, avance y constancias emitidas (Educación Informal · Art. 2.6.6.8 Decreto 1075/2015)', 14, 44);
+
+  // KPIs visuales
+  const kpis = [
+    ['Cupos totales', String(s.seats)],
+    ['Asignados', String(s.assigned)],
+    ['Aprobados', String(s.passed)],
+    ['Constancias QR', String(s.certificates)],
+    ['Cumplimiento', `${compliance} %`]
+  ];
+  kpis.forEach(([lbl, val], i) => {
+    const x = 14 + i * 38;
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(203, 213, 225);
+    doc.roundedRect(x, 49, 35, 17, 2, 2, 'FD');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.setTextColor(i === 4 ? 22 : 11, i === 4 ? 101 : 27, i === 4 ? 52 : 51);
+    doc.text(val, x + 17.5, 57, { align: 'center' });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(71, 85, 105);
+    doc.text(lbl, x + 17.5, 63, { align: 'center' });
+  });
+
+  // Tabla de trabajadores
+  let y = 74;
+  const drawTableHead = () => {
+    doc.setFillColor(226, 232, 240);
+    doc.rect(14, y, 188, 7, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(15, 23, 42);
+    doc.text('Trabajador', 16, y + 4.8);
+    doc.text('Documento', 62, y + 4.8);
+    doc.text('Curso', 88, y + 4.8);
+    doc.text('Estado / Avance', 142, y + 4.8);
+    doc.text('Constancia', 174, y + 4.8);
+    y += 9;
+  };
+  drawTableHead();
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.6);
+  rows.forEach((r, idx) => {
+    if (y > 256) {
+      doc.addPage();
+      drawHeader();
+      y = 36;
+      drawTableHead();
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.6);
+    }
+    if (idx % 2 === 1) {
+      doc.setFillColor(248, 250, 252);
+      doc.rect(14, y - 3.6, 188, 6.2, 'F');
+    }
+    doc.setTextColor(15, 23, 42);
+    const workerName = (r.worker?.fullName || 'Cupo sin asignar').slice(0, 28);
+    const docId = String(r.worker?.documentId || '—').slice(0, 14);
+    const courseTitle = String(r.courseTitle || '').slice(0, 32);
+    const stateTxt = r.passed
+      ? `Aprobado (${r.score}%)`
+      : r.worker
+        ? `En curso (${r.modulesRead}/${r.modulesTotal})`
+        : 'Disponible';
+    const certTxt = r.certificateCode ? String(r.certificateCode).slice(0, 18) : 'Pendiente';
+    doc.text(workerName, 16, y);
+    doc.text(docId, 62, y);
+    doc.text(courseTitle, 88, y);
+    doc.text(stateTxt, 142, y);
+    doc.text(certTxt, 174, y);
+    y += 6.2;
+  });
+
+  // Pie legal
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(7);
+  doc.setTextColor(100, 116, 139);
+  const foot = `Emitido por ${APP_CONFIG.responsable?.razonSocial || ''} · NIT ${APP_CONFIG.responsable?.nit || ''} · ${APP_CONFIG.about?.trainerLicense || ''}. Verificación en línea de cada constancia mediante código QR.`;
+  doc.text(doc.splitTextToSize(foot, 188), 14, 268);
+
+  doc.save(`Informe-Ejecutivo-SST-${companyName.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 24)}-${new Date().toISOString().slice(0, 10)}.pdf`);
+  toast('Informe Ejecutivo SST (PDF) descargado.', 'success');
 }
 
 // ---------------------------------------------------------------------
