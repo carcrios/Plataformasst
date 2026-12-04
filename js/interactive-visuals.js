@@ -129,11 +129,11 @@ export const COURSE_SCENES = {
       <circle cx="268" cy="225" r="5" fill="#f59e0b"/>
     `,
     hotspots: [
-      { x: 222, y: 135, label: '1. Dedicación exclusiva', risk: 'Si el vigía ayuda a soldar o trae herramientas, pierde de vista las chispas.', control: 'Su única tarea es vigilar y tiene autoridad para detener el trabajo.' },
+      { x: 222, y: 135, label: '1. Vigía con dedicación exclusiva', risk: 'Si el vigía ayuda a soldar o trae herramientas, pierde de vista las chispas.', control: 'Su única tarea es vigilar, tener medio de alarma listo y detener el trabajo si surge riesgo.' },
       { x: 192, y: 234, label: '2. Extintor adecuado y listo', risk: 'Usar el agente equivocado o un extintor descargado impide controlar un conato.', control: 'Verificar presión, pasador y tipo de agente (ej. PQS ABC) antes de iniciar.' },
-      { x: 444, y: 126, label: '3. Medio de alarma inmediata', risk: 'Intentar apagar un incendio avanzado sin avisar pone en riesgo toda la planta.', control: 'Tener radio, pulsador o teléfono listo para activar la brigada de inmediato.' },
-      { x: 480, y: 234, label: '4. Vigilar niveles inferiores', risk: 'La escoria atraviesa rejillas y enciende materiales fuera de la vista.', control: 'Sellar aberturas o asignar un segundo vigía en el nivel inferior/opuesto.' },
-      { x: 378, y: 78, label: '5. Guardia post-trabajo (60 min)', risk: 'Muchos incendios nacen de brasas ocultas 30–50 minutos después de terminar.', control: 'Permanecer al menos 60 minutos inspeccionando puntos calientes antes de cerrar el permiso.' }
+      { x: 444, y: 126, label: '3. Vigilancia activa del punto caliente', risk: 'El soldador con careta oscura no ve qué encienden las chispas a su alrededor.', control: 'Mantener contacto visual permanente y radio/alarma para activar la brigada de inmediato.' },
+      { x: 480, y: 234, label: '4. Chispas hacia piso y niveles inferiores', risk: 'La escoria atraviesa rejillas y enciende materiales fuera de la vista.', control: 'Retirar combustibles en 11 m, sellar aberturas o asignar un segundo vigía abajo.' },
+      { x: 378, y: 78, label: '5. Mantas ignífugas y guardia (60 min)', risk: 'Muchos incendios nacen de brasas ocultas 30–50 minutos después de terminar.', control: 'Contener chispas con mantas ignífugas y permanecer mínimo 60 min inspeccionando al finalizar.' }
     ]
   },
 
@@ -209,10 +209,10 @@ export const COURSE_SCENES = {
       <text x="485" y="199" text-anchor="middle" fill="#0369a1" font-size="10" font-weight="800">HUMEDAD = RIESGO</text>
     `,
     hotspots: [
-      { x: 288, y: 144, label: '1. Tableros siempre cerrados', risk: 'Abrir un tablero sin competencia expone a choque eléctrico y arco eléctrico.', control: 'Nunca abrir tableros ni reponer breakers sin autorización; reportar a mantenimiento.' },
-      { x: 378, y: 228, label: '2. Espacio libre frente a tableros', risk: 'Apilar cajas frente al tablero impide desconectar en una emergencia.', control: 'Mantener siempre despejado el acceso frente a tableros e interruptores.' },
-      { x: 252, y: 60, label: '3. Cables y tomas en buen estado', risk: 'Empalmes con cinta o cables pelados causan electrocución e incendios.', control: 'Inspeccionar antes de conectar; retirar de servicio y etiquetar cualquier cable dañado.' },
-      { x: 132, y: 234, label: '4. Agua y electricidad', risk: 'La humedad reduce la resistencia del cuerpo y multiplica la gravedad de la descarga.', control: 'No operar equipos eléctricos con manos mojadas ni sobre pisos húmedos sin protección GFCI.' }
+      { x: 204, y: 126, label: '1. Tableros siempre cerrados', risk: 'Abrir un tablero sin competencia expone a choque eléctrico y arco eléctrico.', control: 'Nunca abrir tableros ni reponer breakers sin autorización; reportar a mantenimiento.' },
+      { x: 204, y: 249, label: '2. Espacio libre frente a tableros', risk: 'Apilar cajas frente al tablero impide desconectar en una emergencia.', control: 'Mantener siempre despejado y demarcado (mín. 1 m) el acceso frente a tableros e interruptores.' },
+      { x: 444, y: 120, label: '3. Cables y tomas en buen estado', risk: 'Empalmes con cinta, tomas rotos o cables pelados causan electrocución e incendios.', control: 'Inspeccionar antes de conectar; retirar de servicio y etiquetar cualquier cable o toma dañada.' },
+      { x: 468, y: 246, label: '4. Agua y electricidad', risk: 'El agua en el piso reduce la resistencia del cuerpo y multiplica la gravedad de cualquier descarga.', control: 'Señalizar derrames de inmediato y jamás operar equipos o extensiones con manos mojadas ni sobre pisos húmedos.' }
     ]
   },
 
@@ -269,7 +269,7 @@ export const COURSE_SCENES = {
     hotspots: [
       { x: 258, y: 174, label: '1. Punto de atrapamiento', risk: 'Bandas, cadenas y engranajes atrapan dedos, guantes o ropa suelta en milisegundos.', control: 'Nunca acercar manos ni limpiar en movimiento; usar herramientas manuales adecuadas.' },
       { x: 354, y: 162, label: '2. Guardas fijas y resguardos', risk: 'Operar sin guarda expone a amputaciones y proyección de piezas.', control: 'Verificar que todas las guardas estén instaladas y aseguradas antes de encender.' },
-      { x: 180, y: 66, label: '3. Parada de emergencia', risk: 'No ubicar el paro de emergencia retrasa la respuesta ante un incidente.', control: 'Conocer su ubicación exacta y mantenerla libre. Ojo: no reemplaza el bloqueo LOTO.' },
+      { x: 180, y: 66, label: '3. Señalización de peligro y EPP', risk: 'Ingresar a zonas de maquinaria sin gafas ni respeto a advertencias causa lesiones graves.', control: 'Cumplir la señalización obligatoria (protección visual/auditiva) y ubicar siempre la parada de emergencia.' },
       { x: 498, y: 138, label: '4. Bloquear antes de intervenir', risk: 'El arranque remoto o automático puede activar el eje durante el ajuste.', control: 'Detener, aislar y aplicar bloqueo LOTO antes de lubricar, tensar o destrabar.' }
     ]
   },
@@ -331,8 +331,8 @@ export const COURSE_SCENES = {
     hotspots: [
       { x: 288, y: 150, label: '1. Cilindros asegurados verticalmente', risk: 'Si un cilindro cae y se rompe la válvula, sale disparado como un proyectil.', control: 'Mantener siempre verticales, encadenados, con capuchón al transportar y lejos de chispas.' },
       { x: 246, y: 72, label: '2. Válvulas antirretroceso de llama', risk: 'Un retroceso de llama por la manguera puede hacer explotar el cilindro de acetileno.', control: 'Instalar válvulas antirretroceso en reguladores y soplete; revisar fugas con agua jabonosa.' },
-      { x: 408, y: 132, label: '3. Extracción de humos metálicos', risk: 'Los humos de soldadura contienen óxidos metálicos y gases tóxicos.', control: 'Usar extracción localizada o ventilación forzada y protección respiratoria adecuada.' },
-      { x: 144, y: 42, label: '4. Mamparas y protección del arco', risk: 'La radiación UV del arco causa queratoconjuntivitis ("golpe de arco") a terceros.', control: 'Instalar mamparas incombustibles y usar careta con filtro adecuado + ropa de cuero/algodón.' }
+      { x: 408, y: 132, label: '3. Mangueras intactas y bien enrolladas', risk: 'Mangueras pisadas, quemadas o con fugas generan incendios y tropiezos en el taller.', control: 'Inspeccionar mangueras con agua jabonosa, mantenerlas colgadas y usar extracción de humos al soldar.' },
+      { x: 144, y: 42, label: '4. Señalización de EPP y no fumar', risk: 'Chispas, radiación UV o cigarrillos cerca de gases comprimidos provocan explosiones.', control: 'Respetar la prohibición de fumar, usar careta/EPP y aislar el arco con mamparas.' }
     ]
   },
 
@@ -459,7 +459,7 @@ export const COURSE_SCENES = {
       { x: 366, y: 144, label: '1. Detector fijo y alarma', risk: 'El NH₃ es altamente tóxico y corrosivo; concentraciones altas incapacitan en segundos.', control: 'Ante alarma visual/sonora, evacuar de inmediato sin intentar "oler" para buscar la fuga.' },
       { x: 396, y: 252, label: '2. Evacuar perpendicular al viento', risk: 'Correr a favor del viento mantiene a la persona dentro de la nube tóxica.', control: 'Mirar la manga de viento y desplazarse en sentido contrario o perpendicular hacia el punto de encuentro.' },
       { x: 168, y: 174, label: '3. Solo personal con SCBA interviene', risk: 'Los filtros comunes no protegen en fugas masivas o atmósferas IDLH.', control: 'El cierre de válvulas en emergencia corresponde solo a brigada entrenada con equipo autónomo (SCBA).' },
-      { x: 498, y: 108, label: '4. Descontaminación con agua', risk: 'El amoníaco causa quemaduras alcalinas severas en ojos y piel.', control: 'Lavar con abundante agua durante al menos 15 minutos retirando ropa contaminada.' }
+      { x: 498, y: 108, label: '4. Manómetros y tuberías presurizadas', risk: 'Una fuga de amoniaco líquido a presión causa quemaduras químicas y congelamiento severo.', control: 'Vigilar presiones sin golpear válvulas; ante contacto con piel u ojos, lavar con abundante agua mínimo 15 min.' }
     ]
   },
 
