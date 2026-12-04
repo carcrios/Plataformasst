@@ -237,9 +237,14 @@ export async function generateCertificatePDF(cert) {
     const sigName = (cert.trainerName && !String(cert.trainerName).startsWith('[') ? cert.trainerName : APP_CONFIG.about?.trainerName) || '';
     if (sigName && !sigName.startsWith('[')) {
       doc.setFont('times', 'bolditalic');
-      doc.setFontSize(19);
+      let fs = 15;
+      doc.setFontSize(fs);
+      while (fs > 10 && doc.getTextWidth(sigName) > 68) {
+        fs -= 0.5;
+        doc.setFontSize(fs);
+      }
       doc.setTextColor(30, 41, 80);
-      doc.text(sigName, sigCx, sigY - 2.2, { align: 'center', maxWidth: 70 });
+      doc.text(sigName, sigCx, sigY - 3, { align: 'center' });
     }
   }
 
