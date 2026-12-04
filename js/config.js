@@ -16,8 +16,8 @@ export const APP_CONFIG = {
   },
 
   // Versión de la Política de Privacidad y de los Términos. Subirla obliga a aceptar de nuevo.
-  consentVersion: '2026-11',
-  legalUpdated: '2026-11-26',
+  consentVersion: '2026-12',
+  legalUpdated: '2026-12-04',
 
   // Número de WhatsApp para cotizaciones de empresas, con indicativo (ej. '573001234567').
   // Vacío = no se muestra el botón.

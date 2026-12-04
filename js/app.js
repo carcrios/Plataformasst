@@ -264,6 +264,7 @@ async function renderAdmin() {
   setTimeout(loadCompanies, 0);
   setTimeout(loadCoupons, 0);
   setTimeout(loadPqr, 0);
+  setTimeout(loadReviews, 0);
   const activeCoursesBulk = COURSES.filter((c) => c.id !== 'loto-operarios' && c.id !== 'aislamiento-energias-avanzado');
   root().innerHTML = `
     <section>
@@ -273,6 +274,7 @@ async function renderAdmin() {
       <div class="iui-card" style="margin-bottom:1rem;" id="analytics-card"><h2 class="iui-h3" style="margin-top:0;">Tablero Gerencial y Toma de Decisiones</h2><p class="iui-small iui-muted">Cargando ingresos, CRM de leads y salud académica…</p></div>
       <div class="iui-card" style="margin-bottom:1rem;" id="metrics-card"><h2 class="iui-h3" style="margin-top:0;">Embudo de venta · últimos 30 días</h2><p class="iui-small iui-muted">Cargando…</p></div>
       ${adminInsightsHtml(users)}
+      <div class="iui-card" style="margin-bottom:1rem;" id="reviews-card"><h2 class="iui-h3" style="margin-top:0;">Reseñas por aprobar</h2><p class="iui-small iui-muted">Cargando…</p></div>
       <div class="iui-card" style="margin-bottom:1rem;" id="companies-card"><h2 class="iui-h3" style="margin-top:0;">Empresas clientes (seguimiento y cupos)</h2><p class="iui-small iui-muted">Cargando empresas…</p></div>
       <div class="iui-card" style="margin-bottom:1rem;" id="bulk-card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.65rem;">
@@ -460,6 +462,40 @@ async function renderAdmin() {
         const courses = btn.dataset.courses ? btn.dataset.courses.split('|') : [];
         const ok = await API.sendCredentialsEmail({ email: btn.dataset.email, fullName: btn.dataset.name, courseTitles: courses });
         toast(ok ? 'Correo enviado (sin contraseña).' : 'No se pudo enviar el correo.', ok ? 'success' : 'danger');
+      }
+    })
+  );
+}
+
+// ----- Moderación de reseñas -----
+async function loadReviews() {
+  const box = document.getElementById('reviews-card');
+  if (!box) return;
+  let r;
+  try {
+    r = await API.adminListReviews();
+  } catch (e) {
+    box.innerHTML = `<h2 class="iui-h3" style="margin-top:0;">Reseñas</h2><p class="iui-small iui-muted">${esc(e.message)}</p>`;
+    return;
+  }
+  const pend = r.reviews.filter((x) => x.approved !== 'TRUE' && x.approved !== 'FALSE');
+  box.innerHTML = `
+    <h2 class="iui-h3" style="margin-top:0;">Reseñas · ${pend.length} por aprobar</h2>
+    <p class="iui-xs iui-muted">Solo pueden calificar quienes aprobaron el curso. Nada se publica sin su aprobación.</p>
+    ${pend.length ? pend.map((x) => `
+      <div class="sst-pqr">
+        <p class="iui-small" style="margin:0;"><strong>${'★'.repeat(x.stars)}${'☆'.repeat(5 - x.stars)}</strong> · ${esc(x.studentName)}${x.company ? ' · ' + esc(x.company) : ''} · ${esc(byId[x.courseId]?.title || x.courseId)}</p>
+        ${x.comment ? `<p class="iui-small" style="margin:0.3rem 0;">“${esc(x.comment)}”</p>` : ''}
+        <button class="iui-btn iui-btn-primary iui-btn-sm" data-rev="${esc(x.id)}" data-d="TRUE">Publicar</button>
+        <button class="iui-btn iui-btn-ghost iui-btn-sm" data-rev="${esc(x.id)}" data-d="FALSE">No publicar</button>
+      </div>`).join('') : '<p class="iui-small iui-muted">No hay reseñas pendientes.</p>'}`;
+  box.querySelectorAll('[data-rev]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      try {
+        await API.adminModerateReview(b.dataset.rev, b.dataset.d);
+        loadReviews();
+      } catch (e) {
+        toast(e.message, 'danger');
       }
     })
   );
@@ -1059,7 +1095,7 @@ function renderSystemOps() {
 }
 
 // ----- Router -----
-const PUBLIC = new Set(['login', 'catalog', 'info', 'store', 'checkout', 'verify', 'legal-privacy', 'legal-terms', 'legal-refunds', 'legal-ip', 'legal-security', 'legal-consent']);
+const PUBLIC = new Set(['login', 'catalog', 'info', 'store', 'checkout', 'verify', 'legal-privacy', 'legal-terms', 'legal-refunds', 'legal-ip', 'legal-security', 'legal-consent', 'legal-notice', 'legal-cookies']);
 
 // ----- Recuperar acceso / crear contraseña -----
 function renderForgot() {
@@ -1193,6 +1229,10 @@ function route() {
 
 function boot() {
   Telemetry.init();
+  // Datos del proveedor visibles en toda la página (art. 50 Ley 1480 de 2011)
+  const fp = document.getElementById('footer-provider');
+  const R = APP_CONFIG.responsable || {};
+  if (fp) fp.textContent = `${R.razonSocial} · NIT ${R.nit} · ${R.domicilio} · ${R.correo} · ${R.telefono}`;
   // Modo oscuro (ideal para turnos nocturnos)
   const applyTheme = (dark) => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';

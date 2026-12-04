@@ -63,29 +63,10 @@ async function loadBrandLogo() {
   }
 }
 
-// Carga la firma escaneada del formador (./img/firma-cr.png) si existe
-let _sigCache;
+// La firma escaneada NO se publica en el repositorio (cualquiera podría descargarla y copiarla).
+// La constancia lleva una firma tipográfica y su autenticidad se comprueba con el QR y el código de verificación.
 async function loadSignatureImage() {
-  if (_sigCache !== undefined) return _sigCache;
-  try {
-    const res = await fetch('./img/firma-cr.png');
-    if (!res.ok) {
-      _sigCache = null;
-      return null;
-    }
-    const blob = await res.blob();
-    const dataUrl = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
-    _sigCache = dataUrl;
-    return _sigCache;
-  } catch {
-    _sigCache = null;
-    return null;
-  }
+  return null;
 }
 
 // Marco clásico vertical (A4 Portrait: 210 × 297 mm)
@@ -251,11 +232,15 @@ export async function generateCertificatePDF(cert) {
   const sigY = 247;
   const sigCx = cx;
 
-  if (sigImg) {
-    // Proporción natural de firma-cr.png (322x41 -> ~7.85:1) para que nunca se deforme
-    const sigW = 62;
-    const sigH = 7.9;
-    doc.addImage(sigImg, 'PNG', sigCx - sigW / 2, sigY - sigH - 1.6, sigW, sigH);
+  // Firma tipográfica (la validez la da el código de verificación y el QR)
+  {
+    const sigName = (cert.trainerName && !String(cert.trainerName).startsWith('[') ? cert.trainerName : APP_CONFIG.about?.trainerName) || '';
+    if (sigName && !sigName.startsWith('[')) {
+      doc.setFont('times', 'bolditalic');
+      doc.setFontSize(19);
+      doc.setTextColor(30, 41, 80);
+      doc.text(sigName, sigCx, sigY - 2.2, { align: 'center', maxWidth: 70 });
+    }
   }
 
   doc.setDrawColor(...INK);

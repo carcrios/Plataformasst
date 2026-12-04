@@ -124,6 +124,8 @@ export async function renderCompanyStore() {
           <div class="iui-field"><label class="iui-label" for="cq-contact">Persona de contacto</label><input class="iui-input" id="cq-contact" placeholder="Nombre y cargo" value="${esc(prefill.fullName || '')}" /></div>
           <div class="iui-field"><label class="iui-label" for="cq-phone">WhatsApp / Celular</label><input class="iui-input" id="cq-phone" type="tel" inputmode="tel" placeholder="Ej: 311 000 0000" value="${esc(prefill.phone || '')}" /></div>
           <div class="iui-field"><label class="iui-label" for="cq-email">Correo de contacto</label><input class="iui-input" id="cq-email" type="email" placeholder="correo@empresa.com" value="${esc(prefill.email || '')}" /></div>
+          <label class="iui-checkbox-row" style="margin-top:0.6rem;"><input type="checkbox" id="cq-consent" />
+            <span class="iui-xs">Opcional: autorizo que guarden estos datos para enviarme la propuesta y contactarme por correo o WhatsApp, según la <a href="#legal-privacy" target="_blank" rel="noopener">Política de Privacidad</a> (Ley 1581 de 2012). Sin esta autorización, la cotización se genera igual y sus datos no se guardan.</span></label>
           <div style="display:flex; flex-direction:column; gap:0.55rem; margin-top:0.85rem;">
             <button type="button" class="iui-btn iui-btn-primary" id="ce-pdf" style="width:100%;"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Descargar Cotización Formal (PDF)</button>
             <button type="button" class="iui-btn iui-btn-secondary" id="ce-wa" style="width:100%;"><svg class="sst-wa-ico" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.86 11.86 0 0 0 5.76 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.18-3.47-8.42zM12.07 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.52-5.25c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.14 1.03 7.01 2.9a9.85 9.85 0 0 1 2.9 7c0 5.47-4.45 9.88-9.91 9.88zm5.43-7.42c-.3-.15-1.76-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.48-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg> Enviar cotización por WhatsApp</button>
@@ -509,8 +511,9 @@ export async function renderCompanyStore() {
     toast('Cotización formal PDF descargada con logo y temarios.', 'success');
     // Captura silenciosa del lead B2B en el CRM (hoja Leads) si el usuario dejó datos
     const leadPhone = document.getElementById('cq-phone')?.value.trim() || '';
-    if (companyName !== 'Cliente empresarial' || contactEmail || leadPhone) {
+    if (document.getElementById('cq-consent')?.checked && (companyName !== 'Cliente empresarial' || contactEmail || leadPhone)) {
       API.submitLead({
+        dataConsent: true,
         fullName: contactName || companyName,
         company: companyName,
         email: contactEmail,
@@ -533,8 +536,9 @@ export async function renderCompanyStore() {
     const msg = transferMode
       ? `Hola Carlos, quiero pagar por transferencia bancaria (solicito Cuenta de Cobro, RUT y PILA)${companyName ? ' para ' + companyName : ''}${companyNit ? ' (NIT ' + companyNit + ')' : ''}:\n${lines}\nTotal neto (sin IVA): ${q.totalQty} cupos · ${fmtCOP(q.total)}.`
       : `Hola Carlos, quiero cotizar cupos empresariales${companyName ? ' para ' + companyName : ''}${companyNit ? ' (NIT ' + companyNit + ')' : ''}:\n${lines}\nTotal neto (sin IVA): ${q.totalQty} cupos${q.total ? ' (' + fmtCOP(q.total) + ')' : ''}.`;
-    if (companyName || contactEmail || leadPhone) {
+    if (document.getElementById('cq-consent')?.checked && (companyName || contactEmail || leadPhone)) {
       API.submitLead({
+        dataConsent: true,
         fullName: contactName || companyName || 'Lead WhatsApp B2B',
         company: companyName,
         email: contactEmail,

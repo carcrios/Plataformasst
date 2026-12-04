@@ -82,6 +82,8 @@ async function requireServer(action, payload) {
 
 const isAdminEmail = (email) => email === APP_CONFIG.adminAccount.email.toLowerCase();
 
+const PAGE_T0 = Date.now();
+
 export const API = {
   getSession() {
     return readJSON(KEYS.SESSION, null);
@@ -451,8 +453,14 @@ export const API = {
     return remote && remote.ok ? remote.orders : [];
   },
 
-  async submitReview({ courseId, stars, comment }) {
-    return callAppsScript('submitReview', { courseId, stars, comment });
+  async submitReview({ courseId, stars, comment, showCompany }) {
+    return requireServer('submitReview', { courseId, stars, comment, showCompany: !!showCompany });
+  },
+  async adminListReviews() {
+    return requireServer('adminListReviews', {});
+  },
+  async adminModerateReview(id, decision) {
+    return requireServer('adminModerateReview', { id, decision });
   },
 
   async getReviews(courseId) {
@@ -461,6 +469,7 @@ export const API = {
   },
 
   async submitLead(data) {
-    return requireServer('submitLead', { ...data, source: getUtmSource() });
+    // elapsedMs: tiempo desde que cargó la página (un bot envía al instante)
+    return requireServer('submitLead', { ...data, elapsedMs: Date.now() - PAGE_T0, source: getUtmSource() });
   }
 };

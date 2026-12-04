@@ -175,6 +175,7 @@ export async function renderLanding() {
           <h3 class="iui-h3" style="margin:0 0 0.35rem;">¿Capacita a su empresa o necesita propuesta formal?</h3>
           <p class="iui-xs iui-muted" style="margin:0 0 0.75rem;">Déjenos sus datos o <a href="#empresas" style="font-weight:700;">genere su cotización PDF inmediata aquí →</a> (10 % desde 10 cupos · 20 % desde 30 cupos).</p>
           <form id="b2b-lead-form" class="sst-lead-form">
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" />
             <div class="sst-lead-row">
               <input class="iui-input" name="fullName" required placeholder="Tu nombre *" aria-label="Nombre" />
               <input class="iui-input" name="company" placeholder="Empresa" aria-label="Empresa" />
@@ -191,6 +192,8 @@ export async function renderLanding() {
               </select>
               <button type="submit" class="iui-btn iui-btn-primary" id="btn-lead-send">Solicitar propuesta</button>
             </div>
+            <label class="iui-checkbox-row" style="margin-top:0.5rem;"><input type="checkbox" name="dataConsent" required />
+              <span class="iui-xs">Autorizo a ${esc(APP_CONFIG.responsable.razonSocial)} a tratar estos datos para enviarme la propuesta y contactarme por correo o WhatsApp, según la <a href="#legal-privacy" target="_blank" rel="noopener">Política de Privacidad</a> (Ley 1581 de 2012).</span></label>
             <div id="lead-status" class="iui-xs" aria-live="polite"></div>
           </form>
         </div>
@@ -229,6 +232,8 @@ export async function renderLanding() {
         email: fd.get('email'),
         phone: fd.get('phone'),
         teamSize: fd.get('teamSize'),
+        website: fd.get('website'),
+        dataConsent: fd.get('dataConsent') === 'on',
         interest: 'Portafolio y cotización empresarial SST'
       });
       form.reset();
@@ -1105,6 +1110,7 @@ function stepHtml(c, step, st) {
             ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="sst-star-btn" data-star="${n}" aria-label="${n} estrellas"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>`).join('')}
           </div>
           <textarea class="iui-input" id="fb-comment" rows="2" placeholder="¿Qué fue lo más útil o qué mejorarías? (opcional)" style="margin-top:0.65rem;"></textarea>
+          <label class="iui-checkbox-row" style="margin-top:0.5rem;"><input type="checkbox" id="fb-company" /> <span class="iui-xs">Autorizo mostrar el nombre de mi empresa junto a mi opinión (se publica como "Nombre + inicial").</span></label>
           <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" id="btn-send-fb" style="margin-top:0.55rem;">Enviar calificación</button>
         `}
       </section>
@@ -1151,8 +1157,12 @@ function bindStep(c, step, st) {
     document.getElementById('btn-send-fb').addEventListener('click', async () => {
       const comment = (document.getElementById('fb-comment')?.value || '').trim().slice(0, 300);
       try { localStorage.setItem('sst_course_fb_' + c.id, JSON.stringify({ stars: pickedStars, comment, at: new Date().toISOString() })); } catch { /* noop */ }
-      try { await API.submitReview({ courseId: c.id, stars: pickedStars, comment }); } catch { /* respaldo local */ }
-      fbBox.innerHTML = `<h3>¿Qué te pareció este curso?</h3><p class="iui-small sst-ok">✓ ¡Gracias por tu calificación de ${pickedStars}/5! Tu opinión ya quedó registrada.</p>`;
+      try {
+        await API.submitReview({ courseId: c.id, stars: pickedStars, comment, showCompany: !!document.getElementById('fb-company')?.checked });
+      } catch (err) {
+        return toast(err.message || 'No se pudo enviar la calificación.', 'warning');
+      }
+      fbBox.innerHTML = `<h3>¿Qué te pareció este curso?</h3><p class="iui-small sst-ok">✓ ¡Gracias por tu calificación de ${pickedStars}/5! Se publicará después de revisarla.</p>`;
       toast('¡Gracias por tu calificación!', 'success');
     });
   }
