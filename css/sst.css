@@ -3942,6 +3942,9 @@ body:has(#catalog-cart-bar .sst-cartbar) .iui-footer {
   display: block;
   pointer-events: none;
 }
+.sst-sim-bg-photo {
+  object-fit: cover;
+}
 .sst-gas-cloud {
   transition: opacity 0.55s ease, transform 0.55s ease;
   animation: sstGasPulse 2.8s ease-in-out infinite;
@@ -4383,6 +4386,7 @@ body:has(#catalog-cart-bar .sst-cartbar) .iui-footer {
   background: #0f172a;
 }
 .sst-rcp-svg { display: block; width: 100%; height: auto; }
+.sst-rcp-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sst-rcp-chest {
   position: absolute;
   left: 50%;

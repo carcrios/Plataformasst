@@ -50,11 +50,11 @@ export const COURSE_SCENES = {
       <text x="512" y="182" text-anchor="middle" fill="#166534" font-size="10" font-weight="700">CERO</text>
     `,
     hotspots: [
-      { x: 140, y: 108, label: '1. Aislamiento físico', risk: 'Apagar solo el botón de control no corta la energía principal.', control: 'Abrir el seccionador o válvula principal y verificar que quede en posición OFF.' },
-      { x: 140, y: 196, label: '2. Candado personal', risk: 'Un tercero puede reenergizar el equipo por error si no hay bloqueo físico.', control: 'Cada trabajador coloca su propio candado y conserva la única llave.' },
-      { x: 201, y: 196, label: '3. Etiqueta de peligro', risk: 'Nadie sabe quién interviene ni por qué está bloqueado el equipo.', control: 'La etiqueta identifica nombre, fecha y motivo. Nunca reemplaza al candado.' },
-      { x: 395, y: 125, label: '4. Liberar energía residual', risk: 'Presión hidráulica, resortes o capacitores pueden moverse aun desconectados.', control: 'Purgar, drenar, descargar y asegurar mecánicamente partes elevadas.' },
-      { x: 512, y: 155, label: '5. Prueba de energía cero', risk: 'Confiar en que "ya está apagado" es la causa raíz de los accidentes mortales.', control: 'Intentar encender (prueba de arranque) y medir con instrumento verificado: 0 V / 0 PSI.' }
+      { x: 174, y: 117, label: '1. Aislamiento físico', risk: 'Apagar solo el botón de control no corta la energía principal.', control: 'Abrir el seccionador o válvula principal y verificar que quede en posición OFF.' },
+      { x: 138, y: 174, label: '2. Candado personal', risk: 'Un tercero puede reenergizar el equipo por error si no hay bloqueo físico.', control: 'Cada trabajador coloca su propio candado y conserva la única llave.' },
+      { x: 159, y: 201, label: '3. Etiqueta de peligro', risk: 'Nadie sabe quién interviene ni por qué está bloqueado el equipo.', control: 'La etiqueta identifica nombre, fecha y motivo. Nunca reemplaza al candado.' },
+      { x: 360, y: 198, label: '4. Liberar energía residual', risk: 'Presión hidráulica, resortes o capacitores pueden moverse aun desconectados.', control: 'Purgar, drenar, descargar y asegurar mecánicamente partes elevadas.' },
+      { x: 513, y: 168, label: '5. Prueba de energía cero', risk: 'Confiar en que "ya está apagado" es la causa raíz de los accidentes mortales.', control: 'Intentar encender (prueba de arranque) y medir con instrumento verificado: 0 V / 0 PSI.' }
     ]
   },
 
@@ -91,11 +91,11 @@ export const COURSE_SCENES = {
       <text x="521" y="106" text-anchor="middle" fill="#16a34a" font-size="10" font-weight="800">FIRMADO ✓</text>
     `,
     hotspots: [
-      { x: 290, y: 132, label: '1. Fuente de ignición', risk: 'Chispas y escoria viajan más de 10 m y caen por rejillas a pisos inferiores.', control: 'Primero evaluar si el trabajo se puede hacer en frío o llevar la pieza al taller.' },
-      { x: 125, y: 158, label: '2. Radio de 11 metros', risk: 'Cartón, madera, plásticos o solventes cercanos inician incendios ocultos.', control: 'Retirar combustibles en 11 m; cubrir lo inamovible con mantas ignífugas y tapar aberturas.' },
-      { x: 290, y: 60, label: '3. Medición de atmósfera (% LEL)', risk: 'Vapores invisibles en tuberías o drenajes causan explosiones súbitas.', control: 'Verificar el detector antes de usar, exigir 0 % LEL en recipientes y monitorear continuo.' },
-      { x: 457, y: 155, label: '4. Vigía de fuego dedicado', risk: 'Un incendio latente puede brotar minutos después de apagar el equipo.', control: 'Vigía exclusivo con extintor y alarma durante la tarea y al menos 60 min después.' },
-      { x: 521, y: 80, label: '5. Permiso visible en sitio', risk: 'Firmar desde la oficina omite peligros reales del área.', control: 'Quien autoriza inspecciona el sitio, registra lecturas y firma antes de iniciar.' }
+      { x: 312, y: 153, label: '1. Fuente de ignición', risk: 'Chispas y escoria viajan más de 10 m y caen por rejillas a pisos inferiores.', control: 'Primero evaluar si el trabajo se puede hacer en frío o llevar la pieza al taller.' },
+      { x: 132, y: 168, label: '2. Radio de 11 metros', risk: 'Cartón, madera, plásticos o solventes cercanos inician incendios ocultos.', control: 'Retirar combustibles en 11 m; cubrir lo inamovible con mantas ignífugas y tapar aberturas.' },
+      { x: 345, y: 99, label: '3. Medición de atmósfera (% LEL)', risk: 'Vapores invisibles en tuberías o drenajes causan explosiones súbitas.', control: 'Verificar el detector antes de usar, exigir 0 % LEL en recipientes y monitorear continuo.' },
+      { x: 486, y: 201, label: '4. Vigía de fuego dedicado', risk: 'Un incendio latente puede brotar minutos después de apagar el equipo.', control: 'Vigía exclusivo con extintor y alarma durante la tarea y al menos 60 min después.' },
+      { x: 549, y: 99, label: '5. Permiso visible en sitio', risk: 'Firmar desde la oficina omite peligros reales del área.', control: 'Quien autoriza inspecciona el sitio, registra lecturas y firma antes de iniciar.' }
     ]
   },
 
@@ -177,11 +177,11 @@ export const COURSE_SCENES = {
       <text x="415" y="202" text-anchor="middle" fill="#854d0e" font-size="10" font-weight="700">KIT DERRAMES</text>
     `,
     hotspots: [
-      { x: 120, y: 140, label: '1. Etiqueta SGA obligatoria', risk: 'Reenvasar en botellas de bebida sin rótulo causa intoxicaciones graves.', control: 'Todo recipiente debe tener nombre del producto, pictograma, palabra de advertencia e indicaciones H/P.' },
-      { x: 277, y: 130, label: '2. Ficha de Datos de Seguridad (FDS)', risk: 'Improvisar EPP o primeros auxilios agrava quemaduras químicas.', control: 'Consultar la FDS (16 secciones) en español antes de manipular, almacenar o atender derrames.' },
-      { x: 415, y: 105, label: '3. Matriz de compatibilidad', risk: 'Juntar ácidos con bases o oxidantes con inflamables genera reacciones violentas.', control: 'Almacenar según la matriz de compatibilidad y nunca sobre el piso sin contención.' },
-      { x: 415, y: 198, label: '4. Contención y kit antiderrames', risk: 'Un derrame sin dique contamina drenajes y libera vapores tóxicos.', control: 'Mantener diques de contención y kit absorbente compatible al alcance.' },
-      { x: 520, y: 135, label: '5. Ducha y lavaojos despejados', risk: 'Los primeros 15 segundos tras una salpicadura ocular definen el daño.', control: 'Mantener ruta libre de obstáculos y lavar mínimo 15 minutos continuos en caso de contacto.' }
+      { x: 144, y: 204, label: '1. Etiqueta SGA obligatoria', risk: 'Reenvasar en botellas de bebida sin rótulo causa intoxicaciones graves.', control: 'Todo recipiente debe tener nombre del producto, pictograma, palabra de advertencia e indicaciones H/P.' },
+      { x: 264, y: 162, label: '2. Ficha de Datos de Seguridad (FDS)', risk: 'Improvisar EPP o primeros auxilios agrava quemaduras químicas.', control: 'Consultar la FDS (16 secciones) en español antes de manipular, almacenar o atender derrames.' },
+      { x: 396, y: 150, label: '3. Matriz de compatibilidad', risk: 'Juntar ácidos con bases o oxidantes con inflamables genera reacciones violentas.', control: 'Almacenar según la matriz de compatibilidad y nunca sobre el piso sin contención.' },
+      { x: 396, y: 225, label: '4. Contención y kit antiderrames', risk: 'Un derrame sin dique contamina drenajes y libera vapores tóxicos.', control: 'Mantener diques de contención y kit absorbente compatible al alcance.' },
+      { x: 522, y: 168, label: '5. Ducha y lavaojos despejados', risk: 'Los primeros 15 segundos tras una salpicadura ocular definen el daño.', control: 'Mantener ruta libre de obstáculos y lavar mínimo 15 minutos continuos en caso de contacto.' }
     ]
   },
 
@@ -240,10 +240,10 @@ export const COURSE_SCENES = {
       <text x="485" y="109" text-anchor="middle" fill="#115e59" font-size="9.5">Protección auditiva</text>
     `,
     hotspots: [
-      { x: 170, y: 112, label: '1. Guarda de seguridad instalada', risk: 'Un disco que se rompe sale proyectado a altísima velocidad.', control: 'Jamás retirar la guarda ni usar discos de mayor diámetro o menores RPM que la herramienta.' },
-      { x: 246, y: 190, label: '2. Empuñadura auxiliar y sujeción', risk: 'El contragolpe (kickback) hace perder el control de la máquina.', control: 'Usar siempre ambas manos, postura firme y pieza sujetada con prensa (nunca con la mano).' },
-      { x: 470, y: 195, label: '3. Cable, clavija y desconexión', risk: 'Cambiar el disco conectada puede activar el gatillo por accidente.', control: 'Revisar aislamiento y polo a tierra; desconectar siempre antes de cambiar accesorios.' },
-      { x: 485, y: 84, label: '4. Protección facial y auditiva', risk: 'Partículas incandescentes dañan ojos y rostro; el ruido genera hipoacusia.', control: 'Usar gafas bajo careta facial, protectores auditivos y ropa ajustada sin elementos sueltos.' }
+      { x: 204, y: 180, label: '1. Guarda de seguridad instalada', risk: 'Un disco que se rompe sale proyectado a altísima velocidad.', control: 'Jamás retirar la guarda ni usar discos de mayor diámetro o menores RPM que la herramienta.' },
+      { x: 132, y: 159, label: '2. Empuñadura auxiliar y sujeción', risk: 'El contragolpe (kickback) hace perder el control de la máquina.', control: 'Usar siempre ambas manos, postura firme y pieza sujetada con prensa (nunca con la mano).' },
+      { x: 462, y: 210, label: '3. Cable, clavija y desconexión', risk: 'Cambiar el disco conectada puede activar el gatillo por accidente.', control: 'Revisar aislamiento y polo a tierra; desconectar siempre antes de cambiar accesorios.' },
+      { x: 474, y: 81, label: '4. Protección facial y auditiva', risk: 'Partículas incandescentes dañan ojos y rostro; el ruido genera hipoacusia.', control: 'Usar gafas bajo careta facial, protectores auditivos y ropa ajustada sin elementos sueltos.' }
     ]
   },
 
@@ -267,10 +267,10 @@ export const COURSE_SCENES = {
       <text x="490" y="176" text-anchor="middle" fill="#854d0e" font-size="9.5" font-weight="800">PARADA EMERG.</text>
     `,
     hotspots: [
-      { x: 258, y: 174, label: '1. Punto de atrapamiento', risk: 'Bandas, cadenas y engranajes atrapan dedos, guantes o ropa suelta en milisegundos.', control: 'Nunca acercar manos ni limpiar en movimiento; usar herramientas manuales adecuadas.' },
-      { x: 354, y: 162, label: '2. Guardas fijas y resguardos', risk: 'Operar sin guarda expone a amputaciones y proyección de piezas.', control: 'Verificar que todas las guardas estén instaladas y aseguradas antes de encender.' },
-      { x: 180, y: 66, label: '3. Señalización de peligro y EPP', risk: 'Ingresar a zonas de maquinaria sin gafas ni respeto a advertencias causa lesiones graves.', control: 'Cumplir la señalización obligatoria (protección visual/auditiva) y ubicar siempre la parada de emergencia.' },
-      { x: 498, y: 138, label: '4. Bloquear antes de intervenir', risk: 'El arranque remoto o automático puede activar el eje durante el ajuste.', control: 'Detener, aislar y aplicar bloqueo LOTO antes de lubricar, tensar o destrabar.' }
+      { x: 222, y: 174, label: '1. Punto de atrapamiento', risk: 'Bandas, cadenas y engranajes atrapan dedos, guantes o ropa suelta en milisegundos.', control: 'Nunca acercar manos ni limpiar en movimiento; usar herramientas manuales adecuadas.' },
+      { x: 138, y: 120, label: '2. Guardas fijas y resguardos', risk: 'Operar sin guarda expone a amputaciones y proyección de piezas.', control: 'Verificar que todas las guardas estén instaladas y aseguradas antes de encender.' },
+      { x: 342, y: 132, label: '3. Parada de emergencia', risk: 'No ubicar el paro de emergencia retrasa la respuesta ante un incidente.', control: 'Conocer su ubicación exacta y mantenerla libre. Ojo: no reemplaza el bloqueo LOTO.' },
+      { x: 516, y: 90, label: '4. Bloquear antes de intervenir', risk: 'El arranque remoto o automático puede activar el eje durante el ajuste.', control: 'Detener, aislar y aplicar bloqueo LOTO antes de lubricar, tensar o destrabar.' }
     ]
   },
 
@@ -329,10 +329,10 @@ export const COURSE_SCENES = {
       <text x="490" y="166" text-anchor="middle" fill="#9a3412" font-size="9">ANTI-ARCO</text>
     `,
     hotspots: [
-      { x: 288, y: 150, label: '1. Cilindros asegurados verticalmente', risk: 'Si un cilindro cae y se rompe la válvula, sale disparado como un proyectil.', control: 'Mantener siempre verticales, encadenados, con capuchón al transportar y lejos de chispas.' },
-      { x: 246, y: 72, label: '2. Válvulas antirretroceso de llama', risk: 'Un retroceso de llama por la manguera puede hacer explotar el cilindro de acetileno.', control: 'Instalar válvulas antirretroceso en reguladores y soplete; revisar fugas con agua jabonosa.' },
-      { x: 408, y: 132, label: '3. Mangueras intactas y bien enrolladas', risk: 'Mangueras pisadas, quemadas o con fugas generan incendios y tropiezos en el taller.', control: 'Inspeccionar mangueras con agua jabonosa, mantenerlas colgadas y usar extracción de humos al soldar.' },
-      { x: 144, y: 42, label: '4. Señalización de EPP y no fumar', risk: 'Chispas, radiación UV o cigarrillos cerca de gases comprimidos provocan explosiones.', control: 'Respetar la prohibición de fumar, usar careta/EPP y aislar el arco con mamparas.' }
+      { x: 120, y: 192, label: '1. Cilindros asegurados verticalmente', risk: 'Si un cilindro cae y se rompe la válvula, sale disparado como un proyectil.', control: 'Mantener siempre verticales, encadenados, con capuchón al transportar y lejos de chispas.' },
+      { x: 138, y: 105, label: '2. Válvulas antirretroceso de llama', risk: 'Un retroceso de llama por la manguera puede hacer explotar el cilindro de acetileno.', control: 'Instalar válvulas antirretroceso en reguladores y soplete; revisar fugas con agua jabonosa.' },
+      { x: 300, y: 123, label: '3. Extracción de humos metálicos', risk: 'Los humos de soldadura contienen óxidos metálicos y gases tóxicos.', control: 'Usar extracción localizada o ventilación forzada y protección respiratoria adecuada.' },
+      { x: 492, y: 156, label: '4. Mamparas y protección del arco', risk: 'La radiación UV del arco causa queratoconjuntivitis ("golpe de arco") a terceros.', control: 'Instalar mamparas incombustibles y usar careta con filtro adecuado + ropa de cuero/algodón.' }
     ]
   },
 
@@ -360,10 +360,10 @@ export const COURSE_SCENES = {
       <text x="290" y="254" text-anchor="middle" fill="#991b1b" font-size="10" font-weight="800">PROHIBIDO PASAR O PERMANECER BAJO CARGA SUSPENDIDA</text>
     `,
     hotspots: [
-      { x: 290, y: 120, label: '1. Ángulo de eslingas', risk: 'A menor ángulo horizontal (menor a 45°), la tensión en cada ramal se dispara y puede romper la eslinga.', control: 'Trabajar preferiblemente a 60° o más respecto a la horizontal y verificar la tabla de capacidad.' },
-      { x: 290, y: 196, label: '2. Centro de gravedad (CG)', risk: 'Si el gancho no está sobre el CG, la carga se inclina o gira bruscamente al despegar.', control: 'Alinear el gancho sobre el CG y hacer una prueba de despegue a pocos centímetros del suelo.' },
-      { x: 465, y: 215, label: '3. Cuerdas guía (vientos)', risk: 'Guiar la carga con las manos expone a aplastamiento contra estructuras.', control: 'Usar siempre cuerdas guía desde una distancia segura, sin enrollarlas en la mano.' },
-      { x: 290, y: 250, label: '4. Zona de exclusión', risk: 'Cualquier falla de aparejo es mortal para quien esté debajo.', control: 'Demarcar el área, definir un único señalero y mantener a todo el personal fuera del radio.' }
+      { x: 264, y: 114, label: '1. Ángulo de eslingas', risk: 'A menor ángulo horizontal (menor a 45°), la tensión en cada ramal se dispara y puede romper la eslinga.', control: 'Trabajar preferiblemente a 60° o más respecto a la horizontal y verificar la tabla de capacidad.' },
+      { x: 300, y: 186, label: '2. Centro de gravedad (CG)', risk: 'Si el gancho no está sobre el CG, la carga se inclina o gira bruscamente al despegar.', control: 'Alinear el gancho sobre el CG y hacer una prueba de despegue a pocos centímetros del suelo.' },
+      { x: 420, y: 198, label: '3. Cuerdas guía (vientos)', risk: 'Guiar la carga con las manos expone a aplastamiento contra estructuras.', control: 'Usar siempre cuerdas guía desde una distancia segura, sin enrollarlas en la mano.' },
+      { x: 240, y: 246, label: '4. Zona de exclusión', risk: 'Cualquier falla de aparejo es mortal para quien esté debajo.', control: 'Demarcar el área, definir un único señalero y mantener a todo el personal fuera del radio.' }
     ]
   },
 
@@ -456,10 +456,10 @@ export const COURSE_SCENES = {
       <text x="504" y="166" text-anchor="middle" fill="#166534" font-size="9">15 MIN AGUA</text>
     `,
     hotspots: [
-      { x: 366, y: 144, label: '1. Detector fijo y alarma', risk: 'El NH₃ es altamente tóxico y corrosivo; concentraciones altas incapacitan en segundos.', control: 'Ante alarma visual/sonora, evacuar de inmediato sin intentar "oler" para buscar la fuga.' },
-      { x: 396, y: 252, label: '2. Evacuar perpendicular al viento', risk: 'Correr a favor del viento mantiene a la persona dentro de la nube tóxica.', control: 'Mirar la manga de viento y desplazarse en sentido contrario o perpendicular hacia el punto de encuentro.' },
-      { x: 168, y: 174, label: '3. Solo personal con SCBA interviene', risk: 'Los filtros comunes no protegen en fugas masivas o atmósferas IDLH.', control: 'El cierre de válvulas en emergencia corresponde solo a brigada entrenada con equipo autónomo (SCBA).' },
-      { x: 498, y: 108, label: '4. Manómetros y tuberías presurizadas', risk: 'Una fuga de amoniaco líquido a presión causa quemaduras químicas y congelamiento severo.', control: 'Vigilar presiones sin golpear válvulas; ante contacto con piel u ojos, lavar con abundante agua mínimo 15 min.' }
+      { x: 108, y: 96, label: '1. Detector fijo y alarma', risk: 'El NH₃ es altamente tóxico y corrosivo; concentraciones altas incapacitan en segundos.', control: 'Ante alarma visual/sonora, evacuar de inmediato sin intentar "oler" para buscar la fuga.' },
+      { x: 204, y: 222, label: '2. Evacuar perpendicular al viento', risk: 'Correr a favor del viento mantiene a la persona dentro de la nube tóxica.', control: 'Respetar zonas demarcadas, mirar la manga de viento y salir en sentido contrario o perpendicular.' },
+      { x: 378, y: 132, label: '3. Solo personal con SCBA interviene', risk: 'Los filtros comunes no protegen en fugas masivas o atmósferas IDLH.', control: 'El cierre de válvulas en emergencia corresponde solo a brigada entrenada con equipo autónomo (SCBA).' },
+      { x: 516, y: 156, label: '4. Ducha y lavaojos de descontaminación', risk: 'El amoníaco causa quemaduras alcalinas severas en ojos y piel en segundos.', control: 'Lavar con abundante agua durante al menos 15 minutos en ducha/lavaojos retirando ropa contaminada.' }
     ]
   },
 
@@ -514,10 +514,10 @@ export const COURSE_SCENES = {
       <text x="472" y="227" text-anchor="middle" fill="#4c1d95" font-size="10.5" font-weight="800">SEGUIMIENTO PLAN</text>
     `,
     hotspots: [
-      { x: 127, y: 77, label: '1. Inspecciones planeadas', risk: 'Condiciones inseguras no detectadas terminan en accidentes.', control: 'Visitar áreas de trabajo, identificar peligros y proponer medidas preventivas.' },
-      { x: 472, y: 77, label: '2. Investigación de incidentes y AT', risk: 'Buscar culpables en lugar de causas raíz repite el accidente.', control: 'Participar en el equipo investigador (Res. 1401 de 2007) y verificar acciones correctivas.' },
-      { x: 127, y: 223, label: '3. Reuniones mensuales y actas', risk: 'Sin actas ni quórum, el comité pierde validez y trazabilidad.', control: 'Reunirse mínimo una vez al mes en horario laboral y llevar actas con compromisos.' },
-      { x: 472, y: 223, label: '4. Vigilancia del SG-SST', risk: 'Las recomendaciones sin seguimiento se quedan en el papel.', control: 'Hacer seguimiento al plan de trabajo anual, capacitaciones y cierre de hallazgos.' }
+      { x: 234, y: 198, label: '1. Inspecciones planeadas', risk: 'Condiciones inseguras no detectadas terminan en accidentes.', control: 'Visitar áreas de trabajo, identificar peligros y proponer medidas preventivas.' },
+      { x: 312, y: 201, label: '2. Investigación de incidentes y AT', risk: 'Buscar culpables en lugar de causas raíz repite el accidente.', control: 'Participar en el equipo investigador (Res. 1401 de 2007) y verificar acciones correctivas.' },
+      { x: 192, y: 243, label: '3. Reuniones mensuales y actas', risk: 'Sin actas ni quórum, el comité pierde validez y trazabilidad.', control: 'Reunirse mínimo una vez al mes en horario laboral y llevar actas con compromisos.' },
+      { x: 486, y: 114, label: '4. Vigilancia del SG-SST', risk: 'Las recomendaciones sin seguimiento se quedan en el papel.', control: 'Hacer seguimiento al plan de trabajo anual, capacitaciones y cierre de hallazgos.' }
     ]
   },
 
@@ -579,15 +579,15 @@ const SCENE_PHOTOS = {
 };
 
 const COURSE_CARD_PHOTOS = {
-  'loto-bloqueo': './img/scenes/scene-loto.jpg',
+  'loto-bloqueo': './img/scenes/course-loto-bloqueo.jpg',
   'loto-operarios': './img/scenes/course-loto-operarios.jpg',
-  'trabajo-caliente': './img/scenes/scene-fire.jpg',
-  'sustancias-quimicas': './img/scenes/scene-chem.jpg',
+  'trabajo-caliente': './img/scenes/course-trabajo-caliente.jpg',
+  'sustancias-quimicas': './img/scenes/course-sustancias-quimicas.jpg',
   'riesgo-electrico-no-electricistas': './img/scenes/course-elec.jpg',
-  'herramientas-electricas': './img/scenes/scene-mech.jpg',
-  'aparejador-cargas': './img/scenes/scene-load.jpg',
+  'herramientas-electricas': './img/scenes/course-herramientas-electricas.jpg',
+  'aparejador-cargas': './img/scenes/course-aparejador-cargas.jpg',
   'almacenamiento-apilamiento-cargas': './img/scenes/course-bodega.jpg',
-  copasst: './img/scenes/scene-mgmt.jpg',
+  copasst: './img/scenes/course-copasst.jpg',
   'observador-fuego': './img/scenes/course-observador-fuego.jpg',
   'seguridad-soldadura-corte': './img/scenes/course-soldadura.jpg',
   'mecanica-basica': './img/scenes/course-mecanica.jpg',
@@ -648,7 +648,19 @@ function modulePhoto(course, modIndex) {
   const t = String(mod.title || '').toLowerCase();
   const d = DOMAIN_PHOTOS[theme] || DOMAIN_PHOTOS.elec;
 
-  // 1. Módulos de normativa, roles, permiso, auditoría, programa o comité → equipo técnico SST
+  // 1. Módulos de emergencia, evacuación, punto de encuentro o fuga → escena real Punto de Encuentro
+  if (/evacuaci[oó]n|punto de encuentro|emergencia|rescate|simulacro|conteo|alarma|fuga/.test(t)) {
+    return './img/scenes/mod-emergencia-evacuacion.jpg';
+  }
+  // 1b. Módulos de permiso de trabajo, ATS, autorización o medición de atmósfera → escena Permiso + ATS
+  if (/permiso|ats|autoriz|medici[oó]n|atm[oó]sfera|detector/.test(t)) {
+    return './img/scenes/mod-permiso-ats.jpg';
+  }
+  // 1c. Módulos de EPP, inspección preoperacional, dispositivos o verificación → banco de EPP y LOTO
+  if (/\bepp\b|protecci[oó]n personal|dispositivo|inspecci[oó]n preoperacional|verificaci[oó]n|candado|mult[ií]metro/.test(t)) {
+    return './img/scenes/mod-epp-inspeccion.jpg';
+  }
+  // 1c. Módulos de normativa, roles, permiso, auditoría, programa o comité → equipo técnico SST
   if (/norma|marco|rol|responsab|permiso|auditor|programa|comit[eé]|acta|gesti[oó]n|excepci[oó]n|investigaci[oó]n/.test(t)) {
     return d.mgmt || base;
   }
@@ -1223,35 +1235,9 @@ export function renderCourseSimulator(courseId) {
         </div>
         <div class="sst-sim-body">
           <div class="sst-gas-stage sst-temp-stage" data-temp-stage role="application" aria-label="Escena interactiva de cocina para medir temperaturas con termómetro">
-            <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
-              <rect width="640" height="360" fill="#0f172a"/>
-              <rect x="0" y="230" width="640" height="130" fill="#1e293b"/>
-              <line x1="0" y1="230" x2="640" y2="230" stroke="#475569" stroke-width="2"/>
-              <!-- 1. Cuarto frío -->
-              <rect x="28" y="48" width="136" height="170" rx="10" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2.5"/>
-              <rect x="44" y="96" width="104" height="34" rx="5" fill="#bae6fd" opacity="0.22"/>
-              <rect x="44" y="144" width="104" height="34" rx="5" fill="#bae6fd" opacity="0.22"/>
-              <text x="96" y="74" text-anchor="middle" fill="#bae6fd" font-size="11.5" font-weight="800">CUARTO FRÍO</text>
-              <text x="96" y="206" text-anchor="middle" fill="#7dd3fc" font-size="10.5">Lácteos y carnes</text>
-              <!-- 2. Mesón descongelación (Zona de peligro) -->
-              <rect x="190" y="182" width="136" height="48" rx="6" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
-              <ellipse cx="258" cy="172" rx="44" ry="18" fill="#fca5a5" stroke="#ef4444" stroke-width="2"/>
-              <text x="258" y="138" text-anchor="middle" fill="#fecaca" font-size="11.5" font-weight="800">MESÓN AMBIENTE</text>
-              <text x="258" y="152" text-anchor="middle" fill="#fca5a5" font-size="10">Pollo descongelando</text>
-              <!-- 3. Baño maría -->
-              <rect x="352" y="168" width="124" height="62" rx="8" fill="#334155" stroke="#f59e0b" stroke-width="2.5"/>
-              <rect x="364" y="178" width="100" height="24" rx="4" fill="#d97706" opacity="0.7"/>
-              <text x="414" y="146" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="800">BAÑO MARÍA</text>
-              <text x="414" y="160" text-anchor="middle" fill="#fcd34d" font-size="10">Sopa en servicio</text>
-              <!-- 4. Plancha / Cocción -->
-              <rect x="498" y="172" width="118" height="58" rx="8" fill="#3f1d1d" stroke="#f97316" stroke-width="2.5"/>
-              <ellipse cx="557" cy="172" rx="38" ry="14" fill="#b45309" stroke="#fdba74" stroke-width="2"/>
-              <text x="557" y="138" text-anchor="middle" fill="#fed7aa" font-size="11.5" font-weight="800">PLANCHA COCCIÓN</text>
-              <text x="557" y="152" text-anchor="middle" fill="#fdba74" font-size="10">Pechuga asada</text>
-              <text x="320" y="310" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="600">Arrastra la sonda del termómetro sobre cada estación para verificar cadena fría y caliente</text>
-            </svg>
+            <img src="./img/scenes/sim-bpm-cocina.jpg" alt="Cocina industrial con 4 estaciones de temperatura" class="sst-gas-svg sst-sim-bg-photo" />
             <div class="sst-gas-hint" data-temp-hint>Arrastra el termómetro o toca un alimento</div>
-            <div class="sst-gas-device sst-temp-probe ok" data-temp-probe style="left:15%;top:42%;" tabindex="0" aria-label="Termómetro digital arrastrable">
+            <div class="sst-gas-device sst-temp-probe ok" data-temp-probe style="left:17%;top:48%;" tabindex="0" aria-label="Termómetro digital arrastrable">
               <div class="sst-gas-led"></div>
               <div class="sst-gas-brand">TERMÓMETRO BPM</div>
               <div class="sst-gas-lcd">
@@ -1356,38 +1342,11 @@ export function renderCourseSimulator(courseId) {
         </div>
         <div class="sst-sim-body">
           <div class="sst-gas-stage sst-bench-stage" data-insp-stage>
-            <svg viewBox="0 0 640 320" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
-              <rect width="640" height="320" fill="#0f172a"/>
-              <rect x="30" y="210" width="580" height="22" rx="4" fill="#475569"/>
-              <rect x="65" y="232" width="18" height="72" fill="#334155"/>
-              <rect x="557" y="232" width="18" height="72" fill="#334155"/>
-              <!-- Cuerpo pulidora -->
-              <rect x="225" y="135" width="145" height="44" rx="10" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
-              <rect x="370" y="144" width="64" height="26" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
-              <rect x="276" y="102" width="14" height="34" rx="4" fill="#334155"/>
-              <!-- Disco fisurado sin guarda -->
-              <circle cx="195" cy="158" r="46" fill="#64748b" stroke="#cbd5e1" stroke-width="3"/>
-              <circle cx="195" cy="158" r="12" fill="#1e293b"/>
-              <path d="M 195 112 L 204 134 L 188 148" fill="none" stroke="#ef4444" stroke-width="3"/>
-              <path d="M 146 122 A 54 54 0 0 1 240 122" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 5"/>
-              <text x="195" y="88" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="800">SIN GUARDA / DISCO FISURADO</text>
-              <!-- Cable con empalme cinta -->
-              <path d="M 434 157 C 480 157, 488 196, 540 196" fill="none" stroke="#94a3b8" stroke-width="6"/>
-              <rect x="472" y="172" width="32" height="14" rx="3" fill="#ef4444" transform="rotate(24 488 179)"/>
-              <text x="498" y="150" text-anchor="middle" fill="#fca5a5" font-size="11.5" font-weight="800">CABLE EMPALMADO</text>
-              <!-- Clavija sin polo a tierra -->
-              <rect x="540" y="182" width="36" height="28" rx="4" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/>
-              <line x1="576" y1="190" x2="594" y2="190" stroke="#e2e8f0" stroke-width="3"/>
-              <line x1="576" y1="202" x2="594" y2="202" stroke="#e2e8f0" stroke-width="3"/>
-              <text x="562" y="256" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="800">SIN POLO A TIERRA</text>
-              <!-- Careta facial segura -->
-              <rect x="70" y="148" width="54" height="58" rx="14" fill="#0ea5e9" opacity="0.28" stroke="#38bdf8" stroke-width="2"/>
-              <text x="97" y="256" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">CARETA FACIAL OK</text>
-            </svg>
-            <button type="button" class="sst-bench-pin" data-insp-pin="guard" data-hazard="1" style="left:32%;top:38%;">1. Sin guarda / disco</button>
-            <button type="button" class="sst-bench-pin" data-insp-pin="cable" data-hazard="1" style="left:72%;top:48%;">2. Empalme cinta</button>
-            <button type="button" class="sst-bench-pin" data-insp-pin="plug" data-hazard="1" style="left:78%;top:72%;">3. Sin tierra</button>
-            <button type="button" class="sst-bench-pin safe-pin" data-insp-pin="ppe" data-hazard="0" style="left:20%;top:66%;">Careta OK</button>
+            <img src="./img/scenes/sim-banco-pulidora.jpg" alt="Banco de trabajo metálico con pulidora para inspección preoperacional" class="sst-gas-svg sst-sim-bg-photo" />
+            <button type="button" class="sst-bench-pin" data-insp-pin="guard" data-hazard="1" style="left:38%;top:60%;">1. Sin guarda / disco fisurado</button>
+            <button type="button" class="sst-bench-pin" data-insp-pin="handle" data-hazard="1" style="left:51%;top:36%;">2. Sin empuñadura auxiliar</button>
+            <button type="button" class="sst-bench-pin" data-insp-pin="cable" data-hazard="1" style="left:74%;top:45%;">3. Empalme con cinta</button>
+            <button type="button" class="sst-bench-pin safe-pin" data-insp-pin="ppe" data-hazard="0" style="left:19%;top:28%;">Careta / Orejeras OK</button>
           </div>
           <div class="sst-gas-actions" style="margin-top:0.75rem;">
             <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-insp-run>Verificar y probar arranque</button>
@@ -1411,33 +1370,11 @@ export function renderCourseSimulator(courseId) {
         </div>
         <div class="sst-sim-body">
           <div class="sst-gas-stage sst-bench-stage" data-elec-stage>
-            <svg viewBox="0 0 640 320" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
-              <rect width="640" height="320" fill="#0f172a"/>
-              <rect x="0" y="232" width="640" height="88" fill="#1e293b"/>
-              <!-- Tablero 440 V abierto -->
-              <rect x="74" y="54" width="128" height="156" rx="6" fill="#334155" stroke="#ef4444" stroke-width="3"/>
-              <rect x="90" y="76" width="96" height="110" fill="#0f172a"/>
-              <rect x="104" y="92" width="24" height="32" fill="#f59e0b"/>
-              <rect x="140" y="92" width="24" height="32" fill="#ef4444"/>
-              <path d="M 134 142 L 122 162 L 136 162 L 126 180" fill="none" stroke="#facc15" stroke-width="3"/>
-              <text x="138" y="42" text-anchor="middle" fill="#fca5a5" font-size="11.5" font-weight="800">TABLERO 440 V ABIERTO</text>
-              <!-- Cajas bloqueando el frente -->
-              <rect x="234" y="170" width="94" height="62" rx="4" fill="#b45309" stroke="#fcd34d" stroke-width="2"/>
-              <text x="281" y="205" text-anchor="middle" fill="#fef3c7" font-size="10.5" font-weight="800">ESTIBA / CAJAS</text>
-              <text x="281" y="156" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">OBSTRUYE ACCESO</text>
-              <!-- Charco de agua + cable pelado -->
-              <ellipse cx="476" cy="264" rx="108" ry="26" fill="#0284c7" opacity="0.45" stroke="#38bdf8" stroke-width="2"/>
-              <path d="M 380 248 Q 450 278 552 252" fill="none" stroke="#ef4444" stroke-width="5"/>
-              <text x="476" y="226" text-anchor="middle" fill="#fca5a5" font-size="11.5" font-weight="800">CABLE PELADO EN PISO HÚMEDO</text>
-              <!-- Señalización correcta -->
-              <polygon points="552,66 588,128 516,128" fill="#facc15" stroke="#0f172a" stroke-width="3"/>
-              <text x="552" y="116" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="900">⚡</text>
-              <text x="552" y="148" text-anchor="middle" fill="#86efac" font-size="10.5" font-weight="700">SEÑAL RETIE OK</text>
-            </svg>
-            <button type="button" class="sst-bench-pin" data-elec-pin="panel" data-hazard="1" style="left:24%;top:40%;">1. Tablero abierto</button>
-            <button type="button" class="sst-bench-pin" data-elec-pin="blocked" data-hazard="1" style="left:46%;top:62%;">2. Acceso obstruido</button>
-            <button type="button" class="sst-bench-pin" data-elec-pin="wet" data-hazard="1" style="left:72%;top:80%;">3. Cable en agua</button>
-            <button type="button" class="sst-bench-pin safe-pin" data-elec-pin="sign" data-hazard="0" style="left:80%;top:32%;">Señal OK</button>
+            <img src="./img/scenes/sim-riesgo-elec.jpg" alt="Escena industrial con peligros eléctricos para inspeccionar" class="sst-gas-svg sst-sim-bg-photo" />
+            <button type="button" class="sst-bench-pin" data-elec-pin="panel" data-hazard="1" style="left:24%;top:44%;">1. Tablero abierto</button>
+            <button type="button" class="sst-bench-pin" data-elec-pin="blocked" data-hazard="1" style="left:47%;top:64%;">2. Acceso obstruido</button>
+            <button type="button" class="sst-bench-pin" data-elec-pin="wet" data-hazard="1" style="left:70%;top:84%;">3. Cable en agua</button>
+            <button type="button" class="sst-bench-pin safe-pin" data-elec-pin="sign" data-hazard="0" style="left:81%;top:28%;">Señal OK</button>
           </div>
           <div class="sst-gas-actions" style="margin-top:0.75rem;">
             <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-elec-run>Validar reporte a Mantenimiento Eléctrico</button>
@@ -1714,23 +1651,18 @@ export function renderCourseSimulator(courseId) {
         <div class="sst-sim-body">
           <div class="sst-rcp-grid">
             <div class="sst-rcp-stage" data-rcp-stage>
-              <svg viewBox="0 0 320 260" class="sst-rcp-svg" aria-hidden="true">
-                <rect width="320" height="260" rx="12" fill="#0f172a"/>
-                <!-- Silueta torso adulto -->
-                <circle cx="160" cy="36" r="24" fill="#334155" stroke="#64748b" stroke-width="2"/>
-                <path d="M 92 78 Q 160 62 228 78 L 244 236 Q 160 246 76 236 Z" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
-                <!-- Línea esternón -->
-                <line x1="160" y1="86" x2="160" y2="184" stroke="#475569" stroke-dasharray="4 4"/>
-                <!-- Zonas parches DEA -->
-                <rect x="102" y="88" width="40" height="32" rx="6" fill="#0ea5e9" opacity="0.22" stroke="#38bdf8" stroke-width="2" data-rcp-pad-svg="right"/>
-                <rect x="192" y="156" width="38" height="44" rx="6" fill="#0ea5e9" opacity="0.22" stroke="#38bdf8" stroke-width="2" data-rcp-pad-svg="left"/>
+              <img src="./img/scenes/sim-rcp-maniqui.jpg" alt="Maniquí de entrenamiento RCP y desfibrilador DEA" class="sst-rcp-svg" />
+              <svg viewBox="0 0 320 260" class="sst-rcp-overlay" aria-hidden="true">
+                <!-- Zonas parches DEA sobre el maniquí -->
+                <rect x="105" y="108" width="40" height="34" rx="6" fill="#0ea5e9" opacity="0.22" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" data-rcp-pad-svg="right"/>
+                <rect x="186" y="166" width="38" height="44" rx="6" fill="#0ea5e9" opacity="0.22" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" data-rcp-pad-svg="left"/>
               </svg>
-              <button type="button" class="sst-rcp-chest" data-rcp-press aria-label="Presionar centro del pecho para compresión RCP">
+              <button type="button" class="sst-rcp-chest" data-rcp-press style="top:58%;" aria-label="Presionar centro del pecho para compresión RCP">
                 <span>COMPRIMIR</span>
                 <small>Centro del pecho</small>
               </button>
-              <button type="button" class="sst-rcp-pad" data-rcp-pad="right" style="left:38%;top:40%;" hidden>Parche 1<br/><small>Subclav. der.</small></button>
-              <button type="button" class="sst-rcp-pad" data-rcp-pad="left" style="left:66%;top:68%;" hidden>Parche 2<br/><small>Axilar izq.</small></button>
+              <button type="button" class="sst-rcp-pad" data-rcp-pad="right" style="left:39%;top:48%;" hidden>Parche 1<br/><small>Subclav. der.</small></button>
+              <button type="button" class="sst-rcp-pad" data-rcp-pad="left" style="left:64%;top:72%;" hidden>Parche 2<br/><small>Axilar izq.</small></button>
             </div>
             <div class="sst-rcp-panel">
               <div class="sst-rcp-stats">
@@ -1847,72 +1779,47 @@ export function bindSimulators(scope) {
           { id: 'low', label: 'Sumidero / drenaje (vapores pesados)', x: 78, y: 80, lel: 15, o2: 19.8, r: 24, note: 'Vapores pesados de solventes acumulados al ras del piso.' }
         ],
         svg: () => `
+          <img src="./img/scenes/sim-gas-planta.jpg" alt="Nave industrial con brida de gas, mesa de corte y drenaje" class="sst-gas-svg sst-sim-bg-photo" />
           <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
             <defs>
-              <linearGradient id="gasWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="72%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient>
-              <radialGradient id="gasCloudRed"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.48"/><stop offset="65%" stop-color="#f97316" stop-opacity="0.18"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+              <radialGradient id="gasCloudRed"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.58"/><stop offset="65%" stop-color="#f97316" stop-opacity="0.22"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
             </defs>
-            <rect width="640" height="360" fill="url(#gasWall)"/>
-            <rect x="0" y="268" width="640" height="92" fill="#334155"/>
-            <line x1="0" y1="268" x2="640" y2="268" stroke="#64748b" stroke-width="2"/>
-            <!-- Tubería aérea con brida (arriba izquierda) -->
-            <rect x="0" y="72" width="235" height="22" rx="4" fill="#64748b" stroke="#94a3b8" stroke-width="1.5"/>
-            <rect x="128" y="62" width="12" height="42" rx="2" fill="#f59e0b" stroke="#fde68a" stroke-width="1.5"/>
-            <rect x="142" y="62" width="12" height="42" rx="2" fill="#f59e0b" stroke="#fde68a" stroke-width="1.5"/>
-            <text x="140" y="48" text-anchor="middle" fill="#fed7aa" font-size="12" font-weight="700">BRIDA DE GAS (ALTA)</text>
-            <!-- Mesa de trabajo centro -->
-            <rect x="255" y="196" width="130" height="14" rx="3" fill="#475569" stroke="#94a3b8"/>
-            <rect x="268" y="210" width="10" height="58" fill="#475569"/>
-            <rect x="362" y="210" width="10" height="58" fill="#475569"/>
-            <text x="320" y="182" text-anchor="middle" fill="#bbf7d0" font-size="12" font-weight="700">ZONA DE CORTE / SOLDADURA</text>
-            <!-- Sumidero / drenaje abajo derecha -->
-            <rect x="448" y="274" width="104" height="26" rx="4" fill="#0f172a" stroke="#f97316" stroke-width="2"/>
-            <line x1="466" y1="274" x2="466" y2="300" stroke="#64748b" stroke-width="3"/>
-            <line x1="484" y1="274" x2="484" y2="300" stroke="#64748b" stroke-width="3"/>
-            <line x1="502" y1="274" x2="502" y2="300" stroke="#64748b" stroke-width="3"/>
-            <line x1="520" y1="274" x2="520" y2="300" stroke="#64748b" stroke-width="3"/>
-            <line x1="538" y1="274" x2="538" y2="300" stroke="#64748b" stroke-width="3"/>
-            <text x="500" y="324" text-anchor="middle" fill="#fed7aa" font-size="12" font-weight="700">SUMIDERO / DRENAJE (BAJA)</text>
-            <!-- Nubes de vapor (se desvanecen al ventilar) -->
             <g data-lel-clouds>
               <circle cx="141" cy="86" r="56" fill="url(#gasCloudRed)" class="sst-gas-cloud"/>
-              <circle cx="500" cy="282" r="64" fill="url(#gasCloudRed)" class="sst-gas-cloud"/>
+              <circle cx="496" cy="296" r="64" fill="url(#gasCloudRed)" class="sst-gas-cloud"/>
             </g>
           </svg>`
       },
       tank: {
         isConfined: true,
-        start: { x: 18, y: 24 },
+        start: { x: 14, y: 36 },
         spots: [
-          { id: 'high', label: 'Domo superior (gases livianos)', x: 52, y: 24, lel: 6, o2: 20.4, r: 22, note: 'Acumulación de gases más livianos que el aire en la cúpula.' },
-          { id: 'mid', label: 'Nivel medio del tanque', x: 52, y: 53, lel: 2, o2: 20.2, r: 20, note: 'Zona intermedia con vapores residuales.' },
-          { id: 'low', label: 'Fondo del tanque (sedimentos / O₂ bajo)', x: 52, y: 80, lel: 18, o2: 18.3, r: 24, note: 'Vapores pesados de hidrocarburos y deficiencia de oxígeno (< 19,5 %).' }
+          { id: 'high', label: 'Domo superior (gases livianos)', x: 52, y: 22, lel: 6, o2: 20.4, r: 22, note: 'Acumulación de gases más livianos que el aire en la cúpula.' },
+          { id: 'mid', label: 'Nivel medio del tanque', x: 52, y: 52, lel: 2, o2: 20.2, r: 20, note: 'Zona intermedia con vapores residuales.' },
+          { id: 'low', label: 'Fondo del tanque (sedimentos / O₂ bajo)', x: 52, y: 82, lel: 18, o2: 18.3, r: 24, note: 'Vapores pesados de hidrocarburos y deficiencia de oxígeno (< 19,5 %).' }
         ],
         svg: () => `
+          <img src="./img/scenes/sim-gas-tanque.jpg" alt="Corte industrial de tanque de espacio confinado con boca de hombre y 3 niveles" class="sst-gas-svg sst-sim-bg-photo" />
           <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
             <defs>
-              <radialGradient id="gasCloudTank"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.52"/><stop offset="70%" stop-color="#f59e0b" stop-opacity="0.2"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+              <radialGradient id="gasCloudTank"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.56"/><stop offset="70%" stop-color="#f59e0b" stop-opacity="0.22"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
             </defs>
-            <rect width="640" height="360" fill="#0f172a"/>
-            <!-- Exterior seguro -->
-            <text x="108" y="54" text-anchor="middle" fill="#bbf7d0" font-size="11.5" font-weight="700">EXTERIOR VENTILADO</text>
-            <text x="108" y="70" text-anchor="middle" fill="#94a3b8" font-size="10.5">(0 % LEL · 20,9 % O₂)</text>
-            <!-- Tanque industrial en corte -->
-            <rect x="200" y="34" width="265" height="296" rx="34" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
-            <!-- Boca de hombre -->
-            <rect x="176" y="72" width="32" height="44" rx="4" fill="#334155" stroke="#cbd5e1" stroke-width="2"/>
-            <!-- Líneas de estratificación -->
-            <line x1="212" y1="132" x2="453" y2="132" stroke="#475569" stroke-dasharray="6 5"/>
-            <line x1="212" y1="226" x2="453" y2="226" stroke="#475569" stroke-dasharray="6 5"/>
-            <text x="548" y="88" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="700">1. NIVEL ALTO</text>
-            <text x="548" y="104" text-anchor="middle" fill="#94a3b8" font-size="10">Gases livianos</text>
-            <text x="548" y="184" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="700">2. NIVEL MEDIO</text>
-            <text x="548" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">Zona de respiración</text>
-            <text x="548" y="278" text-anchor="middle" fill="#fca5a5" font-size="11.5" font-weight="700">3. FONDO</text>
-            <text x="548" y="294" text-anchor="middle" fill="#94a3b8" font-size="10">Vapores pesados / O₂</text>
+            <!-- Líneas de estratificación dentro del tanque -->
+            <line x1="230" y1="130" x2="445" y2="130" stroke="rgba(255,255,255,0.45)" stroke-dasharray="6 5" stroke-width="1.5"/>
+            <line x1="230" y1="232" x2="445" y2="232" stroke="rgba(255,255,255,0.45)" stroke-dasharray="6 5" stroke-width="1.5"/>
+            <!-- Etiquetas legibles sobre muro oscuro derecho -->
+            <rect x="492" y="64" width="132" height="44" rx="8" fill="rgba(15,23,42,0.78)" stroke="rgba(253,230,138,0.45)"/>
+            <text x="558" y="83" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">1. NIVEL ALTO</text>
+            <text x="558" y="98" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Gases livianos</text>
+            <rect x="492" y="160" width="132" height="44" rx="8" fill="rgba(15,23,42,0.78)" stroke="rgba(253,230,138,0.45)"/>
+            <text x="558" y="179" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">2. NIVEL MEDIO</text>
+            <text x="558" y="194" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Zona de respiración</text>
+            <rect x="492" y="258" width="132" height="44" rx="8" fill="rgba(15,23,42,0.78)" stroke="rgba(252,165,165,0.5)"/>
+            <text x="558" y="277" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="800">3. FONDO</text>
+            <text x="558" y="292" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Vapores pesados / O₂</text>
             <g data-lel-clouds>
-              <ellipse cx="332" cy="86" rx="88" ry="34" fill="url(#gasCloudTank)" class="sst-gas-cloud"/>
-              <ellipse cx="332" cy="284" rx="102" ry="44" fill="url(#gasCloudTank)" class="sst-gas-cloud"/>
+              <ellipse cx="332" cy="79" rx="88" ry="34" fill="url(#gasCloudTank)" class="sst-gas-cloud"/>
+              <ellipse cx="332" cy="295" rx="102" ry="42" fill="url(#gasCloudTank)" class="sst-gas-cloud"/>
             </g>
           </svg>`
       },
@@ -1920,30 +1827,19 @@ export function bindSimulators(scope) {
         isConfined: true,
         start: { x: 50, y: 78 },
         spots: [
-          { id: 'high', label: 'Venteo / punto de purga superior', x: 74, y: 28, lel: 13, o2: 20.3, r: 22, note: 'Bolsillo de vapor residual saliendo por el venteo.' },
-          { id: 'mid', label: 'Brida ciega / sello de aislamiento', x: 26, y: 50, lel: 5, o2: 20.7, r: 22, note: 'Fuga leve en empaque de brida antes del corte.' },
+          { id: 'high', label: 'Venteo / punto de purga superior', x: 76, y: 20, lel: 13, o2: 20.3, r: 22, note: 'Bolsillo de vapor residual saliendo por el venteo.' },
+          { id: 'mid', label: 'Brida ciega / sello de aislamiento', x: 28, y: 50, lel: 5, o2: 20.7, r: 22, note: 'Fuga leve en empaque de brida antes del corte.' },
           { id: 'low', label: 'Área exterior despejada', x: 50, y: 78, lel: 0, o2: 20.9, r: 22, note: 'Atmósfera limpia fuera de la línea.' }
         ],
         svg: () => `
+          <img src="./img/scenes/sim-gas-tuberia.jpg" alt="Tubería industrial con brida ciega amarilla y válvula de venteo superior roja" class="sst-gas-svg sst-sim-bg-photo" />
           <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
             <defs>
-              <radialGradient id="gasCloudPipe"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.5"/><stop offset="68%" stop-color="#f97316" stop-opacity="0.18"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+              <radialGradient id="gasCloudPipe"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.56"/><stop offset="68%" stop-color="#f97316" stop-opacity="0.22"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
             </defs>
-            <rect width="640" height="360" fill="#0f172a"/>
-            <!-- Tubería horizontal principal -->
-            <rect x="40" y="154" width="560" height="52" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
-            <!-- Brida ciega izquierda -->
-            <rect x="156" y="134" width="16" height="92" rx="3" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/>
-            <rect x="174" y="134" width="16" height="92" rx="3" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/>
-            <text x="173" y="118" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">BRIDA DE AISLAMIENTO</text>
-            <!-- Venteo superior derecho -->
-            <rect x="460" y="88" width="26" height="66" rx="3" fill="#475569" stroke="#cbd5e1" stroke-width="2"/>
-            <rect x="450" y="80" width="46" height="12" rx="3" fill="#ef4444"/>
-            <text x="473" y="64" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">VENTEO / PURGA</text>
-            <text x="320" y="294" text-anchor="middle" fill="#bbf7d0" font-size="12" font-weight="700">EXTERIOR VENTILADO (ZONA SEGURA)</text>
             <g data-lel-clouds>
-              <circle cx="173" cy="180" r="54" fill="url(#gasCloudPipe)" class="sst-gas-cloud"/>
-              <circle cx="473" cy="94" r="58" fill="url(#gasCloudPipe)" class="sst-gas-cloud"/>
+              <circle cx="179" cy="180" r="58" fill="url(#gasCloudPipe)" class="sst-gas-cloud"/>
+              <circle cx="486" cy="72" r="62" fill="url(#gasCloudPipe)" class="sst-gas-cloud"/>
             </g>
           </svg>`
       }
@@ -2228,13 +2124,13 @@ export function bindSimulators(scope) {
     const badge = card.querySelector('[data-sim-badge]');
 
     const STATIONS = [
-      { id: 'fridge', label: 'Cuarto frío', x: 15, y: 42, temp: 3, state: 'ok', title: '3 °C — REFRIGERACIÓN SEGURA (≤ 4 °C)', msg: 'Cadena de frío correcta (0–4 °C): frena el crecimiento bacteriano.' },
-      { id: 'counter', label: 'Mesón ambiente', x: 40, y: 48, temp: 22, state: 'danger', title: '22 °C — ¡ZONA DE PELIGRO (5 °C – 59 °C)!', msg: 'Pollo descongelándose a temperatura ambiente: proliferación bacteriana rápida. Prohibido: descongelar siempre en refrigeración o bajo chorro frío controlado.' },
-      { id: 'bain', label: 'Baño maría', x: 65, y: 54, temp: 65, state: 'ok', title: '65 °C — MANTENIMIENTO CALIENTE SEGURO (≥ 60 °C)', msg: 'Por encima de 60 °C se impide la multiplicación bacteriana durante el servicio.' },
-      { id: 'grill', label: 'Plancha cocción', x: 87, y: 48, temp: 76, state: 'ok', title: '76 °C — COCCIÓN SEGURA EN CENTRO (≥ 74 °C)', msg: 'Temperatura interna segura para aves y carnes cocidas.' }
+      { id: 'fridge', label: 'Cuarto frío', x: 17, y: 48, temp: 3, state: 'ok', title: '3 °C — REFRIGERACIÓN SEGURA (≤ 4 °C)', msg: 'Cadena de frío correcta (0–4 °C): frena el crecimiento bacteriano.' },
+      { id: 'counter', label: 'Mesón ambiente', x: 37, y: 62, temp: 22, state: 'danger', title: '22 °C — ¡ZONA DE PELIGRO (5 °C – 59 °C)!', msg: 'Pollo descongelándose a temperatura ambiente: proliferación bacteriana rápida. Prohibido: descongelar siempre en refrigeración o bajo chorro frío controlado.' },
+      { id: 'bain', label: 'Baño maría', x: 63, y: 60, temp: 65, state: 'ok', title: '65 °C — MANTENIMIENTO CALIENTE SEGURO (≥ 60 °C)', msg: 'Por encima de 60 °C se impide la multiplicación bacteriana durante el servicio.' },
+      { id: 'grill', label: 'Plancha cocción', x: 84, y: 58, temp: 76, state: 'ok', title: '76 °C — COCCIÓN SEGURA EN CENTRO (≥ 74 °C)', msg: 'Temperatura interna segura para aves y carnes cocidas.' }
     ];
 
-    let pos = { x: 15, y: 42 };
+    let pos = { x: 17, y: 48 };
     let dragging = false;
     const visited = new Set(['fridge']);
 
@@ -2400,21 +2296,21 @@ export function bindSimulators(scope) {
         plume: { cx: 74, cy: 50, rx: 28, ry: 22 },
         safes: [{ x: 14, y: 50, name: 'Punto Oeste (contra el viento)' }, { x: 50, y: 15, name: 'Punto Norte (perpendicular)' }],
         svg: () => `
+          <img src="./img/scenes/sim-nh3-mapa.jpg" alt="Vista aérea de planta de refrigeración con tanque de amoníaco NH₃" class="sst-gas-svg sst-sim-bg-photo" />
           <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
-            <rect width="640" height="360" fill="#0f172a"/>
-            <path d="M 320 180 L 630 85 L 630 275 Z" fill="#ef4444" opacity="0.32" class="sst-gas-cloud"/>
-            <ellipse cx="480" cy="180" rx="140" ry="72" fill="#f97316" opacity="0.22" class="sst-gas-cloud"/>
-            <circle cx="320" cy="180" r="26" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
+            <path d="M 320 180 L 630 85 L 630 275 Z" fill="#ef4444" opacity="0.44" class="sst-gas-cloud"/>
+            <ellipse cx="480" cy="180" rx="140" ry="72" fill="#f97316" opacity="0.28" class="sst-gas-cloud"/>
+            <circle cx="320" cy="180" r="24" fill="rgba(15,23,42,0.88)" stroke="#f59e0b" stroke-width="3"/>
             <text x="320" y="184" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">NH₃</text>
             <!-- Veleta -->
-            <rect x="44" y="24" width="166" height="32" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="127" y="44" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="800">VIENTO → ESTE</text>
+            <rect x="28" y="20" width="166" height="32" rx="8" fill="rgba(15,23,42,0.88)" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="111" y="40" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="800">VIENTO → ESTE</text>
             <!-- Puntos de encuentro seguros -->
-            <circle cx="90" cy="180" r="32" fill="#16a34a" opacity="0.25" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="5 4"/>
-            <text x="90" y="177" text-anchor="middle" fill="#bbf7d0" font-size="10.5" font-weight="800">PUNTO</text>
-            <text x="90" y="191" text-anchor="middle" fill="#bbf7d0" font-size="10.5" font-weight="800">SEGURO W</text>
-            <circle cx="320" cy="54" r="30" fill="#16a34a" opacity="0.25" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="5 4"/>
-            <text x="320" y="58" text-anchor="middle" fill="#bbf7d0" font-size="10.5" font-weight="800">SEGURO N</text>
+            <circle cx="90" cy="180" r="33" fill="rgba(22,163,74,0.72)" stroke="#bbf7d0" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <text x="90" y="177" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">PUNTO</text>
+            <text x="90" y="191" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">SEGURO W</text>
+            <circle cx="320" cy="54" r="31" fill="rgba(22,163,74,0.72)" stroke="#bbf7d0" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <text x="320" y="58" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">SEGURO N</text>
           </svg>`
       },
       S: {
@@ -2424,17 +2320,17 @@ export function bindSimulators(scope) {
         plume: { cx: 50, cy: 76, rx: 24, ry: 24 },
         safes: [{ x: 50, y: 15, name: 'Punto Norte (contra el viento)' }, { x: 16, y: 50, name: 'Punto Oeste (perpendicular)' }],
         svg: () => `
+          <img src="./img/scenes/sim-nh3-mapa.jpg" alt="Vista aérea de planta de refrigeración con tanque de amoníaco NH₃" class="sst-gas-svg sst-sim-bg-photo" />
           <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
-            <rect width="640" height="360" fill="#0f172a"/>
-            <path d="M 320 165 L 185 355 L 455 355 Z" fill="#ef4444" opacity="0.34" class="sst-gas-cloud"/>
-            <circle cx="320" cy="165" r="26" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
-            <text x="320" y="169" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">NH₃</text>
-            <rect x="44" y="24" width="166" height="32" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="127" y="44" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="800">VIENTO ↓ SUR</text>
-            <circle cx="320" cy="54" r="30" fill="#16a34a" opacity="0.25" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="5 4"/>
-            <text x="320" y="58" text-anchor="middle" fill="#bbf7d0" font-size="10.5" font-weight="800">SEGURO N</text>
-            <circle cx="102" cy="180" r="30" fill="#16a34a" opacity="0.25" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="5 4"/>
-            <text x="102" y="184" text-anchor="middle" fill="#bbf7d0" font-size="10.5" font-weight="800">SEGURO W</text>
+            <path d="M 320 175 L 185 355 L 455 355 Z" fill="#ef4444" opacity="0.46" class="sst-gas-cloud"/>
+            <circle cx="320" cy="175" r="24" fill="rgba(15,23,42,0.88)" stroke="#f59e0b" stroke-width="3"/>
+            <text x="320" y="179" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">NH₃</text>
+            <rect x="28" y="20" width="166" height="32" rx="8" fill="rgba(15,23,42,0.88)" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="111" y="40" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="800">VIENTO ↓ SUR</text>
+            <circle cx="320" cy="54" r="31" fill="rgba(22,163,74,0.72)" stroke="#bbf7d0" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <text x="320" y="58" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">SEGURO N</text>
+            <circle cx="102" cy="180" r="31" fill="rgba(22,163,74,0.72)" stroke="#bbf7d0" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <text x="102" y="184" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">SEGURO W</text>
           </svg>`
       },
       NW: {
@@ -2444,18 +2340,18 @@ export function bindSimulators(scope) {
         plume: { cx: 24, cy: 26, rx: 28, ry: 24 },
         safes: [{ x: 84, y: 78, name: 'Punto Sureste (contra el viento)' }, { x: 82, y: 24, name: 'Punto Noreste (perpendicular)' }],
         svg: () => `
+          <img src="./img/scenes/sim-nh3-mapa.jpg" alt="Vista aérea de planta de refrigeración con tanque de amoníaco NH₃" class="sst-gas-svg sst-sim-bg-photo" />
           <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
-            <rect width="640" height="360" fill="#0f172a"/>
-            <path d="M 340 190 L 20 10 L 180 10 L 20 160 Z" fill="#ef4444" opacity="0.34" class="sst-gas-cloud"/>
-            <ellipse cx="170" cy="100" rx="135" ry="74" transform="rotate(32 170 100)" fill="#f97316" opacity="0.24" class="sst-gas-cloud"/>
-            <circle cx="340" cy="190" r="26" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
-            <text x="340" y="194" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">NH₃</text>
-            <rect x="408" y="20" width="196" height="32" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="506" y="40" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="800">VIENTO ↖ NOROESTE</text>
-            <circle cx="538" cy="280" r="32" fill="#16a34a" opacity="0.25" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="5 4"/>
-            <text x="538" y="284" text-anchor="middle" fill="#bbf7d0" font-size="10.5" font-weight="800">SEGURO SE</text>
-            <circle cx="524" cy="96" r="28" fill="#16a34a" opacity="0.25" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="5 4"/>
-            <text x="524" y="100" text-anchor="middle" fill="#bbf7d0" font-size="10.5" font-weight="800">SEGURO NE</text>
+            <path d="M 330 185 L 20 10 L 180 10 L 20 160 Z" fill="#ef4444" opacity="0.46" class="sst-gas-cloud"/>
+            <ellipse cx="170" cy="100" rx="135" ry="74" transform="rotate(32 170 100)" fill="#f97316" opacity="0.28" class="sst-gas-cloud"/>
+            <circle cx="330" cy="185" r="24" fill="rgba(15,23,42,0.88)" stroke="#f59e0b" stroke-width="3"/>
+            <text x="330" y="189" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">NH₃</text>
+            <rect x="416" y="18" width="196" height="32" rx="8" fill="rgba(15,23,42,0.88)" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="514" y="38" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="800">VIENTO ↖ NOROESTE</text>
+            <circle cx="538" cy="280" r="33" fill="rgba(22,163,74,0.72)" stroke="#bbf7d0" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <text x="538" y="284" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">SEGURO SE</text>
+            <circle cx="524" cy="96" r="29" fill="rgba(22,163,74,0.72)" stroke="#bbf7d0" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <text x="524" y="100" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">SEGURO NE</text>
           </svg>`
       }
     };
@@ -2569,7 +2465,7 @@ export function bindSimulators(scope) {
       out.classList.remove('ok', 'danger');
       if (allRight) {
         out.classList.add('ok');
-        out.innerHTML = '<strong>✓ ¡Inspección preoperacional aprobada!</strong> Etiquetaste correctamente las 3 fallas críticas (sin guarda/disco fisurado, cable empalmado y sin polo a tierra) antes de encender la pulidora.';
+        out.innerHTML = '<strong>✓ ¡Inspección preoperacional aprobada!</strong> Etiquetaste correctamente las 3 fallas críticas (sin guarda/disco fisurado, sin empuñadura auxiliar y cable empalmado con cinta) antes de encender la pulidora.';
         setMastery(courseId, 'sim');
         if (badge) { badge.textContent = '✓ Dominado'; badge.classList.add('done'); }
       } else {
