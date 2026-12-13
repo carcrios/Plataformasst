@@ -3,7 +3,7 @@ import { API } from './api.js';
 import { Telemetry } from './telemetry.js';
 import { COURSES, LEGAL_CATEGORIES } from './catalog.js';
 import { esc, fmtCOP, fmtDate, fmtHours, root, toast } from './dom.js';
-import { renderLanding, renderCourseInfo, renderPlayableDemo, renderDashboard, renderCourse, renderExam, byId } from './student.js';
+import { renderLanding, renderAllCourses, renderCourseInfo, renderPlayableDemo, renderDashboard, renderCourse, renderExam, byId } from './student.js';
 import { buildVerifyUrl, generateCertificatePDF } from './certificate.js';
 import { renderStore, renderCheckout, renderPaymentReturn, renderOrders, cartCount } from './store.js';
 import { renderLegal } from './legal.js';
@@ -1095,7 +1095,7 @@ function renderSystemOps() {
 }
 
 // ----- Router -----
-const PUBLIC = new Set(['login', 'catalog', 'info', 'store', 'checkout', 'verify', 'legal-privacy', 'legal-terms', 'legal-refunds', 'legal-ip', 'legal-security', 'legal-consent', 'legal-notice', 'legal-cookies']);
+const PUBLIC = new Set(['login', 'catalog', 'todos', 'info', 'store', 'checkout', 'verify', 'legal-privacy', 'legal-terms', 'legal-refunds', 'legal-ip', 'legal-security', 'legal-consent', 'legal-notice', 'legal-cookies']);
 
 // ----- Recuperar acceso / crear contraseña -----
 function renderForgot() {
@@ -1211,6 +1211,7 @@ function route() {
     case 'catalog':
       if (!session()) API.track('visita', 'visita');
       return session() ? renderDashboard() : renderLanding();
+    case 'todos': return renderAllCourses();
     case 'info':
       API.track('ficha', 'ficha-' + arg);
       return renderCourseInfo(arg);
