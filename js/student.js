@@ -93,16 +93,22 @@ export async function renderLanding() {
     <section class="sst-hero sst-hero-pro">
       <div class="sst-hero-text">
         <span class="sst-eyebrow">Formación Virtual SST · Normativa Colombiana Vigente</span>
-        <h1 class="sst-hero-title">Capacitación SST práctica e interactiva para equipos de alto desempeño</h1>
+        <h1 class="sst-hero-title">Capacitación SST práctica e interactiva para equipos de <span class="sst-hl">alto desempeño</span></h1>
         <p class="sst-hero-sub">Cursos virtuales con diagramas interactivos, simuladores de campo y casos reales de planta. Su equipo aprende de verdad, a su ritmo y con constancia verificable al aprobar.</p>
         <div class="sst-hero-cta">
           <button class="iui-btn iui-btn-primary sst-btn-lg" id="go-courses">Explorar los ${PUBLIC_COURSES.length} cursos</button>
           <a class="iui-btn iui-btn-secondary sst-btn-lg" href="#demo"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg> Probar 1 módulo gratis</a>
           <a class="iui-btn sst-btn-empresas sst-btn-lg" href="#empresas">Planes para empresas</a>
         </div>
+        <ul class="sst-hero-proof" aria-label="Respaldo">
+          <li><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Constancia verificable con QR</li>
+          <li><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Instructor con licencia SST</li>
+          <li><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Pago seguro con Wompi</li>
+        </ul>
       </div>
       <div class="sst-hero-visual">
-        <img src="./img/scenes/hero-sst-seamless.jpg" alt="Especialista SST y operaria revisando capacitación desde el celular" class="sst-hero-cutout" />
+        <img src="./img/scenes/hero-sst.jpg" alt="Especialista SST y operaria revisando capacitación desde el celular" class="sst-hero-cutout sst-hero-photo" />
+        <div class="sst-hero-badge"><strong>Constancia con QR</strong><span>Verificable en segundos por cualquier auditor</span></div>
       </div>
     </section>
 
@@ -116,40 +122,24 @@ export async function renderLanding() {
     <section class="sst-section" id="cursos">
       <div class="sst-section-head">
         <div>
-          <h2 class="sst-section-title" style="margin:0;">Explora nuestros cursos SST</h2>
-          <span class="iui-xs iui-muted">Elige un área temática o busca por tema o norma</span>
+          <span class="sst-kicker">Cursos más pedidos</span>
+          <h2 class="sst-section-title" style="margin:0.35rem 0 0;">Explora nuestros cursos SST</h2>
+          <span class="iui-small iui-muted">Los que más piden plantas y contratistas en Colombia.</span>
         </div>
-        <div class="sst-filters">
-          <input class="iui-input" id="f-q" type="search" placeholder="Buscar: LOTO, primeros auxilios, químicos…" aria-label="Buscar cursos" />
-        </div>
+        <a class="iui-btn iui-btn-secondary" href="#todos">Ver los ${PUBLIC_COURSES.length} cursos con filtros →</a>
       </div>
-
-      <div class="sst-tabs" role="tablist" aria-label="Categorías de cursos">
-        <button type="button" class="sst-tab active" data-tab="destacados" role="tab" aria-selected="true"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Más pedidos <span>6</span></button>
-        <button type="button" class="sst-tab" data-tab="criticas" role="tab" aria-selected="false"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> Alto riesgo y bloqueo <span>4</span></button>
-        <button type="button" class="sst-tab" data-tab="emergencias" role="tab" aria-selected="false"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8m-4-4h8"/></svg> Emergencias y comités <span>4</span></button>
-        <button type="button" class="sst-tab" data-tab="izaje" role="tab" aria-selected="false"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Izaje, alturas y eléctrico <span>5</span></button>
-        <button type="button" class="sst-tab" data-tab="quimicos" role="tab" aria-selected="false"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6m-5 0v6l-4.5 7.5A2 2 0 0 0 7.2 19.5h9.6a2 2 0 0 0 1.7-3L14 9V3"/></svg> Químicos y alimentos <span>4</span></button>
-        <button type="button" class="sst-tab" data-tab="todos" role="tab" aria-selected="false">Ver todos <span>${PUBLIC_COURSES.length}</span></button>
-      </div>
-
-      <div class="sst-course-grid" id="course-grid">${PUBLIC_COURSES.map((c) => courseCard(c, {})).join('')}</div>
-      <div id="catalog-more-wrap" style="text-align:center; margin-top:1.25rem;">
-        <button type="button" class="iui-btn iui-btn-secondary" id="btn-show-all-courses">Ver los ${PUBLIC_COURSES.length} cursos completos →</button>
-      </div>
-      <p class="sst-empty-filter" id="no-results" hidden>No hay cursos con ese criterio.</p>
+      <div class="sst-vitrina" id="course-grid">${VITRINA.map((id, i) => byId[id] ? vitrinaCard(byId[id], i === 0) : '').join('')}</div>
     </section>
 
     <section class="sst-section" id="paquetes">
       <div class="sst-section-head">
         <div>
-          <h2 class="sst-section-title" style="margin:0;">Paquetes de cursos con 20 % de descuento</h2>
-          <span class="iui-xs iui-muted">Agrupa los cursos más solicitados por planta y ahorra al instante</span>
+          <span class="sst-kicker">Rutas de formación por cargo</span>
+          <h2 class="sst-section-title" style="margin:0.35rem 0 0;">¿Qué hace su equipo?</h2>
+          <span class="iui-small iui-muted">Elija el cargo y vea la ruta de cursos que necesita, con el precio del paquete.</span>
         </div>
       </div>
-      <div class="sst-bundle-grid" id="bundle-grid">
-        <div class="iui-card iui-small iui-muted">Cargando paquetes…</div>
-      </div>
+      <div id="bundle-grid"><div class="iui-card iui-small iui-muted">Cargando rutas…</div></div>
     </section>
 
     <section class="sst-section sst-authority">
@@ -254,95 +244,66 @@ export async function renderLanding() {
     }
   });
 
-  // Pestañas temáticas + buscador en tiempo real (abre en "Más pedidos" con 6 cursos)
-  const TAB_GROUPS = {
-    destacados: new Set(['loto-bloqueo', 'trabajo-caliente', 'primeros-auxilios-svb', 'brigada-emergencias', 'sustancias-quimicas', 'copasst']),
-    criticas: new Set(['loto-bloqueo', 'trabajo-caliente', 'observador-fuego', 'loto-operarios', 'aislamiento-energias-avanzado', 'seguridad-soldadura-corte']),
-    emergencias: new Set(['primeros-auxilios-svb', 'brigada-emergencias', 'copasst', 'comite-convivencia-laboral']),
-    izaje: new Set(['andamiero', 'aparejador-cargas', 'riesgo-electrico-no-electricistas', 'herramientas-electricas', 'mecanica-basica']),
-    quimicos: new Set(['sustancias-quimicas', 'manejo-amoniaco', 'manipulacion-alimentos', 'almacenamiento-apilamiento-cargas'])
-  };
-  let activeTab = 'destacados';
-  const moreWrap = document.getElementById('catalog-more-wrap');
-  const apply = () => {
-    const q = document.getElementById('f-q').value.trim().toLowerCase();
-    let shown = 0;
-    document.querySelectorAll('#course-grid [data-course-card]').forEach((el) => {
-      const id = el.dataset.courseCard;
-      const c = byId[id];
-      const hay = (c.title + ' ' + c.summary + ' ' + c.regulation).toLowerCase();
-      const inTab = q ? true : (activeTab === 'todos' || TAB_GROUPS[activeTab]?.has(id));
-      const ok = inTab && (!q || hay.includes(q));
-      el.hidden = !ok;
-      if (ok) shown++;
-    });
-    document.getElementById('no-results').hidden = shown > 0;
-    if (moreWrap) moreWrap.hidden = !!q || activeTab === 'todos';
-  };
-  const setTab = (tabName) => {
-    activeTab = tabName;
-    document.querySelectorAll('.sst-tab').forEach((b) => {
-      const isAct = b.dataset.tab === tabName;
-      b.classList.toggle('active', isAct);
-      b.setAttribute('aria-selected', String(isAct));
-    });
-    apply();
-  };
-  document.getElementById('f-q').addEventListener('input', apply);
-  document.querySelectorAll('.sst-tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
-  document.getElementById('btn-show-all-courses')?.addEventListener('click', () => setTab('todos'));
-  apply();
-
   // Precios y paquetes desde el servidor
   const catData = await API.getCatalog();
   const p = catData ? Object.fromEntries(catData.courses.map((c) => [c.id, c.price])) : await prices();
   if (!document.getElementById('course-grid')) return;
-  document.getElementById('course-grid').querySelectorAll('[data-price]').forEach((el) => {
+  document.querySelectorAll('#course-grid [data-price]').forEach((el) => {
     const v = p[el.dataset.price] || (el.dataset.price === 'loto-operarios' ? 60000 : 150000);
     el.textContent = v ? fmtCOP(v) : '';
   });
 
+  let activeBundle = '';
   const renderBundles = () => {
     const host = document.getElementById('bundle-grid');
     if (!host) return;
     const bundles = catData?.bundles || [];
     if (!bundles.length) {
-      host.innerHTML = `<div class="iui-card iui-small iui-muted">Paquetes disponibles próximamente.</div>`;
+      host.innerHTML = `<div class="iui-card iui-small iui-muted">Rutas disponibles próximamente.</div>`;
       return;
     }
+    if (!bundles.some((b) => b.id === activeBundle)) activeBundle = bundles[0].id;
+    const b = bundles.find((x) => x.id === activeBundle);
     const cart = getCart();
-    host.innerHTML = bundles.map((b) => {
-      const selected = cart.bundleId === b.id;
-      const subtotal = b.courses.reduce((s, id) => s + (p[id] || 150000), 0);
-      const finalPrice = Math.round(subtotal * (1 - b.percent / 100));
-      return `
-        <article class="iui-card sst-bundle-card${selected ? ' is-in-cart' : ''}" data-bundle-card="${esc(b.id)}">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-            <span class="iui-badge iui-badge-success">Ahorra ${b.percent} %</span>
-            ${selected ? `<span class="sst-cart-selected-pill inline">✓ En el carrito</span>` : ''}
-          </div>
-          <h3 class="iui-h3" style="margin:0.45rem 0 0.35rem;">${esc(b.name)}</h3>
-          <ul class="iui-xs iui-muted" style="margin:0 0 0.75rem; padding-left:1.1rem; line-height:1.55; flex:1;">
-            ${b.courses.map((id) => `<li>${esc(byId[id]?.title || id)}</li>`).join('')}
+    const selected = cart.bundleId === b.id;
+    const subtotal = b.courses.reduce((sum, id) => sum + (p[id] || 150000), 0);
+    const finalPrice = Math.round(subtotal * (1 - b.percent / 100));
+    const hours = b.courses.reduce((sum, id) => sum + (byId[id]?.hours || 0), 0);
+    host.innerHTML = `
+      <div class="sst-ruta-roles" role="tablist" aria-label="Cargos">
+        ${bundles.map((x) => `<button type="button" role="tab" class="sst-ruta-role${x.id === b.id ? ' active' : ''}" aria-selected="${x.id === b.id}" data-role="${esc(x.id)}">${esc(x.name.replace(/^Paquete\s+/i, ''))}</button>`).join('')}
+      </div>
+      <div class="sst-ruta" data-bundle-card="${esc(b.id)}">
+        <ol class="sst-ruta-steps">
+          ${b.courses.map((id, i) => {
+            const c = byId[id];
+            return `<li><span class="sst-ruta-n">${i + 1}</span><img src="${esc(coursePhoto(id))}" alt="" loading="lazy" />
+              <div><a href="#info/${esc(id)}">${esc(c?.title || id)}</a><small>${c ? fmtHours(c.hours, true) : ''} · ${fmtCOP(p[id] || 0)}</small></div></li>`;
+          }).join('')}
+        </ol>
+        <aside class="sst-ruta-sum">
+          <span class="sst-kicker">Ruta recomendada</span>
+          <h3>${esc(b.name.replace(/^Paquete\s+/i, ''))}</h3>
+          <span class="sst-ruta-label">Precio de ruta</span>
+          <strong class="sst-ruta-price">${fmtCOP(finalPrice)}</strong>
+          <span class="sst-ruta-save">Ahorra ${fmtCOP(subtotal - finalPrice)} frente a comprarlos por separado (${fmtCOP(subtotal)})</span>
+          <ul>
+            <li>${b.courses.length} cursos · ${fmtHours(hours, true)}</li>
+            <li>Constancia con QR por cada curso</li>
+            <li>Acceso por 12 meses</li>
           </ul>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding-top:0.7rem; border-top:1px solid var(--iui-border);">
-            <div>
-              <span class="iui-xs iui-muted" style="display:block;"><s>${fmtCOP(subtotal)}</s></span>
-              <strong style="font-size:1.05rem;">${fmtCOP(finalPrice)}</strong>
-            </div>
-            <button type="button" class="iui-btn ${selected ? 'sst-btn-in-cart' : 'iui-btn-primary'} iui-btn-sm" data-bundle="${esc(b.id)}">
-              ${selected ? '✓ En el carrito' : 'Agregar paquete'}
-            </button>
-          </div>
-        </article>`;
-    }).join('');
+          <button type="button" class="iui-btn ${selected ? 'sst-btn-in-cart' : 'iui-btn-primary'} sst-btn-lg" data-bundle="${esc(b.id)}">${selected ? '✓ Ruta en el carrito' : 'Agregar la ruta completa'}</button>
+          <a class="iui-xs" href="#empresas">¿Varios trabajadores? Cotice cupos para empresa →</a>
+        </aside>
+      </div>`;
+    host.querySelectorAll('[data-role]').forEach((btn) => btn.addEventListener('click', () => { activeBundle = btn.dataset.role; renderBundles(); }));
     host.querySelectorAll('[data-bundle]').forEach((btn) =>
       btn.addEventListener('click', () => {
         if (isDemo()) return toast('La tienda no está disponible en el modo demostración.', 'warning');
         const added = toggleBundleInCart(btn.dataset.bundle);
         syncCatalogCartUI(p, catData?.bundles || []);
         renderBundles();
-        toast(added ? 'Paquete agregado al carrito.' : 'Paquete quitado del carrito.', added ? 'success' : 'info');
+        toast(added ? 'Ruta agregada al carrito.' : 'Ruta quitada del carrito.', added ? 'success' : 'info');
       })
     );
   };
@@ -352,6 +313,138 @@ export async function renderLanding() {
     syncCatalogCartUI(p, catData?.bundles || []);
     renderBundles();
   });
+  syncCatalogCartUI(p, catData?.bundles || []);
+}
+
+// Vitrina de la portada: el más pedido en grande y cuatro alrededor
+const VITRINA = ['loto-bloqueo', 'trabajo-caliente', 'primeros-auxilios-svb', 'sustancias-quimicas', 'brigada-emergencias'];
+function vitrinaCard(c, big) {
+  const cart = getCart();
+  const inCart = !cart.bundleId && cart.items.includes(c.id);
+  const owned = hasAccess(c.id) && !isAdmin();
+  return `
+    <article class="sst-vit-card${big ? ' big' : ''}${inCart ? ' is-in-cart' : ''}" data-course-card="${esc(c.id)}">
+      <img src="${esc(coursePhoto(c.id))}" alt="" loading="${big ? 'eager' : 'lazy'}" />
+      ${big ? '<span class="sst-vit-flag">Más pedido</span>' : ''}
+      <span class="sst-cart-selected-pill" ${inCart ? '' : 'hidden'}>✓ En el carrito</span>
+      <div class="sst-vit-in">
+        <span class="sst-vit-tag">${fmtHours(c.hours, true)} · ${c.modules.length} módulos</span>
+        <h3><a href="#info/${esc(c.id)}">${esc(c.title)}</a></h3>
+        ${big ? `<p>${esc(COURSE_SHORT_DESC[c.id] || c.summary)}</p>` : ''}
+        <div class="sst-vit-foot">
+          <strong class="sst-price" data-price="${esc(c.id)}"></strong>
+          ${owned
+            ? `<a class="iui-btn iui-btn-primary iui-btn-sm" href="#course/${esc(c.id)}">Ir al curso</a>`
+            : `<span class="sst-vit-actions">${big ? `<a class="iui-btn iui-btn-ghost iui-btn-sm sst-vit-more" href="#info/${esc(c.id)}">Ver curso</a>` : ''}<button type="button" class="iui-btn ${inCart ? 'sst-btn-in-cart' : 'iui-btn-primary'} iui-btn-sm" data-add="${esc(c.id)}">${inCart ? '✓ En el carrito' : 'Agregar'}</button></span>`}
+        </div>
+      </div>
+    </article>`;
+}
+
+// Catálogo completo con filtros (#todos)
+const AREAS = [
+  ['criticas', 'Alto riesgo y bloqueo', ['loto-bloqueo', 'trabajo-caliente', 'observador-fuego', 'loto-operarios', 'aislamiento-energias-avanzado', 'seguridad-soldadura-corte']],
+  ['emergencias', 'Emergencias y comités', ['primeros-auxilios-svb', 'brigada-emergencias', 'copasst', 'comite-convivencia-laboral']],
+  ['izaje', 'Izaje, alturas y eléctrico', ['andamiero', 'aparejador-cargas', 'riesgo-electrico-no-electricistas', 'herramientas-electricas', 'mecanica-basica']],
+  ['quimicos', 'Químicos y alimentos', ['sustancias-quimicas', 'manejo-amoniaco', 'manipulacion-alimentos', 'almacenamiento-apilamiento-cargas']]
+];
+function shortRegulation(c) {
+  const all = String(c.regulation || '').split(/;|referencias?:/i)[0].split(',').map((x) => x.trim()).filter(Boolean);
+  const generic = /Decreto 1072|Res\. 0312/i;
+  const specific = all.filter((x) => !generic.test(x));
+  return (specific.length ? specific : all).slice(0, 2).join(' · ');
+}
+export async function renderAllCourses() {
+  const hoursSet = [...new Set(PUBLIC_COURSES.map((c) => c.hours))].sort((x, y) => x - y);
+  root().innerHTML = `
+    <section class="sst-section sst-all" style="padding-top:1.5rem !important;">
+      <a class="iui-xs" href="#catalog">← Volver al inicio</a>
+      <h1 class="sst-section-title" style="margin:0.5rem 0 0.25rem;">Todos los cursos</h1>
+      <p class="iui-small iui-muted" style="margin:0 0 1.25rem;">Filtre por área, duración o precio y compare norma, horas y valor.</p>
+      <div class="sst-all-grid">
+        <details class="sst-all-filters" id="f-box" open><summary>Filtros</summary>
+          <label class="sst-all-search"><span class="iui-xs">Buscar</span><input class="iui-input" id="f-q" type="search" placeholder="LOTO, primeros auxilios, RETIE…" /></label>
+          <fieldset><legend>Área</legend>
+            ${AREAS.map(([k, n, ids]) => `<label class="sst-all-opt"><input type="checkbox" name="area" value="${k}" /> ${esc(n)} <em>${ids.filter((id) => PUBLIC_COURSES.some((c) => c.id === id)).length}</em></label>`).join('')}
+          </fieldset>
+          <fieldset><legend>Duración</legend>
+            ${hoursSet.map((h) => `<label class="sst-all-opt"><input type="checkbox" name="hours" value="${h}" /> ${fmtHours(h, true)}</label>`).join('')}
+          </fieldset>
+          <fieldset><legend>Precio máximo</legend>
+            <input type="range" id="f-max" min="40000" max="120000" step="10000" value="120000" aria-label="Precio máximo" />
+            <span class="iui-xs" id="f-max-label"></span>
+          </fieldset>
+          <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" id="f-clear">Limpiar filtros</button>
+        </details>
+        <div>
+          <div class="sst-all-head"><span id="f-count" class="iui-small"></span>
+            <label class="iui-xs">Ordenar
+              <select class="iui-select" id="f-sort"><option value="pop">Más pedidos</option><option value="price-asc">Menor precio</option><option value="price-desc">Mayor precio</option><option value="hours">Más horas</option></select>
+            </label>
+          </div>
+          <div class="sst-all-list" id="course-grid">
+            ${PUBLIC_COURSES.map((c) => `
+              <article class="sst-all-row" data-course-card="${esc(c.id)}">
+                <img src="${esc(coursePhoto(c.id))}" alt="" loading="lazy" />
+                <div class="sst-all-t"><a href="#info/${esc(c.id)}">${esc(c.title)}</a><small>${esc(shortRegulation(c))}</small></div>
+                <span class="sst-all-chip">${fmtHours(c.hours, true)}</span>
+                <span class="sst-all-chip">${c.modules.length} módulos</span>
+                <span class="sst-all-chip qr">QR</span>
+                <strong class="sst-price" data-price="${esc(c.id)}"></strong>
+                <span class="sst-cart-selected-pill" hidden>✓</span>
+                ${hasAccess(c.id) && !isAdmin()
+                  ? `<a class="iui-btn iui-btn-primary iui-btn-sm" href="#course/${esc(c.id)}">Ir al curso</a>`
+                  : `<button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-add="${esc(c.id)}">Agregar</button>`}
+              </article>`).join('')}
+          </div>
+          <p class="sst-empty-filter" id="no-results" hidden>No hay cursos con esos filtros.</p>
+        </div>
+      </div>
+    </section>
+    <div id="catalog-cart-bar"></div>`;
+  const catData = await API.getCatalog();
+  const p = catData ? Object.fromEntries(catData.courses.map((c) => [c.id, c.price])) : await prices();
+  if (!document.getElementById('course-grid')) return;
+  document.querySelectorAll('#course-grid [data-price]').forEach((el) => { el.textContent = p[el.dataset.price] ? fmtCOP(p[el.dataset.price]) : ''; });
+  if (window.matchMedia('(max-width: 960px)').matches) document.getElementById('f-box').open = false;
+  const order = PUBLIC_COURSES.map((c) => c.id);
+  const list = document.getElementById('course-grid');
+  const apply = () => {
+    const q = document.getElementById('f-q').value.trim().toLowerCase();
+    const areas = [...document.querySelectorAll('[name=area]:checked')].map((i) => i.value);
+    const hrs = [...document.querySelectorAll('[name=hours]:checked')].map((i) => Number(i.value));
+    const max = Number(document.getElementById('f-max').value);
+    document.getElementById('f-max-label').textContent = 'Hasta ' + fmtCOP(max);
+    const inArea = (id) => !areas.length || AREAS.some(([k, , ids]) => areas.includes(k) && ids.includes(id));
+    const rows = [...list.children];
+    const sort = document.getElementById('f-sort').value;
+    rows.sort((x, y) => {
+      const a = x.dataset.courseCard, b = y.dataset.courseCard;
+      if (sort === 'price-asc') return (p[a] || 0) - (p[b] || 0);
+      if (sort === 'price-desc') return (p[b] || 0) - (p[a] || 0);
+      if (sort === 'hours') return (byId[b]?.hours || 0) - (byId[a]?.hours || 0);
+      return order.indexOf(a) - order.indexOf(b);
+    }).forEach((r) => list.appendChild(r));
+    let shown = 0;
+    rows.forEach((el) => {
+      const c = byId[el.dataset.courseCard];
+      const hay = (c.title + ' ' + c.summary + ' ' + c.regulation).toLowerCase();
+      const ok = inArea(c.id) && (!hrs.length || hrs.includes(c.hours)) && (p[c.id] || 0) <= max && (!q || hay.includes(q));
+      el.hidden = !ok;
+      if (ok) shown++;
+    });
+    document.getElementById('f-count').textContent = `${shown} curso${shown === 1 ? '' : 's'} encontrado${shown === 1 ? '' : 's'}`;
+    document.getElementById('no-results').hidden = shown > 0;
+  };
+  document.querySelectorAll('.sst-all-filters input, #f-sort').forEach((el) => el.addEventListener('input', apply));
+  document.getElementById('f-clear').addEventListener('click', () => {
+    document.querySelectorAll('.sst-all-filters input[type=checkbox]').forEach((i) => (i.checked = false));
+    document.getElementById('f-q').value = '';
+    document.getElementById('f-max').value = 120000;
+    apply();
+  });
+  apply();
+  bindCartButtons(list, () => syncCatalogCartUI(p, catData?.bundles || []));
   syncCatalogCartUI(p, catData?.bundles || []);
 }
 
@@ -695,7 +788,7 @@ export async function renderCourseInfo(courseId) {
     document.getElementById('btn-info-bundle')?.addEventListener('click', () => {
       if (isDemo()) return toast('La tienda no está disponible en el modo demostración.', 'warning');
       toggleBundleInCart(matchingBundle.id);
-      toast('Paquete agregado al carrito con 20 % de descuento.', 'success');
+      toast('Ruta agregada al carrito con su precio de ruta.', 'success');
       window.location.hash = '#store';
     });
   }
