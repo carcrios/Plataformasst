@@ -3,6 +3,7 @@ import { API } from './api.js';
 import { Telemetry } from './telemetry.js';
 import { COURSES, LEGAL_CATEGORIES } from './catalog.js';
 import { esc, fmtCOP, fmtDate, fmtHours, root, toast } from './dom.js';
+import { initMediaExtras } from './media-extras.js';
 import { renderLanding, renderAllCourses, renderCourseInfo, renderPlayableDemo, renderDashboard, renderCourse, renderExam, byId } from './student.js';
 import { buildVerifyUrl, generateCertificatePDF } from './certificate.js';
 import { renderStore, renderCheckout, renderPaymentReturn, renderOrders, cartCount } from './store.js';
@@ -952,7 +953,22 @@ async function loadMetrics() {
       <div><strong>${fmtCOP(t.ventas)}</strong><span>Ventas</span></div>
     </div>
     <div class="sst-spark" aria-label="Visitas por día">${m.days.map((d) => `<i title="${esc(d.date)}: ${d.visitas} visitas, ${d.pagos} pagos" style="height:${Math.max(4, Math.round((d.visitas / max) * 100))}%"></i>`).join('')}</div>
-    <p class="iui-xs iui-muted" style="margin:0.5rem 0 0;">Conteos anónimos por día: no se guardan datos personales ni cookies de seguimiento. Los pagos salen de la hoja de pedidos.</p>`;
+    <p class="iui-xs iui-muted" style="margin:0.5rem 0 0;">Conteos anónimos por día: no se guardan datos personales ni cookies de seguimiento. Los pagos salen de la hoja de pedidos.</p>
+    ${mediaUsageHtml(m.media)}`;
+}
+
+// Uso de lo multimedia (visitas que usaron cada función al menos una vez)
+function mediaUsageHtml(media) {
+  if (!media) return '';
+  const names = { recap: 'Recap del módulo', lectura: 'Escuchar el módulo', dictado: 'Dictado en talleres', simulador: 'Simuladores dominados', escena: 'Escenas con fotos', procedimiento: 'Procedimientos animados', panoramica: 'Recorrido de planta', accesibilidad: 'Opciones de accesibilidad' };
+  const rows = Object.entries(names).map(([k, n]) => [n, Number(media[k]) || 0]).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, ...rows.map((r) => r[1]));
+  return `
+    <h3 class="iui-h3" style="margin:1.4rem 0 0.6rem;">Uso de lo multimedia · últimos 30 días</h3>
+    <div class="sst-mm-usage">
+      ${rows.map(([n, v]) => `<div class="sst-mm-row"><span>${esc(n)}</span><span class="sst-mm-bar"><i style="width:${Math.round((v / max) * 100)}%"></i></span><strong>${v}</strong></div>`).join('')}
+    </div>
+    <p class="iui-xs iui-muted" style="margin:0.5rem 0 0;">Cuenta las visitas que usaron cada función al menos una vez. Lo que casi nadie usa no merece más inversión; lo más usado, sí.</p>`;
 }
 
 // ----- Panel de inteligencia comercial y renovaciones -----
@@ -1230,6 +1246,7 @@ function route() {
 
 function boot() {
   Telemetry.init();
+  initMediaExtras();
   // Datos del proveedor visibles en toda la página (art. 50 Ley 1480 de 2011)
   const fp = document.getElementById('footer-provider');
   const R = APP_CONFIG.responsable || {};

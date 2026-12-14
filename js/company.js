@@ -1077,7 +1077,7 @@ export function renderAbout(cfg) {
       <p class="sst-hero-sub" style="max-width:none;">${esc(a.mission || 'Formación en seguridad y salud en el trabajo pensada para plantas colombianas: casos reales, lenguaje claro y constancias verificables.')}</p>
       <div class="sst-about-grid">
         <article class="iui-card sst-about-person">
-          ${a.photo ? `<img src="${esc(a.photo)}" alt="${esc(a.trainerName || '')}" />` : `<div class="sst-about-avatar" aria-hidden="true">${esc((a.trainerName || 'SST').split(' ').map((w) => w[0]).slice(0, 2).join(''))}</div>`}
+          ${a.photo ? `<img loading="lazy" decoding="async" src="${esc(a.photo)}" alt="${esc(a.trainerName || '')}" />` : `<div class="sst-about-avatar" aria-hidden="true">${esc((a.trainerName || 'SST').split(' ').map((w) => w[0]).slice(0, 2).join(''))}</div>`}
           <div>
             <h2 class="iui-h3" style="margin:0;">${esc(a.trainerName || '[Nombre del formador]')}</h2>
             <p class="iui-small" style="margin:0.2rem 0;">${esc(a.trainerRole || 'Formador SST')}</p>

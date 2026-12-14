@@ -1,6 +1,6 @@
 // Service worker: red primero para la app (así una actualización llega sin quedar atrapada en caché).
 // Las llamadas a Apps Script, Wompi y CDNs externos no se cachean.
-const CACHE_NAME = 'academia-sst-co-v117';
+const CACHE_NAME = 'academia-sst-co-v128';
 const ASSETS = [
   './',
   './index.html',
@@ -25,6 +25,14 @@ const ASSETS = [
   './js/store.js',
   './js/student.js',
   './js/telemetry.js',
+  './js/media-extras.js',
+  './js/procedures.js',
+  './js/pano.js',
+  './js/lockout-devices.js',
+  './js/figures.js',
+  './js/figures-a.js',
+  './js/figures-b.js',
+  './js/loto-board.js',
   './vendor/jspdf.umd.min.js',
   './vendor/fflate.mjs',
   './vendor/qrcode.min.js'

@@ -1,3 +1,5 @@
+import { trackMedia } from './media-extras.js';
+import { renderLotoBoard, bindLotoBoard } from './loto-board.js';
 // Motor de imágenes y diagramas SVG interactivos para Academia SST Colombia.
 // 100 % offline (sin dependencias externas), accesible por teclado y responsivo.
 import { esc } from './dom.js';
@@ -570,34 +572,34 @@ export const COURSE_SCENES = {
 };
 
 const SCENE_PHOTOS = {
-  fire: './img/scenes/scene-fire.jpg',
-  elec: './img/scenes/scene-loto.jpg',
-  chem: './img/scenes/scene-chem.jpg',
-  mech: './img/scenes/scene-mech.jpg',
-  load: './img/scenes/scene-load.jpg',
-  mgmt: './img/scenes/scene-mgmt.jpg'
+  fire: './img/scenes/scene-fire.webp',
+  elec: './img/scenes/scene-loto.webp',
+  chem: './img/scenes/scene-chem.webp',
+  mech: './img/scenes/scene-mech.webp',
+  load: './img/scenes/scene-load.webp',
+  mgmt: './img/scenes/scene-mgmt.webp'
 };
 
 const COURSE_CARD_PHOTOS = {
-  'loto-bloqueo': './img/scenes/course-loto-bloqueo.jpg',
-  'loto-operarios': './img/scenes/course-loto-operarios.jpg',
-  'trabajo-caliente': './img/scenes/course-trabajo-caliente.jpg',
-  'sustancias-quimicas': './img/scenes/course-sustancias-quimicas.jpg',
-  'riesgo-electrico-no-electricistas': './img/scenes/course-elec.jpg',
-  'herramientas-electricas': './img/scenes/course-herramientas-electricas.jpg',
-  'aparejador-cargas': './img/scenes/course-aparejador-cargas.jpg',
-  'almacenamiento-apilamiento-cargas': './img/scenes/course-bodega.jpg',
-  copasst: './img/scenes/course-copasst.jpg',
-  'observador-fuego': './img/scenes/course-observador-fuego.jpg',
-  'seguridad-soldadura-corte': './img/scenes/course-soldadura.jpg',
-  'mecanica-basica': './img/scenes/course-mecanica.jpg',
-  'aislamiento-energias-avanzado': './img/scenes/course-aislamiento-avanzado.jpg',
-  andamiero: './img/scenes/course-andamio.jpg',
-  'manejo-amoniaco': './img/scenes/course-amoniaco.jpg',
-  'manipulacion-alimentos': './img/scenes/course-alimentos.jpg',
-  'comite-convivencia-laboral': './img/scenes/course-convivencia.jpg',
-  'primeros-auxilios-svb': './img/scenes/course-svb.jpg',
-  'brigada-emergencias': './img/scenes/course-brigada.jpg',
+  'loto-bloqueo': './img/scenes/course-loto-bloqueo.webp',
+  'loto-operarios': './img/scenes/course-loto-operarios.webp',
+  'trabajo-caliente': './img/scenes/course-trabajo-caliente.webp',
+  'sustancias-quimicas': './img/scenes/course-sustancias-quimicas.webp',
+  'riesgo-electrico-no-electricistas': './img/scenes/course-elec.webp',
+  'herramientas-electricas': './img/scenes/course-herramientas-electricas.webp',
+  'aparejador-cargas': './img/scenes/course-aparejador-cargas.webp',
+  'almacenamiento-apilamiento-cargas': './img/scenes/course-bodega.webp',
+  copasst: './img/scenes/course-copasst.webp',
+  'observador-fuego': './img/scenes/course-observador-fuego.webp',
+  'seguridad-soldadura-corte': './img/scenes/course-soldadura.webp',
+  'mecanica-basica': './img/scenes/course-mecanica.webp',
+  'aislamiento-energias-avanzado': './img/scenes/course-aislamiento-avanzado.webp',
+  andamiero: './img/scenes/course-andamio.webp',
+  'manejo-amoniaco': './img/scenes/course-amoniaco.webp',
+  'manipulacion-alimentos': './img/scenes/course-alimentos.webp',
+  'comite-convivencia-laboral': './img/scenes/course-convivencia.webp',
+  'primeros-auxilios-svb': './img/scenes/course-svb.webp',
+  'brigada-emergencias': './img/scenes/course-brigada.webp',
 };
 
 export function coursePhoto(courseId) {
@@ -609,33 +611,33 @@ export function coursePhoto(courseId) {
 // Galería coherente por dominio (solo fotografías reales verificadas del mismo entorno)
 const DOMAIN_PHOTOS = {
   fire: {
-    main: './img/scenes/scene-fire.jpg',
-    cylinders: './img/scenes/course-soldadura.jpg',
-    mgmt: './img/scenes/scene-mgmt.jpg'
+    main: './img/scenes/scene-fire.webp',
+    cylinders: './img/scenes/course-soldadura.webp',
+    mgmt: './img/scenes/scene-mgmt.webp'
   },
   elec: {
-    main: './img/scenes/scene-loto.jpg',
-    panel: './img/scenes/course-elec.jpg',
-    guard: './img/scenes/course-mecanica.jpg',
-    mgmt: './img/scenes/scene-mgmt.jpg'
+    main: './img/scenes/scene-loto.webp',
+    panel: './img/scenes/course-elec.webp',
+    guard: './img/scenes/course-mecanica.webp',
+    mgmt: './img/scenes/scene-mgmt.webp'
   },
   chem: {
-    main: './img/scenes/scene-chem.jpg',
-    mgmt: './img/scenes/scene-mgmt.jpg'
+    main: './img/scenes/scene-chem.webp',
+    mgmt: './img/scenes/scene-mgmt.webp'
   },
   mech: {
-    main: './img/scenes/scene-mech.jpg',
-    guard: './img/scenes/course-mecanica.jpg',
-    loto: './img/scenes/scene-loto.jpg',
-    mgmt: './img/scenes/scene-mgmt.jpg'
+    main: './img/scenes/scene-mech.webp',
+    guard: './img/scenes/course-mecanica.webp',
+    loto: './img/scenes/scene-loto.webp',
+    mgmt: './img/scenes/scene-mgmt.webp'
   },
   load: {
-    main: './img/scenes/scene-load.jpg',
-    warehouse: './img/scenes/course-bodega.jpg',
-    mgmt: './img/scenes/scene-mgmt.jpg'
+    main: './img/scenes/scene-load.webp',
+    warehouse: './img/scenes/course-bodega.webp',
+    mgmt: './img/scenes/scene-mgmt.webp'
   },
   mgmt: {
-    main: './img/scenes/scene-mgmt.jpg'
+    main: './img/scenes/scene-mgmt.webp'
   }
 };
 
@@ -650,15 +652,15 @@ function modulePhoto(course, modIndex) {
 
   // 1. Módulos de emergencia, evacuación, punto de encuentro o fuga → escena real Punto de Encuentro
   if (/evacuaci[oó]n|punto de encuentro|emergencia|rescate|simulacro|conteo|alarma|fuga/.test(t)) {
-    return './img/scenes/mod-emergencia-evacuacion.jpg';
+    return './img/scenes/mod-emergencia-evacuacion.webp';
   }
   // 1b. Módulos de permiso de trabajo, ATS, autorización o medición de atmósfera → escena Permiso + ATS
   if (/permiso|ats|autoriz|medici[oó]n|atm[oó]sfera|detector/.test(t)) {
-    return './img/scenes/mod-permiso-ats.jpg';
+    return './img/scenes/mod-permiso-ats.webp';
   }
   // 1c. Módulos de EPP, inspección preoperacional, dispositivos o verificación → banco de EPP y LOTO
   if (/\bepp\b|protecci[oó]n personal|dispositivo|inspecci[oó]n preoperacional|verificaci[oó]n|candado|mult[ií]metro/.test(t)) {
-    return './img/scenes/mod-epp-inspeccion.jpg';
+    return './img/scenes/mod-epp-inspeccion.webp';
   }
   // 1c. Módulos de normativa, roles, permiso, auditoría, programa o comité → equipo técnico SST
   if (/norma|marco|rol|responsab|permiso|auditor|programa|comit[eé]|acta|gesti[oó]n|excepci[oó]n|investigaci[oó]n/.test(t)) {
@@ -753,11 +755,10 @@ export function renderCourseScene(courseId) {
       </div>
 
       <div class="sst-iv-photo-stage">
-        <img src="${esc(photo)}" alt="${esc(scene.title)}" class="sst-iv-photo" />
+        <img loading="lazy" decoding="async" src="${esc(photo)}" alt="${esc(scene.title)}" class="sst-iv-photo" />
         <div class="sst-iv-photo-scrim" aria-hidden="true"></div>
-        ${hotspots.map((h, i) => {
-          const left = Math.max(8, Math.min(92, Math.round((h.x / 600) * 100)));
-          const top = Math.max(12, Math.min(88, Math.round((h.y / 300) * 100)));
+        ${spreadPins(hotspots).map(([left, top], i) => {
+          const h = hotspots[i];
           const edgeCls = `${left <= 24 ? ' tip-left' : left >= 74 ? ' tip-right' : ''}${top <= 22 ? ' tip-below' : ''}`;
           return `
             <button type="button" class="sst-photo-pin${edgeCls} ${i === 0 ? 'active visited' : ''}" data-iv-pin="${i}" style="left:${left}%;top:${top}%;" aria-label="${esc(h.label)}">
@@ -768,9 +769,9 @@ export function renderCourseScene(courseId) {
         }).join('')}
       </div>
 
-      <div class="sst-iv-pills" role="tablist" aria-label="Puntos de la escena">
+      <div class="sst-iv-pills sst-iv-legend" role="tablist" aria-label="Puntos de la escena">
         ${hotspots.map((h, i) => `
-          <button type="button" class="sst-iv-pill ${i === 0 ? 'active' : ''}" data-iv-pin="${i}">${esc(h.label)}</button>
+          <button type="button" class="sst-iv-pill ${i === 0 ? 'active visited' : ''}" data-iv-pin="${i}"><span class="sst-iv-pill-n">${i + 1}</span><span class="sst-iv-pill-t">${esc(String(h.label).replace(/^\s*\d+\.\s*/, ''))}</span></button>
         `).join('')}
       </div>
 
@@ -778,6 +779,30 @@ export function renderCourseScene(courseId) {
         ${hotspotDetailHtml(first, 0, hotspots.length)}
       </div>
     </section>`;
+}
+
+// Separa los puntos que quedan encimados en la foto (mínimo ~9 % de distancia)
+function spreadPins(hotspots) {
+  const pts = hotspots.map((h) => [
+    Math.max(8, Math.min(92, Math.round((h.x / 600) * 100))),
+    Math.max(12, Math.min(88, Math.round((h.y / 300) * 100)))
+  ]);
+  for (let pass = 0; pass < 6; pass++) {
+    for (let a = 0; a < pts.length; a++) {
+      for (let b = a + 1; b < pts.length; b++) {
+        const dx = pts[b][0] - pts[a][0];
+        const dy = (pts[b][1] - pts[a][1]) * 0.55;
+        const d = Math.hypot(dx, dy);
+        if (d < 9) {
+          const ux = d ? dx / d : 1, uy = d ? dy / d : 0.4;
+          const push = (9 - d) / 2;
+          pts[a][0] -= ux * push; pts[a][1] -= (uy * push) / 0.55;
+          pts[b][0] += ux * push; pts[b][1] += (uy * push) / 0.55;
+        }
+      }
+    }
+  }
+  return pts.map(([x, y]) => [Math.round(Math.max(7, Math.min(93, x))), Math.round(Math.max(10, Math.min(90, y)))]);
 }
 
 function hotspotDetailHtml(h, idx, total) {
@@ -838,7 +863,7 @@ export function renderModuleVisual(course, modIndex) {
       </div>
 
       <div class="sst-iv-photo-stage sst-iv-photo-tap sst-iv-photo-mod" data-iv-tap role="button" tabindex="0" aria-label="Toca la imagen para pasar a la siguiente idea">
-        <img src="${esc(photo)}" alt="${esc(mod.title)}" class="sst-iv-photo" />
+        <img loading="lazy" decoding="async" src="${esc(photo)}" alt="${esc(mod.title)}" class="sst-iv-photo" />
         <div class="sst-iv-photo-scrim" aria-hidden="true"></div>
         <div class="sst-iv-photo-caption" data-iv-caption>
           <span class="sst-iv-cap-step">Idea 1 de ${nodes.length} · Toca la imagen →</span>
@@ -1235,7 +1260,7 @@ export function renderCourseSimulator(courseId) {
         </div>
         <div class="sst-sim-body">
           <div class="sst-gas-stage sst-temp-stage" data-temp-stage role="application" aria-label="Escena interactiva de cocina para medir temperaturas con termómetro">
-            <img src="./img/scenes/sim-bpm-cocina.jpg" alt="Cocina industrial con 4 estaciones de temperatura" class="sst-gas-svg sst-sim-bg-photo" />
+            <img loading="lazy" decoding="async" src="./img/scenes/sim-bpm-cocina.webp" alt="Cocina industrial con 4 estaciones de temperatura" class="sst-gas-svg sst-sim-bg-photo" />
             <div class="sst-gas-hint" data-temp-hint>Arrastra el termómetro o toca un alimento</div>
             <div class="sst-gas-device sst-temp-probe ok" data-temp-probe style="left:17%;top:48%;" tabindex="0" aria-label="Termómetro digital arrastrable">
               <div class="sst-gas-led"></div>
@@ -1342,7 +1367,7 @@ export function renderCourseSimulator(courseId) {
         </div>
         <div class="sst-sim-body">
           <div class="sst-gas-stage sst-bench-stage" data-insp-stage>
-            <img src="./img/scenes/sim-banco-pulidora.jpg" alt="Banco de trabajo metálico con pulidora para inspección preoperacional" class="sst-gas-svg sst-sim-bg-photo" />
+            <img loading="lazy" decoding="async" src="./img/scenes/sim-banco-pulidora.webp" alt="Banco de trabajo metálico con pulidora para inspección preoperacional" class="sst-gas-svg sst-sim-bg-photo" />
             <button type="button" class="sst-bench-pin" data-insp-pin="guard" data-hazard="1" style="left:38%;top:60%;">1. Sin guarda / disco fisurado</button>
             <button type="button" class="sst-bench-pin" data-insp-pin="handle" data-hazard="1" style="left:51%;top:36%;">2. Sin empuñadura auxiliar</button>
             <button type="button" class="sst-bench-pin" data-insp-pin="cable" data-hazard="1" style="left:74%;top:45%;">3. Empalme con cinta</button>
@@ -1370,7 +1395,7 @@ export function renderCourseSimulator(courseId) {
         </div>
         <div class="sst-sim-body">
           <div class="sst-gas-stage sst-bench-stage" data-elec-stage>
-            <img src="./img/scenes/sim-riesgo-elec.jpg" alt="Escena industrial con peligros eléctricos para inspeccionar" class="sst-gas-svg sst-sim-bg-photo" />
+            <img loading="lazy" decoding="async" src="./img/scenes/sim-riesgo-elec.webp" alt="Escena industrial con peligros eléctricos para inspeccionar" class="sst-gas-svg sst-sim-bg-photo" />
             <button type="button" class="sst-bench-pin" data-elec-pin="panel" data-hazard="1" style="left:24%;top:44%;">1. Tablero abierto</button>
             <button type="button" class="sst-bench-pin" data-elec-pin="blocked" data-hazard="1" style="left:47%;top:64%;">2. Acceso obstruido</button>
             <button type="button" class="sst-bench-pin" data-elec-pin="wet" data-hazard="1" style="left:70%;top:84%;">3. Cable en agua</button>
@@ -1583,59 +1608,7 @@ export function renderCourseSimulator(courseId) {
       steps: ['Apagar, aislar y bloquear la energía del equipo (LOTO)', 'Confirmar detención total de ejes, bandas y poleas', 'Usar la herramienta adecuada sin mangas ni guantes sueltos', 'Reinstalar todas las guardas antes de retirar el bloqueo']
     }
   };
-  if (type === 'loto' || type === 'mecanica') {
-    return `
-      <section class="sst-iv-card sst-sim-card" data-sim="loto-board" data-course="${esc(courseId)}" style="--iv-accent:#dc2626;--iv-soft:#fee2e2;--iv-dark:#7f1d1d;">
-        <div class="sst-iv-head">
-          <div>
-            <span class="sst-iv-badge">Simulador táctil industrial</span>
-            <h3 class="sst-iv-title">Tablero LOTO Interactivo: Bloqueo, Purga y Energía Cero</h3>
-            <p class="sst-iv-sub">Ejecuta físicamente los <strong>5 controles del tablero</strong> en el orden correcto hasta verificar <strong>0 V · 0 PSI</strong> antes de intervenir el equipo.</p>
-          </div>
-          <span class="sst-iv-counter ${done ? 'done' : ''}" data-sim-badge>${done ? '✓ Energía Cero verificada' : '0 / 5 pasos'}</span>
-        </div>
-        <div class="sst-sim-body">
-          <div class="sst-loto-board" data-loto-board>
-            <div class="sst-loto-gauges">
-              <div class="sst-loto-gauge danger" data-loto-g-power><span>MOTOR</span><strong data-loto-v-power>EN MARCHA</strong></div>
-              <div class="sst-loto-gauge danger" data-loto-g-volt><span>VOLTÍMETRO</span><strong data-loto-v-volt>440 V</strong></div>
-              <div class="sst-loto-gauge danger" data-loto-g-psi><span>MANÓMETRO</span><strong data-loto-v-psi>90 PSI</strong></div>
-            </div>
-            <div class="sst-loto-controls">
-              <button type="button" class="sst-loto-ctrl" data-loto-step="0">
-                <span class="sst-loto-ico stop">⏻</span>
-                <strong>Paro normal</strong>
-                <small>Detener motor</small>
-              </button>
-              <button type="button" class="sst-loto-ctrl" data-loto-step="1">
-                <span class="sst-loto-ico sw">⚡</span>
-                <strong>Seccionador OFF</strong>
-                <small>Aislar 440 V</small>
-              </button>
-              <button type="button" class="sst-loto-ctrl" data-loto-step="2">
-                <span class="sst-loto-ico lock">🔒</span>
-                <strong>Candado + Tarjeta</strong>
-                <small>Bloqueo personal</small>
-              </button>
-              <button type="button" class="sst-loto-ctrl" data-loto-step="3">
-                <span class="sst-loto-ico valve">💨</span>
-                <strong>Válvula de purga</strong>
-                <small>Liberar 90 PSI</small>
-              </button>
-              <button type="button" class="sst-loto-ctrl" data-loto-step="4">
-                <span class="sst-loto-ico test">✓</span>
-                <strong>Probar arranque</strong>
-                <small>Verificar 0 V / 0 PSI</small>
-              </button>
-            </div>
-          </div>
-          <div class="sst-gas-actions" style="margin-top:0.65rem;">
-            <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-loto-reset>Reiniciar tablero</button>
-          </div>
-          <div class="sst-sim-meter danger" data-loto-out aria-live="polite" style="margin-top:0.65rem;"><strong>EQUIPO ENERGIZADO (440 V · 90 PSI):</strong> Comienza deteniendo el equipo con el botón de Paro normal.</div>
-        </div>
-      </section>`;
-  }
+  if (type === 'loto' || type === 'mecanica') return renderLotoBoard(courseId, done);
 
   if (type === 'svb' || type === 'brigada') {
     return `
@@ -1651,7 +1624,7 @@ export function renderCourseSimulator(courseId) {
         <div class="sst-sim-body">
           <div class="sst-rcp-grid">
             <div class="sst-rcp-stage" data-rcp-stage>
-              <img src="./img/scenes/sim-rcp-maniqui.jpg" alt="Maniquí de entrenamiento RCP y desfibrilador DEA" class="sst-rcp-svg" />
+              <img loading="lazy" decoding="async" src="./img/scenes/sim-rcp-maniqui.webp" alt="Maniquí de entrenamiento RCP y desfibrilador DEA" class="sst-rcp-svg" />
               <svg viewBox="0 0 320 260" class="sst-rcp-overlay" aria-hidden="true">
                 <!-- Zonas parches DEA sobre el maniquí -->
                 <rect x="105" y="108" width="40" height="34" rx="6" fill="#0ea5e9" opacity="0.22" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" data-rcp-pad-svg="right"/>
@@ -1779,7 +1752,7 @@ export function bindSimulators(scope) {
           { id: 'low', label: 'Sumidero / drenaje (vapores pesados)', x: 78, y: 80, lel: 15, o2: 19.8, r: 24, note: 'Vapores pesados de solventes acumulados al ras del piso.' }
         ],
         svg: () => `
-          <img src="./img/scenes/sim-gas-planta.jpg" alt="Nave industrial con brida de gas, mesa de corte y drenaje" class="sst-gas-svg sst-sim-bg-photo" />
+          <img loading="lazy" decoding="async" src="./img/scenes/sim-gas-planta.webp" alt="Nave industrial con brida de gas, mesa de corte y drenaje" class="sst-gas-svg sst-sim-bg-photo" />
           <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
             <defs>
               <radialGradient id="gasCloudRed"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.58"/><stop offset="65%" stop-color="#f97316" stop-opacity="0.22"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
@@ -1799,7 +1772,7 @@ export function bindSimulators(scope) {
           { id: 'low', label: 'Fondo del tanque (sedimentos / O₂ bajo)', x: 52, y: 82, lel: 18, o2: 18.3, r: 24, note: 'Vapores pesados de hidrocarburos y deficiencia de oxígeno (< 19,5 %).' }
         ],
         svg: () => `
-          <img src="./img/scenes/sim-gas-tanque.jpg" alt="Corte industrial de tanque de espacio confinado con boca de hombre y 3 niveles" class="sst-gas-svg sst-sim-bg-photo" />
+          <img loading="lazy" decoding="async" src="./img/scenes/sim-gas-tanque.webp" alt="Corte industrial de tanque de espacio confinado con boca de hombre y 3 niveles" class="sst-gas-svg sst-sim-bg-photo" />
           <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
             <defs>
               <radialGradient id="gasCloudTank"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.56"/><stop offset="70%" stop-color="#f59e0b" stop-opacity="0.22"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
@@ -1832,7 +1805,7 @@ export function bindSimulators(scope) {
           { id: 'low', label: 'Área exterior despejada', x: 50, y: 78, lel: 0, o2: 20.9, r: 22, note: 'Atmósfera limpia fuera de la línea.' }
         ],
         svg: () => `
-          <img src="./img/scenes/sim-gas-tuberia.jpg" alt="Tubería industrial con brida ciega amarilla y válvula de venteo superior roja" class="sst-gas-svg sst-sim-bg-photo" />
+          <img loading="lazy" decoding="async" src="./img/scenes/sim-gas-tuberia.webp" alt="Tubería industrial con brida ciega amarilla y válvula de venteo superior roja" class="sst-gas-svg sst-sim-bg-photo" />
           <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
             <defs>
               <radialGradient id="gasCloudPipe"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.56"/><stop offset="68%" stop-color="#f97316" stop-opacity="0.22"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
@@ -2296,7 +2269,7 @@ export function bindSimulators(scope) {
         plume: { cx: 74, cy: 50, rx: 28, ry: 22 },
         safes: [{ x: 14, y: 50, name: 'Punto Oeste (contra el viento)' }, { x: 50, y: 15, name: 'Punto Norte (perpendicular)' }],
         svg: () => `
-          <img src="./img/scenes/sim-nh3-mapa.jpg" alt="Vista aérea de planta de refrigeración con tanque de amoníaco NH₃" class="sst-gas-svg sst-sim-bg-photo" />
+          <img loading="lazy" decoding="async" src="./img/scenes/sim-nh3-mapa.webp" alt="Vista aérea de planta de refrigeración con tanque de amoníaco NH₃" class="sst-gas-svg sst-sim-bg-photo" />
           <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
             <path d="M 320 180 L 630 85 L 630 275 Z" fill="#ef4444" opacity="0.44" class="sst-gas-cloud"/>
             <ellipse cx="480" cy="180" rx="140" ry="72" fill="#f97316" opacity="0.28" class="sst-gas-cloud"/>
@@ -2320,7 +2293,7 @@ export function bindSimulators(scope) {
         plume: { cx: 50, cy: 76, rx: 24, ry: 24 },
         safes: [{ x: 50, y: 15, name: 'Punto Norte (contra el viento)' }, { x: 16, y: 50, name: 'Punto Oeste (perpendicular)' }],
         svg: () => `
-          <img src="./img/scenes/sim-nh3-mapa.jpg" alt="Vista aérea de planta de refrigeración con tanque de amoníaco NH₃" class="sst-gas-svg sst-sim-bg-photo" />
+          <img loading="lazy" decoding="async" src="./img/scenes/sim-nh3-mapa.webp" alt="Vista aérea de planta de refrigeración con tanque de amoníaco NH₃" class="sst-gas-svg sst-sim-bg-photo" />
           <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
             <path d="M 320 175 L 185 355 L 455 355 Z" fill="#ef4444" opacity="0.46" class="sst-gas-cloud"/>
             <circle cx="320" cy="175" r="24" fill="rgba(15,23,42,0.88)" stroke="#f59e0b" stroke-width="3"/>
@@ -2340,7 +2313,7 @@ export function bindSimulators(scope) {
         plume: { cx: 24, cy: 26, rx: 28, ry: 24 },
         safes: [{ x: 84, y: 78, name: 'Punto Sureste (contra el viento)' }, { x: 82, y: 24, name: 'Punto Noreste (perpendicular)' }],
         svg: () => `
-          <img src="./img/scenes/sim-nh3-mapa.jpg" alt="Vista aérea de planta de refrigeración con tanque de amoníaco NH₃" class="sst-gas-svg sst-sim-bg-photo" />
+          <img loading="lazy" decoding="async" src="./img/scenes/sim-nh3-mapa.webp" alt="Vista aérea de planta de refrigeración con tanque de amoníaco NH₃" class="sst-gas-svg sst-sim-bg-photo" />
           <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" class="sst-gas-svg" aria-hidden="true">
             <path d="M 330 185 L 20 10 L 180 10 L 20 160 Z" fill="#ef4444" opacity="0.46" class="sst-gas-cloud"/>
             <ellipse cx="170" cy="100" rx="135" ry="74" transform="rotate(32 170 100)" fill="#f97316" opacity="0.28" class="sst-gas-cloud"/>
@@ -2587,76 +2560,9 @@ export function bindSimulators(scope) {
     });
   });
 
-  // 9. Tablero Industrial LOTO (Bloqueo, Purga y Energía Cero)
+  // 9. Tablero LOTO interactivo (manipulación real del equipo)
   scope.querySelectorAll('[data-sim="loto-board"]').forEach((card) => {
-    if (card.dataset.simBound) return;
-    card.dataset.simBound = '1';
-    const courseId = card.dataset.course;
-    const btns = [...card.querySelectorAll('[data-loto-step]')];
-    const resetBtn = card.querySelector('[data-loto-reset]');
-    const out = card.querySelector('[data-loto-out]');
-    const badge = card.querySelector('[data-sim-badge]');
-    const gPower = card.querySelector('[data-loto-g-power]');
-    const vPower = card.querySelector('[data-loto-v-power]');
-    const gVolt = card.querySelector('[data-loto-g-volt]');
-    const vVolt = card.querySelector('[data-loto-v-volt]');
-    const gPsi = card.querySelector('[data-loto-g-psi]');
-    const vPsi = card.querySelector('[data-loto-v-psi]');
-
-    let step = 0;
-    const MSGS = [
-      '<strong>Paso 1 completado (Paro normal):</strong> Motor detenido, pero el circuito sigue energizado en 440 V. Ahora baja el <strong>Seccionador OFF</strong>.',
-      '<strong>Paso 2 completado (Aislamiento):</strong> Seccionador abierto (0 V). Ahora coloca tu <strong>Candado + Tarjeta personal</strong> antes de purgar o intervenir.',
-      '<strong>Paso 3 completado (Bloqueo LOTO):</strong> Candado personal asegurado. Aún quedan <strong>90 PSI</strong> de energía neumática residual: abre la <strong>Válvula de purga</strong>.',
-      '<strong>Paso 4 completado (Purga):</strong> Presión liberada a <strong>0 PSI</strong>. Falta el paso crítico: pulsa <strong>Probar arranque</strong> para confirmar Energía Cero.',
-      '<strong>✓ ¡ENERGÍA CERO VERIFICADA (0 V · 0 PSI)!</strong> El equipo está detenido, aislado, bloqueado, purgado y probado. Ya es seguro intervenir.'
-    ];
-    const ERRORS = [
-      'Primero debes detener el equipo con el botón de <strong>Paro normal</strong>.',
-      'No puedes bloquear ni purgar sin bajar antes el <strong>Seccionador eléctrico a OFF</strong> (sigue en 440 V).',
-      'Debes instalar tu <strong>Candado + Tarjeta personal</strong> inmediatamente después de aislar para evitar reenergización.',
-      '¡Peligro! Todavía hay <strong>90 PSI de energía neumática acumulada</strong>. Abre la <strong>Válvula de purga</strong> antes de probar arranque.',
-      'Secuencia completa.'
-    ];
-
-    const reset = () => {
-      step = 0;
-      btns.forEach((b) => { b.classList.remove('is-done'); b.disabled = false; });
-      gPower.className = 'sst-loto-gauge danger'; vPower.textContent = 'EN MARCHA';
-      gVolt.className = 'sst-loto-gauge danger'; vVolt.textContent = '440 V';
-      gPsi.className = 'sst-loto-gauge danger'; vPsi.textContent = '90 PSI';
-      out.className = 'sst-sim-meter danger';
-      out.innerHTML = '<strong>EQUIPO ENERGIZADO (440 V · 90 PSI):</strong> Comienza deteniendo el equipo con el botón de Paro normal.';
-      if (badge && !badge.classList.contains('done')) badge.textContent = '0 / 5 pasos';
-    };
-
-    btns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.lotoStep);
-        if (idx !== step) {
-          out.className = 'sst-sim-meter danger';
-          out.innerHTML = `<strong>⚠ Orden inseguro:</strong> ${ERRORS[step]}`;
-          return;
-        }
-        btn.classList.add('is-done');
-        btn.disabled = true;
-        if (idx === 0) { gPower.className = 'sst-loto-gauge warn'; vPower.textContent = 'DETENIDO'; }
-        if (idx === 1) { gVolt.className = 'sst-loto-gauge ok'; vVolt.textContent = '0 V'; }
-        if (idx === 2) { gPower.className = 'sst-loto-gauge ok'; vPower.textContent = 'BLOQUEADO'; }
-        if (idx === 3) { gPsi.className = 'sst-loto-gauge ok'; vPsi.textContent = '0 PSI'; }
-        step++;
-        out.className = step === 5 ? 'sst-sim-meter ok' : 'sst-sim-meter warn';
-        out.innerHTML = MSGS[idx];
-        if (step === 5) {
-          setMastery(courseId, 'sim');
-          if (badge) { badge.textContent = '✓ Energía Cero verificada'; badge.classList.add('done'); }
-        } else if (badge && !badge.classList.contains('done')) {
-          badge.textContent = `${step} / 5 pasos`;
-        }
-      });
-    });
-
-    resetBtn?.addEventListener('click', reset);
+    bindLotoBoard(card, (errors) => { if (errors === 0) setMastery(card.dataset.course, 'sim'); });
   });
 
   // 10. Simulador táctil RCP (100-120 CPM) + Parches DEA
@@ -2837,7 +2743,7 @@ export function renderModuleVideo(course, modIndex) {
   return `
     <section class="sst-vid-card sst-recap-card" data-vid-player="${esc(uid)}" data-recap-theme="0">
       <div class="sst-vid-screen sst-recap-screen">
-        <img src="${esc(photo)}" alt="${esc(mod.title)}" class="sst-vid-bg sst-recap-bg" data-vid-bg />
+        <img loading="lazy" decoding="async" src="${esc(photo)}" alt="${esc(mod.title)}" class="sst-vid-bg sst-recap-bg" data-vid-bg />
         <div class="sst-recap-glow" aria-hidden="true"></div>
         <div class="sst-recap-orb sst-recap-orb-a" aria-hidden="true"></div>
         <div class="sst-recap-orb sst-recap-orb-b" aria-hidden="true"></div>
@@ -2956,91 +2862,124 @@ export function bindModuleVideos(scope) {
       card.dataset.ken = String(i % 4);
     };
 
+    // Cada reproducción lleva un número: los avisos tardíos de una voz cancelada se ignoran.
+    // Esa era la causa de que el Recap saltara solo de tarjeta o no respondiera a ← →.
+    let gen = 0;
+    let timer = 0;
+    const clearAll = () => {
+      gen++;
+      clearTimeout(timer);
+      stopSpeech();
+    };
+    const paintToggle = () => {
+      card.classList.toggle('is-playing', playing);
+      if (bigPlay) bigPlay.hidden = playing;
+      if (barToggle) barToggle.innerHTML = playing
+        ? '<svg class="sst-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> Pausar'
+        : '<svg class="sst-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg> Reproducir';
+    };
     const stop = () => {
       playing = false;
-      clearTimeout(activeVidTimer);
-      stopSpeech();
-      card.classList.remove('is-playing');
-      if (bigPlay) bigPlay.hidden = false;
-      if (barToggle) barToggle.innerHTML = '<svg class="sst-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg> Reproducir';
+      clearAll();
+      paintToggle();
     };
 
     window.addEventListener('hashchange', stop, { once: true });
 
-    const playAt = (startIdx) => {
-      if (startIdx >= slides.length) {
+    // Tiempo de lectura estimado de una tarjeta (para el modo sin voz y como respaldo)
+    const readMs = (t) => Math.max(3500, Math.round((String(t).split(/\s+/).length / 2.6) * 1000 / rate) + 900);
+
+    const advance = (my, from) => {
+      if (my !== gen || !playing) return;
+      if (from + 1 >= slides.length) {
         stop();
-        renderSlide(0);
+        renderSlide(slides.length - 1);
         return;
       }
-      const target = Math.max(0, startIdx);
+      playAt(from + 1);
+    };
+
+    const playAt = (idx) => {
+      clearAll();
+      const target = Math.max(0, Math.min(slides.length - 1, idx));
       renderSlide(target);
+      if (!playing) return;
+      const my = gen;
       const s = slides[target];
       const text = `${s.title}. ${s.text}`;
-      const nextIdx = target + 1;
-
-      if (!muted && 'speechSynthesis' in window) {
-        stopSpeech();
+      if (muted || !('speechSynthesis' in window)) {
+        timer = setTimeout(() => advance(my, target), readMs(text));
+        return;
+      }
+      // Pequeña espera tras cancelar: algunos navegadores ignoran un speak() inmediato
+      timer = setTimeout(() => {
+        if (my !== gen || !playing) return;
         const u = new SpeechSynthesisUtterance(text);
         const voice = pickSpanishVoice();
-        u.lang = voice?.lang || 'es-ES';
+        u.lang = voice?.lang || 'es-CO';
         if (voice) u.voice = voice;
         u.rate = rate;
-        u.volume = 1;
-        u.onend = () => {
-          if (playing && cur === target) activeVidTimer = setTimeout(() => playAt(nextIdx), 550);
-        };
-        u.onerror = () => {
-          if (playing && cur === target) activeVidTimer = setTimeout(() => playAt(nextIdx), 4500);
+        let started = false;
+        u.onstart = () => { started = true; };
+        u.onend = () => { if (my === gen) timer = setTimeout(() => advance(my, target), 600); };
+        u.onerror = (e) => {
+          if (my !== gen || e.error === 'interrupted' || e.error === 'canceled') return;
+          timer = setTimeout(() => advance(my, target), readMs(text)); // sin voz: avanza a ritmo de lectura
         };
         try {
           if (window.speechSynthesis.paused) window.speechSynthesis.resume();
           window.speechSynthesis.speak(u);
         } catch {
-          activeVidTimer = setTimeout(() => { if (playing && cur === target) playAt(nextIdx); }, Math.round(4800 / rate));
+          timer = setTimeout(() => advance(my, target), readMs(text));
+          return;
         }
-      } else {
-        activeVidTimer = setTimeout(() => { if (playing && cur === target) playAt(nextIdx); }, Math.round(4800 / rate));
-      }
+        // Respaldo: si el navegador no arrancó la voz o nunca avisa que terminó, se sigue igual
+        timer = setTimeout(() => {
+          if (my !== gen || started) return;
+          stopSpeech();
+          timer = setTimeout(() => advance(my, target), readMs(text));
+        }, 2500);
+      }, 160);
+    };
+
+    const go = (delta) => {
+      const target = Math.max(0, Math.min(slides.length - 1, cur + delta));
+      if (playing) playAt(target);
+      else { clearAll(); renderSlide(target); }
     };
 
     card.querySelectorAll('[data-vid-toggle]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (playing) {
-          stop();
-        } else {
-          playing = true;
-          card.classList.add('is-playing');
-          if (bigPlay) bigPlay.hidden = true;
-          if (barToggle) barToggle.innerHTML = '<svg class="sst-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> Pausar';
-          playAt(cur >= slides.length ? 0 : cur);
-        }
+        if (playing) return stop();
+        playing = true;
+        trackMedia('recap');
+        paintToggle();
+        playAt(cur >= slides.length - 1 && card.dataset.recapDone === '1' ? 0 : cur);
       });
     });
+    card.querySelectorAll('[data-vid-prev]').forEach((btn) => btn.addEventListener('click', (e) => { e.stopPropagation(); go(-1); }));
+    card.querySelectorAll('[data-vid-next]').forEach((btn) => btn.addEventListener('click', (e) => { e.stopPropagation(); go(1); }));
 
-    card.querySelectorAll('[data-vid-prev]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        clearTimeout(activeVidTimer);
-        stopSpeech();
-        const target = Math.max(0, cur - 1);
-        if (playing) playAt(target);
-        else renderSlide(target);
-      });
+    // Deslizar con el dedo y flechas del teclado
+    const screen = card.querySelector('.sst-vid-screen');
+    let x0 = null;
+    screen?.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    screen?.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1);
     });
-
-    card.querySelectorAll('[data-vid-next]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        clearTimeout(activeVidTimer);
-        stopSpeech();
-        const target = Math.min(slides.length - 1, cur + 1);
-        if (playing) playAt(target);
-        else renderSlide(target);
-      });
+    card.tabIndex = card.tabIndex >= 0 ? card.tabIndex : 0;
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     });
 
     speedBtn?.addEventListener('click', () => {
       rate = rate === 1.0 ? 1.25 : 1.0;
       speedBtn.textContent = rate === 1.25 ? '1.25x' : '1x';
+      if (playing) playAt(cur);
     });
 
     muteBtn?.addEventListener('click', () => {
@@ -3048,7 +2987,7 @@ export function bindModuleVideos(scope) {
       muteBtn.innerHTML = muted
         ? '<svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg> Sin voz'
         : '<svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Voz';
-      if (muted) stopSpeech();
+      if (playing) playAt(cur);
     });
   });
 }
@@ -3552,7 +3491,7 @@ export function renderProblemSolution(course) {
       </div>
 
       <div class="sst-ps-stage">
-        <img src="${esc(photo)}" alt="${esc(course.title)}" class="sst-ps-img" />
+        <img loading="lazy" decoding="async" src="${esc(photo)}" alt="${esc(course.title)}" class="sst-ps-img" />
         <div class="sst-ps-tint" aria-hidden="true"></div>
         <div class="sst-ps-overlay">
           <span class="sst-ps-pill" data-ps-pill>⚠ SITUACIÓN DE RIESGO EN PLANTA</span>
