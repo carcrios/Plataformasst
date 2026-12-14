@@ -1265,7 +1265,17 @@ function boot() {
     applyTheme(next);
     try { localStorage.setItem('sst_theme_v1', next ? 'dark' : 'light'); } catch { /* noop */ }
   });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    // Cuando se publica una versión nueva, la página se recarga sola una vez para usarla
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.register('./sw.js').then((r) => r.update?.()).catch(() => {});
+  }
   setNav();
   document.getElementById('menu-btn')?.addEventListener('click', () => {
     const open = document.body.classList.toggle('menu-open');
