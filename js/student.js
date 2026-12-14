@@ -1004,8 +1004,7 @@ function markVisited(courseId, stepId) {
 }
 
 // Lista de lo que falta, con enlace directo a cada pendiente
-function pendingHtml(c, st, read, checked) {
-  const go = (id, label) => `<a href="#course/${esc(c.id)}/${esc(id)}">${esc(label)}</a>`;
+function pendingRows(c, st, read, checked) {
   const rows = [];
   c.modules.forEach((m, i) => {
     const miss = [];
@@ -1017,13 +1016,69 @@ function pendingHtml(c, st, read, checked) {
   const sc = (c.scenarios || []).map((_, i) => i).filter((i) => !checked.has('scenario:' + i));
   if (sc.length) rows.push({ id: 'escenarios', label: 'Escenarios de decisión', miss: [`responder ${sc.length === 1 ? 'el escenario' : 'los escenarios'} ${sc.map((i) => i + 1).join(', ')}`] });
   if (c.project && !st.works?.project) rows.push({ id: 'proyecto', label: 'Proyecto final', miss: ['entregarlo'] });
+  return rows;
+}
+function pendingHtml(c, st, read, checked) {
+  const go = (id, label) => `<a href="#course/${esc(c.id)}/${esc(id)}">${esc(label)}</a>`;
+  const rows = pendingRows(c, st, read, checked);
   if (!rows.length) return '';
+  pendMode(c.id, true);
   return `
     <div class="sst-pending">
       <strong>Le falta esto (${rows.length}):</strong>
       <ul>${rows.map((r) => `<li>${go(r.id, r.label)}<small>Falta: ${esc(r.miss.join(' · '))}</small></li>`).join('')}</ul>
       <a class="iui-btn iui-btn-primary" href="#course/${esc(c.id)}/${esc(rows[0].id)}">Ir al primer pendiente →</a>
     </div>`;
+}
+
+// Barra fija en cada paso mientras queden pendientes: qué falta aquí y cuál sigue
+// Modo repaso: se activa cuando la persona llega a la evaluación y aún le faltan cosas
+const LOCAL_PEND = 'sst-pend-mode';
+function pendMode(courseId, on) {
+  try {
+    const all = JSON.parse(localStorage.getItem(LOCAL_PEND) || '{}');
+    if (on === undefined) return !!all[courseId];
+    if (on) all[courseId] = 1; else delete all[courseId];
+    localStorage.setItem(LOCAL_PEND, JSON.stringify(all));
+  } catch { /* sin almacenamiento */ }
+  return !!on;
+}
+function pendingBar(c, st, read, checked, stepId) {
+  if (!pendMode(c.id)) return '';
+  const rows = pendingRows(c, st, read, checked);
+  if (!rows.length) { pendMode(c.id, false); return ''; }
+  const here = rows.find((r) => r.id === stepId);
+  const order = stepsOf(c).map((x) => x.id);
+  const pos = order.indexOf(stepId);
+  const next = rows.find((r) => order.indexOf(r.id) > pos && r.id !== stepId) || rows.find((r) => r.id !== stepId);
+  const total = rows.length;
+  return `
+    <div class="sst-pendbar ${here ? '' : 'is-ok'}" role="status">
+      <div>
+        ${here ? `<strong>Aquí le falta:</strong> ${esc(here.miss.join(' · '))}` : '<strong>✓ Este paso está completo.</strong>'}
+        <small>Pendientes para la evaluación: ${total}</small>
+      </div>
+      ${next ? `<a class="iui-btn iui-btn-sm ${here ? 'iui-btn-ghost' : 'iui-btn-primary'}" href="#course/${esc(c.id)}/${esc(next.id)}">Siguiente pendiente →</a>` : `<a class="iui-btn iui-btn-sm iui-btn-primary" href="#course/${esc(c.id)}/evaluacion">Ir a la evaluación →</a>`}
+    </div>`;
+}
+
+export function refreshPendBar(c, st, stepId) {
+  const bar = document.querySelector('.sst-pendbar');
+  const html = pendingBar(c, st, new Set(st.modulesRead || []), new Set(st.checked || []), stepId);
+  if (bar) bar.outerHTML = html || '';
+}
+
+// Tiempo de lectura ya acumulado por módulo (en este dispositivo)
+const LOCAL_READT = 'sst-read-elapsed';
+function readElapsed(courseId, i) {
+  try { return JSON.parse(localStorage.getItem(LOCAL_READT) || '{}')[courseId]?.[i] || 0; } catch { return 0; }
+}
+function saveReadElapsed(courseId, i, sec) {
+  try {
+    const all = JSON.parse(localStorage.getItem(LOCAL_READT) || '{}');
+    all[courseId] = { ...(all[courseId] || {}), [i]: sec };
+    localStorage.setItem(LOCAL_READT, JSON.stringify(all));
+  } catch { /* sin almacenamiento */ }
 }
 
 // Último paso abierto por curso (en este dispositivo)
@@ -1133,6 +1188,7 @@ export async function renderCourse(courseId, stepId) {
 
         <div class="sst-step-panel" id="step-panel">
           ${resumed && idx > 0 ? `<div class="iui-alert iui-alert-info sst-resume">Continúa donde iba: <b>paso ${idx + 1}. ${esc(current.title)}</b>.${pending ? ` Le falta terminar <a href="#course/${esc(courseId)}/${esc(pending.id)}">${esc(pending.title)}</a>.` : ''}</div>` : ''}
+          ${current.id !== 'evaluacion' && !isAdmin() ? pendingBar(c, st, new Set(st.modulesRead || []), new Set(st.checked || []), current.id) : ''}
           ${stepHtml(c, current, st)}
           <div class="sst-step-nav">
             ${idx > 0 ? `<a class="iui-btn iui-btn-ghost" href="#course/${esc(courseId)}/${esc(steps[idx - 1].id)}">← Paso anterior</a>` : '<span></span>'}
@@ -1354,13 +1410,27 @@ function bindStep(c, step, st) {
     });
   }
   if (readBtn) {
-    let left = readSeconds(c.modules[step.module].content);
-    readTimer = setInterval(() => {
+    const total = readSeconds(c.modules[step.module].content);
+    const ck = new Set(st.checked || []);
+    const worked = ck.has('practice:' + step.module) || !!st.works?.['workshop:' + step.module];
+    let spent = readElapsed(c.id, step.module);
+    let left = worked ? 0 : Math.max(0, total - spent);
+    const span0 = document.getElementById('read-left');
+    if (span0) span0.textContent = Math.max(1, left);
+    if (left <= 0) {
+      readBtn.disabled = false;
+      readBtn.textContent = 'Marcar como leído';
+      readBtn.classList.replace('iui-btn-secondary', 'iui-btn-primary');
+    }
+    readTimer = left <= 0 ? null : setInterval(() => {
       left -= 1;
+      spent += 1;
+      if (spent % 5 === 0) saveReadElapsed(c.id, step.module, spent);
       const span = document.getElementById('read-left');
       if (!span) return clearInterval(readTimer);
       if (left <= 0) {
         clearInterval(readTimer);
+        saveReadElapsed(c.id, step.module, spent);
         readBtn.disabled = false;
         readBtn.textContent = 'Marcar como leído';
         readBtn.classList.replace('iui-btn-secondary', 'iui-btn-primary');
@@ -1403,6 +1473,7 @@ function bindStep(c, step, st) {
     }
     btn.remove();
     document.getElementById(resultId).innerHTML = `<div class="sst-feedback ${res.correct ? 'ok' : 'bad'}"><strong>${res.correct ? 'Correcto.' : 'No es la mejor decisión.'}</strong> ${esc(res.feedback || '')}</div>`;
+    refreshPendBar(c, st, step.id);
   };
 
   document.getElementById('btn-practice')?.addEventListener('click', (e) => answer('practice', step.module, 'practice', 'practice-result', e.currentTarget));

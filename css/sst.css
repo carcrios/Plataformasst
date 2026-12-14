@@ -5104,3 +5104,12 @@ html.sst-reduce-motion .sst-pano-spot { animation: none; }
 [data-theme="dark"] .sst-pending { background: #2A1A12; border-color: #7C2D12; }
 [data-theme="dark"] .sst-pending li { background: #0F1D33; }
 .sst-attn { animation: sstPulse 1.4s 3; outline: 3px solid var(--brand-signal); outline-offset: 3px; }
+
+/* Barra de pendientes en cada paso */
+.sst-pendbar { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; margin: 0 0 1rem; padding: .7rem .9rem; border-radius: 14px; background: #FFF1EA; border: 1px solid #FDBA9A; }
+.sst-pendbar > div { display: flex; flex-direction: column; gap: .15rem; font-size: .92rem; }
+.sst-pendbar small { color: #475569; font-size: .8rem; }
+.sst-pendbar.is-ok { background: #E7F7EE; border-color: #86EFAC; }
+.sst-pendbar .iui-btn { min-height: 44px; }
+[data-theme="dark"] .sst-pendbar { background: #2A1A12; border-color: #7C2D12; }
+[data-theme="dark"] .sst-pendbar.is-ok { background: #0F2A1C; border-color: #166534; }
