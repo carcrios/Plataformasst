@@ -1706,6 +1706,9 @@ function bindMics(form, update) {
     let on = false;
     let base = '';
     let finalText = '';
+    let interimText = '';
+    let heard = false;
+    let noResTimer = 0;
     let secs = 0;
     let tick = 0;
     let silenceTimer = 0;
@@ -1728,14 +1731,25 @@ function bindMics(form, update) {
       on = false;
       clearInterval(tick);
       clearTimeout(silenceTimer);
+      clearTimeout(noResTimer);
       try { rec && rec.stop(); } catch { /* noop */ }
+      // Algunos celulares (iPhone) nunca marcan el resultado como «final»: se guarda lo último escuchado
+      if (interimText) { finalText = join(finalText, interimText); interimText = ''; }
       ta.value = capital(join(base, finalText));
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
       update();
       if (activeDictation === stop) activeDictation = null;
       paint(msg ?? (finalText.trim() ? '✓ Texto agregado. Puede corregirlo con el teclado.' : 'No se escuchó nada. Intente de nuevo más cerca del micrófono.'));
       setTimeout(() => { if (!on && st) st.hidden = true; }, 5000);
     };
 
+    const keyboardHint = () => {
+      if (st) {
+        st.hidden = false;
+        st.innerHTML = 'Este navegador no está convirtiendo su voz en texto. Toque el cuadro de texto y use el <b>micrófono del teclado</b> 🎤 (al lado de la barra espaciadora).';
+      }
+      ta.focus();
+    };
     const armSilence = () => {
       clearTimeout(silenceTimer);
       silenceTimer = setTimeout(() => stop(), 12000); // 12 s sin hablar: termina solo
@@ -1746,14 +1760,21 @@ function bindMics(form, update) {
       rec.lang = 'es-CO';
       rec.interimResults = true;
       rec.continuous = true;
+      let sessionFinal = '';
       rec.onresult = (e) => {
+        heard = true;
+        clearTimeout(noResTimer);
+        // Se reconstruye todo lo de esta sesión: evita duplicados y pérdidas en iPhone y Android
+        let fin = '';
         let interim = '';
-        for (let i = e.resultIndex; i < e.results.length; i++) {
+        for (let i = 0; i < e.results.length; i++) {
           const r = e.results[i];
-          if (r.isFinal) finalText = join(finalText, r[0].transcript);
+          if (r.isFinal) fin = join(fin, r[0].transcript);
           else interim = join(interim, r[0].transcript);
         }
-        ta.value = capital(join(base, finalText, interim));
+        sessionFinal = fin;
+        interimText = join(fin, interim);
+        ta.value = capital(join(base, finalText, interimText));
         ta.scrollTop = ta.scrollHeight;
         update();
         armSilence();
@@ -1765,10 +1786,17 @@ function bindMics(form, update) {
           toast('El navegador no dio permiso al micrófono. Actívelo en la configuración del sitio o use el micrófono del teclado.', 'warning');
           return;
         }
-        if (e.error === 'network') { stop(''); toast('El dictado necesita conexión a internet.', 'warning'); }
+        if (e.error === 'network' || e.error === 'audio-capture' || e.error === 'language-not-supported') {
+          stop('');
+          keyboardHint();
+        }
       };
       // Chrome y Safari cortan solos tras un silencio: si el alumno no ha terminado, se reinicia
-      rec.onend = () => { if (on) { try { startRec(); } catch { stop(); } } };
+      rec.onend = () => {
+        // Guardar lo de esta sesión antes de reiniciar o terminar
+        if (interimText || sessionFinal) { finalText = join(finalText, interimText || sessionFinal); interimText = ''; sessionFinal = ''; }
+        if (on) { try { startRec(); } catch { stop(); } }
+      };
       rec.start();
     };
 
@@ -1780,7 +1808,11 @@ function bindMics(form, update) {
       activeDictation = stop;
       base = ta.value;
       finalText = '';
+      interimText = '';
+      heard = false;
       secs = 0;
+      // Si en 8 s el navegador no transcribe nada, se ofrece el micrófono del teclado
+      noResTimer = setTimeout(() => { if (on && !heard) { stop(''); keyboardHint(); } }, 8000);
       paint();
       tick = setInterval(() => { secs++; if (on) paint(); if (secs >= 180) stop(); }, 1000);
       armSilence();
