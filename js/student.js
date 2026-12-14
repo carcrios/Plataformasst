@@ -150,12 +150,12 @@ export async function renderLanding() {
               <img src="./img/logo-cr.png" alt="Logo Carlos Ríos" style="width:46px;height:46px;object-fit:contain;" />
             </span>
             <div>
-              <span class="sst-eyebrow">Respaldo técnico en Colombia</span>
+              <span class="sst-eyebrow">Especialista en SST</span>
               <h2 class="sst-section-title" style="margin:0.25rem 0 0;">${esc(APP_CONFIG.about?.trainerName || 'Carlos Andrés Ríos Castillo')}</h2>
             </div>
           </div>
           <p class="iui-small" style="margin:0.65rem 0 0.5rem; font-weight:600; color:var(--iui-text);">${esc(APP_CONFIG.about?.trainerRole || 'Especialista en Seguridad y Salud en el Trabajo')} · ${esc(APP_CONFIG.about?.trainerLicense || 'Licencia SST · Resolución No. 36688-2026')}</p>
-          <p class="iui-small iui-muted" style="margin:0 0 0.85rem; line-height:1.6;">Formación teórica virtual de educación informal (Art. 2.6.6.8 Decreto 1075/2015) diseñada para plantas, contratistas y empresas en Colombia. Cada constancia sale firmada, con intensidad horaria, temario detallado y código QR verificable en línea.</p>
+          <p class="iui-small iui-muted" style="margin:0 0 0.85rem; line-height:1.6;">Formación teórica virtual de educación informal (Art. 2.6.6.8 Decreto 1075/2015) diseñada para plantas, contratistas y empresas en Colombia. Cada constancia sale firmada por un Especialista en SST, con intensidad horaria y temario detallado.</p>
           <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
             <a class="iui-btn iui-btn-primary iui-btn-sm" href="#nosotros">Conoce más sobre el formador</a>
             <a class="iui-btn iui-btn-secondary iui-btn-sm" href="#verify">Verificar una constancia</a>
