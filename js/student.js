@@ -5,6 +5,12 @@ import { APP_CONFIG } from './config.js';
 import { COURSES, LEGAL_CATEGORIES } from './catalog.js';
 import { esc, fmtCOP, fmtDate, fmtHours, richText, readSeconds, wordCount, cleanTitle, root, toast } from './dom.js';
 import { addToCart, toggleCourseInCart, toggleBundleInCart, getCart, saveCart } from './store.js';
+import { trackMedia } from './media-extras.js';
+import { procedureFor, bindProcedures } from './procedures.js';
+import { renderPano, bindPano } from './pano.js';
+import { lockoutGalleryFor } from './lockout-devices.js';
+import { figuresFor } from './figures.js';
+const NO_PANO = /convivencia|copasst|comite|alimentos|bpm/;
 import { renderCourseScene, renderModuleVisual, renderModuleVideo, renderModuleActivity, renderProblemSolution, renderMatchGame, renderInspectorGame, renderMiniGame, renderCourseSimulator, renderMasterySummary, bindInteractiveVisuals, coursePhoto } from './interactive-visuals.js';
 import { renderPermitsGuide } from './permits-guide.js';
 
@@ -107,7 +113,7 @@ export async function renderLanding() {
         </ul>
       </div>
       <div class="sst-hero-visual">
-        <img src="./img/scenes/hero-sst.jpg" alt="Especialista SST y operaria revisando capacitación desde el celular" class="sst-hero-cutout sst-hero-photo" />
+        <img fetchpriority="high" decoding="async" src="./img/scenes/hero-sst.webp" alt="Especialista SST y operaria revisando capacitación desde el celular" class="sst-hero-cutout sst-hero-photo" />
         <div class="sst-hero-badge"><strong>Constancia con QR</strong><span>Verificable en segundos por cualquier auditor</span></div>
       </div>
     </section>
@@ -147,7 +153,7 @@ export async function renderLanding() {
         <div class="sst-auth-trainer">
           <div class="sst-auth-head">
             <span class="sst-brand-logo-wrap" style="width:52px;height:52px;border-radius:12px;">
-              <img src="./img/logo-cr.png" alt="Logo Carlos Ríos" style="width:46px;height:46px;object-fit:contain;" />
+              <img loading="lazy" decoding="async" src="./img/logo-cr.png" alt="Logo Carlos Ríos" style="width:46px;height:46px;object-fit:contain;" />
             </span>
             <div>
               <span class="sst-eyebrow">Respaldo técnico en Colombia</span>
@@ -997,6 +1003,71 @@ function markVisited(courseId, stepId) {
   }
 }
 
+// Lista de lo que falta, con enlace directo a cada pendiente
+function pendingHtml(c, st, read, checked) {
+  const go = (id, label) => `<a href="#course/${esc(c.id)}/${esc(id)}">${esc(label)}</a>`;
+  const rows = [];
+  c.modules.forEach((m, i) => {
+    const miss = [];
+    if (!read.has(i)) miss.push('marcar como leído');
+    if (!checked.has('practice:' + i)) miss.push('responder la práctica');
+    if (c.workshops?.[i] && !st.works?.['workshop:' + i]) miss.push('entregar el taller');
+    if (miss.length) rows.push({ id: 'm' + i, label: `Módulo ${i + 1}. ${cleanTitle(m.title)}`, miss });
+  });
+  const sc = (c.scenarios || []).map((_, i) => i).filter((i) => !checked.has('scenario:' + i));
+  if (sc.length) rows.push({ id: 'escenarios', label: 'Escenarios de decisión', miss: [`responder ${sc.length === 1 ? 'el escenario' : 'los escenarios'} ${sc.map((i) => i + 1).join(', ')}`] });
+  if (c.project && !st.works?.project) rows.push({ id: 'proyecto', label: 'Proyecto final', miss: ['entregarlo'] });
+  if (!rows.length) return '';
+  return `
+    <div class="sst-pending">
+      <strong>Le falta esto (${rows.length}):</strong>
+      <ul>${rows.map((r) => `<li>${go(r.id, r.label)}<small>Falta: ${esc(r.miss.join(' · '))}</small></li>`).join('')}</ul>
+      <a class="iui-btn iui-btn-primary" href="#course/${esc(c.id)}/${esc(rows[0].id)}">Ir al primer pendiente →</a>
+    </div>`;
+}
+
+// Último paso abierto por curso (en este dispositivo)
+const LOCAL_LAST = 'sst-last-step';
+function lastStep(courseId) {
+  try { return JSON.parse(localStorage.getItem(LOCAL_LAST) || '{}')[courseId] || null; } catch { return null; }
+}
+function saveLastStep(courseId, stepId) {
+  try {
+    const all = JSON.parse(localStorage.getItem(LOCAL_LAST) || '{}');
+    all[courseId] = stepId;
+    localStorage.setItem(LOCAL_LAST, JSON.stringify(all));
+  } catch { /* sin almacenamiento */ }
+}
+// Algo de avance en el paso (aunque no esté completo)
+function stepTouched(c, step, st) {
+  if (stepDone(c, step, st)) return true;
+  const checked = st.checked || [];
+  if (step.module !== undefined) return (st.modulesRead || []).includes(step.module) || checked.includes('practice:' + step.module);
+  if (step.id === 'escenarios') return checked.some((k) => String(k).startsWith('scenario:'));
+  if (step.id === 'evaluacion') return (st.exam?.attemptsUsed || 0) > 0;
+  return false;
+}
+// En otro celular o con la caché borrada se pierden los pasos de solo lectura
+// (presentación, caso, cierre): si ya hay avance más adelante, se dan por vistos.
+function inferVisited(c, steps, st) {
+  let last = -1;
+  steps.forEach((s, i) => { if (s.module !== undefined || s.id === 'escenarios' || s.id === 'proyecto' || s.id === 'evaluacion') { if (stepTouched(c, s, st)) last = i; } });
+  st.visited = { ...(st.visited || {}) };
+  steps.forEach((s, i) => {
+    if (i < last && s.module === undefined && !['escenarios', 'proyecto', 'evaluacion'].includes(s.id)) st.visited[s.id] = true;
+  });
+}
+// Dónde retomar: el paso más avanzado entre el último abierto y el siguiente al último con avance
+function resumeStep(c, steps, st) {
+  let far = -1;
+  steps.forEach((s, i) => { if (stepTouched(c, s, st)) far = i; });
+  let target = far < 0 ? 0 : (stepDone(c, steps[far], st) ? Math.min(far + 1, steps.length - 1) : far);
+  const li = steps.findIndex((s) => s.id === lastStep(c.id));
+  if (li > target) target = li;
+  if (far < 0 && li < 0) return steps.find((s) => !stepDone(c, s, st)) || steps[0];
+  return steps[target];
+}
+
 let readTimer = null;
 
 export async function renderCourse(courseId, stepId) {
@@ -1023,13 +1094,16 @@ export async function renderCourse(courseId, stepId) {
   }
   st.visited = visitedMap(courseId);
   const steps = stepsOf(c);
+  inferVisited(c, steps, st);
   let current = steps.find((s) => s.id === stepId);
-  if (!current) current = steps.find((s) => !stepDone(c, s, st) && s.id !== 'evaluacion') || steps[steps.length - 1];
+  let resumed = false;
+  if (!current) { current = resumeStep(c, steps, st); resumed = true; }
   const idx = steps.indexOf(current);
   if (current.id === 'caso' || current.id === 'cierre' || current.id === 'permiso') markVisited(courseId, current.id);
-  st.visited = visitedMap(courseId);
+  st.visited = { ...st.visited, ...visitedMap(courseId) };
+  saveLastStep(courseId, current.id);
+  const pending = resumed ? steps.slice(0, idx).find((s) => !stepDone(c, s, st)) : null;
 
-  const doneCount = steps.filter((s) => stepDone(c, s, st)).length;
   const pct = (unitsDone(c, st) / courseUnits(c)) * 100;
 
   root().innerHTML = `
@@ -1039,14 +1113,14 @@ export async function renderCourse(courseId, stepId) {
         <h1 class="sst-player-title">${esc(c.title)}</h1>
         <div class="sst-player-meta">
           ${progressBar(pct, 'Avance del curso')}
-          <span class="iui-xs iui-muted">${Math.round(pct)} % · ${doneCount} de ${steps.length} pasos${st.expiresAt ? ` · Vigente hasta ${fmtDate(st.expiresAt)}` : ''}</span>
+          <span class="iui-xs iui-muted">${Math.round(pct)} % del curso${st.expiresAt ? ` · Vigente hasta ${fmtDate(st.expiresAt)}` : ''}</span>
         </div>
         ${isAdmin() ? `<div class="iui-alert iui-alert-info" style="margin-top:0.75rem;">Vista de administrador: puede recorrer el curso, pero no se registra avance.</div>` : ''}
       </header>
 
       <div class="sst-player-body">
         <nav class="sst-steps-nav" aria-label="Pasos del curso">
-          <label class="sst-steps-select-label" for="step-select">Paso ${idx + 1} de ${steps.length}</label>
+          <label class="sst-steps-select-label" for="step-select">Paso ${idx + 1} de ${steps.length}${current.module !== undefined ? ` · Módulo ${current.module + 1} de ${c.modules.length}` : ''}</label>
           <select id="step-select" class="iui-select sst-steps-select">
             ${steps.map((s, i) => `<option value="${esc(s.id)}" ${s === current ? 'selected' : ''}>${i + 1}. ${esc(s.title)}${stepDone(c, s, st) ? ' ✓' : ''}</option>`).join('')}
           </select>
@@ -1058,6 +1132,7 @@ export async function renderCourse(courseId, stepId) {
         </nav>
 
         <div class="sst-step-panel" id="step-panel">
+          ${resumed && idx > 0 ? `<div class="iui-alert iui-alert-info sst-resume">Continúa donde iba: <b>paso ${idx + 1}. ${esc(current.title)}</b>.${pending ? ` Le falta terminar <a href="#course/${esc(courseId)}/${esc(pending.id)}">${esc(pending.title)}</a>.` : ''}</div>` : ''}
           ${stepHtml(c, current, st)}
           <div class="sst-step-nav">
             ${idx > 0 ? `<a class="iui-btn iui-btn-ghost" href="#course/${esc(courseId)}/${esc(steps[idx - 1].id)}">← Paso anterior</a>` : '<span></span>'}
@@ -1107,6 +1182,10 @@ function stepHtml(c, step, st) {
           <ol>${m.keyPoints.map((k) => `<li>${esc(k)}</li>`).join('')}</ol>
         </section>` : ''}
       <div class="sst-reading" id="mod-reading">${readingCards(richText(m.content))}</div>
+      ${lockoutGalleryFor(c, i)}
+      ${figuresFor(c, i)}
+      ${procedureFor(c, i)}
+      ${i === 0 && !NO_PANO.test(c.id) ? renderPano() : ''}
       <div class="sst-mod-divider"><span>Repase y practique</span></div>
       ${renderModuleVideo(c, i)}
       ${renderModuleActivity(c, i)}
@@ -1224,6 +1303,7 @@ function stepHtml(c, step, st) {
     <span class="sst-step-kicker">Evaluación final</span>
     <h2 class="sst-step-title">Antes de presentar la evaluación</h2>
     <ul class="sst-reqs">${reqs.map(([t, a, b]) => `<li class="${a >= b ? 'ok' : ''}"><span>${a >= b ? '✓' : '○'}</span>${esc(t)}: ${a} de ${b}</li>`).join('')}</ul>
+    ${!complete ? pendingHtml(c, st, read, checked) : ''}
     <p>${c.exam.length} preguntas. Aprueba con ${MIN_SCORE} %. Intentos disponibles: <strong>${left} de ${ex.maxAttempts || 3}</strong>. Las opciones cambian de orden en cada intento.</p>
     ${left === 0
       ? `<div class="iui-alert iui-alert-warning">Agotó los intentos. Solicite al administrador SST que habilite intentos nuevos.</div>`
@@ -1261,6 +1341,18 @@ function bindStep(c, step, st) {
   }
   // Lectura: el temporizador empieza cuando el módulo se abre
   const readBtn = document.getElementById('btn-read');
+  const nextBtn = document.getElementById('btn-next');
+  if (readBtn && nextBtn && !isAdmin()) {
+    let warned = false;
+    nextBtn.addEventListener('click', (e) => {
+      if (warned || !document.getElementById('btn-read')) return;
+      e.preventDefault();
+      warned = true;
+      readBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      readBtn.classList.add('sst-attn');
+      toast('Aún no ha marcado este módulo como leído: sin eso no se habilita la evaluación. Toque «Siguiente paso» otra vez si quiere seguir igual.', 'warning');
+    });
+  }
   if (readBtn) {
     let left = readSeconds(c.modules[step.module].content);
     readTimer = setInterval(() => {
@@ -1320,6 +1412,8 @@ function bindStep(c, step, st) {
   document.getElementById('btn-issue')?.addEventListener('click', (e) => requestCertificate(c.id, e.currentTarget));
   bindWork(c, step);
   bindListen();
+  bindProcedures(document.getElementById("app-root"));
+  bindPano(document.getElementById("app-root"));
 }
 
 // ---------------------------------------------------------------------
@@ -1351,9 +1445,10 @@ function readingCards(html) {
     .join('');
 }
 
-// Lectura en voz alta del módulo completo (voz del navegador, en español). Se lee por frases
-// para que el navegador no corte los textos largos.
-function bindListen() {
+// Lectura en voz alta del módulo completo (voz del navegador, en español).
+// Se lee por frases; cada frase lleva un número de "sesión" para ignorar los eventos
+// tardíos de frases canceladas (causa de que el botón funcionara una sola vez en iPhone y Chrome).
+export function bindListen() {
   const btn = document.getElementById('btn-listen');
   const box = document.getElementById('mod-reading');
   if (!btn || !box) return;
@@ -1362,132 +1457,245 @@ function bindListen() {
     return;
   }
   const synth = window.speechSynthesis;
-  let active = false;
-  let paused = false;
+  try { synth.cancel(); } catch { /* noop */ }
+  let state = 'idle'; // idle | playing | paused
   let rate = 1;
   let idx = 0;
-  let chunks = [];
-
-  // Botón de velocidad (1x / 1.25x / 0.9x) junto al botón de lectura
-  let rateBtn = document.getElementById('btn-listen-rate');
-  if (!rateBtn && btn.parentElement) {
-    rateBtn = document.createElement('button');
-    rateBtn.type = 'button';
-    rateBtn.id = 'btn-listen-rate';
-    rateBtn.className = 'iui-btn iui-btn-ghost iui-btn-sm';
-    rateBtn.textContent = '1×';
-    rateBtn.setAttribute('aria-label', 'Cambiar velocidad de lectura');
-    btn.insertAdjacentElement('afterend', rateBtn);
-    rateBtn.addEventListener('click', () => {
-      rate = rate === 1 ? 1.25 : rate === 1.25 ? 0.9 : 1;
-      rateBtn.textContent = `${rate}×`;
-      if (active && !paused) {
-        idx = Math.max(0, idx - 1);
-        try { synth.cancel(); } catch { /* noop */ }
-        speakNext();
-      }
-    });
-  }
-
-  // Precarga lista de voces en Safari/iOS y Android
-  try { synth.getVoices(); } catch { /* noop */ }
+  let gen = 0;
+  let chunks = []; // { text, card }
+  let timer = 0;
 
   const VOL_SVG = '<svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
-  const PAUSE_SVG = '<svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+  const PAUSE_SVG = '<svg class="sst-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+  const PLAY_SVG = '<svg class="sst-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+  const STOP_SVG = '<svg class="sst-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
 
-  const reset = () => {
-    active = false;
-    paused = false;
-    btn.innerHTML = `${VOL_SVG} Escuchar el módulo`;
-    btn.setAttribute('aria-pressed', 'false');
+  // Barra de control: detener, velocidad y avance (se muestra mientras se escucha)
+  btn.parentElement.querySelectorAll('.sst-listen-bar, #btn-listen-rate').forEach((el) => el.remove());
+  const bar = document.createElement('div');
+  bar.className = 'sst-listen-bar';
+  bar.hidden = true;
+  bar.innerHTML = `
+    <button type="button" class="sst-listen-stop" aria-label="Detener lectura">${STOP_SVG} Detener</button>
+    <button type="button" class="sst-listen-rate" aria-label="Cambiar velocidad de lectura">1×</button>
+    <span class="sst-listen-status" aria-live="polite"></span>
+    <span class="sst-listen-track" aria-hidden="true"><i></i></span>`;
+  btn.insertAdjacentElement('afterend', bar);
+  const stopBtn = bar.querySelector('.sst-listen-stop');
+  const rateBtn = bar.querySelector('.sst-listen-rate');
+  const status = bar.querySelector('.sst-listen-status');
+  const fill = bar.querySelector('.sst-listen-track i');
+
+  try { synth.getVoices(); } catch { /* noop */ }
+
+  const cards = () => [...box.querySelectorAll('.sst-read-card')];
+  const clearHighlight = () => cards().forEach((c) => c.classList.remove('sst-reading-now'));
+
+  const paint = () => {
+    btn.classList.toggle('is-on', state !== 'idle');
+    btn.setAttribute('aria-pressed', state === 'playing' ? 'true' : 'false');
+    btn.innerHTML = state === 'playing' ? `${PAUSE_SVG} Pausar` : state === 'paused' ? `${PLAY_SVG} Continuar` : `${VOL_SVG} Escuchar el módulo`;
+    bar.hidden = state === 'idle';
+    const n = Math.min(idx, chunks.length);
+    status.textContent = state === 'paused' ? `En pausa · ${Math.max(1, n)} de ${chunks.length}` : `Leyendo ${Math.max(1, n)} de ${chunks.length}`;
+    fill.style.width = chunks.length ? `${Math.round((n / chunks.length) * 100)}%` : '0%';
+  };
+
+  const hardCancel = () => {
+    gen++;
+    clearTimeout(timer);
+    try { synth.cancel(); } catch { /* noop */ }
+  };
+
+  const stop = (finished) => {
+    hardCancel();
+    state = 'idle';
+    idx = 0;
+    clearHighlight();
+    paint();
+    if (finished) toast('Terminó la lectura del módulo.', 'success');
   };
 
   const speakNext = () => {
-    if (!active || paused || idx >= chunks.length) return !paused ? reset() : undefined;
-    const textPart = chunks[idx++].trim();
-    if (!textPart) return speakNext();
+    if (state !== 'playing') return;
+    if (idx >= chunks.length) return stop(true);
+    const { text, card } = chunks[idx++];
+    const my = gen;
+    const all = cards();
+    if (all[card] && !all[card].classList.contains('sst-reading-now')) {
+      clearHighlight();
+      all[card].classList.add('sst-reading-now');
+      const r = all[card].getBoundingClientRect();
+      if (r.top < 70 || r.top > window.innerHeight * 0.6) all[card].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    paint();
     const voices = synth.getVoices() || [];
     const voice =
       voices.find((v) => /^es[-_](CO|419|MX|US)/i.test(v.lang)) ||
       voices.find((v) => /^es[-_]ES/i.test(v.lang)) ||
       voices.find((v) => /^es/i.test(v.lang));
-    const u = new SpeechSynthesisUtterance(textPart);
-    u.lang = voice?.lang || 'es-ES';
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = voice?.lang || 'es-CO';
     if (voice) u.voice = voice;
     u.rate = rate;
-    u.volume = 1;
-    u.onend = () => { if (active && !paused) speakNext(); };
-    u.onerror = () => { if (!paused) reset(); };
+    u.onend = () => { if (my === gen) speakNext(); };
+    u.onerror = (e) => {
+      if (my !== gen || e.error === 'interrupted' || e.error === 'canceled') return;
+      stop(false);
+      toast('El navegador detuvo la voz. Toque "Escuchar el módulo" para intentar de nuevo.', 'warning');
+    };
     if (synth.paused) synth.resume();
     synth.speak(u);
   };
 
+  // Tras cancelar, algunos navegadores ignoran un speak() inmediato: se espera un instante
+  const startFrom = (i) => {
+    hardCancel();
+    idx = Math.max(0, i);
+    state = 'playing';
+    paint();
+    const my = gen;
+    timer = setTimeout(() => { if (my === gen) speakNext(); }, 120);
+  };
+
   btn.addEventListener('click', () => {
-    if (active && !paused) {
-      paused = true;
+    if (state === 'playing') {
+      hardCancel();
       idx = Math.max(0, idx - 1);
-      try { synth.cancel(); } catch { /* noop */ }
-      btn.innerHTML = `${VOL_SVG} Reanudar lectura`;
-      btn.setAttribute('aria-pressed', 'false');
-      return;
+      state = 'paused';
+      return paint();
     }
-    if (active && paused) {
-      paused = false;
-      btn.innerHTML = `${PAUSE_SVG} Pausar lectura`;
-      btn.setAttribute('aria-pressed', 'true');
-      return speakNext();
-    }
+    if (state === 'paused') return startFrom(idx);
     const title = document.querySelector('.sst-step-title')?.textContent || '';
-    const text = title + '. ' + box.innerText.replace(/\s+/g, ' ');
-    chunks = (text.match(/[^.!?:;]+[.!?:;]*/g) || [text]).filter((s) => s.trim().length > 1);
-    idx = 0;
-    active = true;
-    paused = false;
-    if (synth.speaking || synth.pending) {
-      try { synth.cancel(); } catch { /* noop */ }
-    }
-    btn.innerHTML = `${PAUSE_SVG} Pausar lectura`;
-    btn.setAttribute('aria-pressed', 'true');
-    if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
-      toast('Si usas iPhone, desactiva el modo silencio lateral para escuchar la voz.', 'info');
-    }
-    speakNext();
+    chunks = [{ text: title, card: 0 }];
+    cards().forEach((c, ci) => {
+      const t = c.innerText.replace(/\s+/g, ' ');
+      (t.match(/[^.!?:;]+[.!?:;]*/g) || [t]).forEach((x) => { if (x.trim().length > 1) chunks.push({ text: x.trim(), card: ci }); });
+    });
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent)) toast('En iPhone, quite el modo silencio para escuchar la voz.', 'info');
+    trackMedia('lectura');
+    startFrom(0);
   });
-  window.addEventListener('hashchange', () => {
-    active = false;
-    try { if (synth.speaking || synth.pending) synth.cancel(); } catch { /* noop */ }
-  }, { once: true });
+  stopBtn.addEventListener('click', () => stop(false));
+  rateBtn.addEventListener('click', () => {
+    rate = rate === 1 ? 1.25 : rate === 1.25 ? 1.5 : rate === 1.5 ? 0.85 : 1;
+    rateBtn.textContent = `${rate}×`;
+    if (state === 'playing') startFrom(idx - 1);
+  });
+  const leave = () => { if (state !== 'idle') stop(false); };
+  window.addEventListener('hashchange', leave, { once: true });
+  window.addEventListener('pagehide', leave, { once: true });
+  // Si el módulo se cambia sin cambiar la dirección, el botón desaparece: se detiene la voz
+  const obs = new MutationObserver(() => { if (!document.body.contains(btn)) { leave(); obs.disconnect(); } });
+  obs.observe(document.body, { childList: true, subtree: true });
 }
 
-// Dictado por voz para los talleres (Chrome en Android y en computador)
+// Dictado por voz para los talleres (Chrome en Android y en computador; Safari en iPhone).
+// Un toque empieza, otro toque termina. Muestra lo que va entendiendo mientras se habla y
+// se reinicia solo si el navegador corta por un silencio corto.
+const MIC_SVG = '<svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>';
+const STOP_SQ = '<svg class="sst-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+let activeDictation = null;
+export function __micButton(name) { return micButton(name); }
 function micButton(name) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  return SR ? `<button type="button" class="sst-mic" data-mic="${name}" aria-label="Dictar por voz"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg> Dictar</button>` : '';
+  return SR ? `<button type="button" class="sst-mic" data-mic="${name}" aria-pressed="false">${MIC_SVG} Dictar</button><span class="sst-mic-status" data-mic-status="${name}" aria-live="polite" hidden></span>` : '';
 }
+export function __bindMics(f, u) { return bindMics(f, u); }
 function bindMics(form, update) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return;
   form.querySelectorAll('[data-mic]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const ta = form.querySelector(`textarea[name="${b.dataset.mic}"]`);
-      const rec = new SR();
+    const name = b.dataset.mic;
+    const ta = form.querySelector(`textarea[name="${name}"]`);
+    const st = form.querySelector(`[data-mic-status="${name}"]`);
+    let rec = null;
+    let on = false;
+    let base = '';
+    let finalText = '';
+    let secs = 0;
+    let tick = 0;
+    let silenceTimer = 0;
+
+    const paint = (msg) => {
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.innerHTML = on ? `${STOP_SQ} Terminar dictado` : `${MIC_SVG} Dictar`;
+      ta.classList.toggle('sst-dictating', on);
+      if (st) {
+        st.hidden = !on && !msg;
+        st.innerHTML = on ? `<i class="sst-mic-dot"></i> Escuchando… hable ahora · ${secs}s` : esc(msg || '');
+      }
+    };
+    const join = (...parts) => parts.map((x) => x.trim()).filter(Boolean).join(' ');
+    const capital = (t) => t.replace(/(^|[.!?]\s+)([a-záéíóúñ])/g, (m, p1, c) => p1 + c.toUpperCase());
+
+    const stop = (msg) => {
+      if (!on) return;
+      on = false;
+      clearInterval(tick);
+      clearTimeout(silenceTimer);
+      try { rec && rec.stop(); } catch { /* noop */ }
+      ta.value = capital(join(base, finalText));
+      update();
+      if (activeDictation === stop) activeDictation = null;
+      paint(msg ?? (finalText.trim() ? '✓ Texto agregado. Puede corregirlo con el teclado.' : 'No se escuchó nada. Intente de nuevo más cerca del micrófono.'));
+      setTimeout(() => { if (!on && st) st.hidden = true; }, 5000);
+    };
+
+    const armSilence = () => {
+      clearTimeout(silenceTimer);
+      silenceTimer = setTimeout(() => stop(), 12000); // 12 s sin hablar: termina solo
+    };
+
+    const startRec = () => {
+      rec = new SR();
       rec.lang = 'es-CO';
-      rec.interimResults = false;
-      rec.continuous = false;
-      b.classList.add('on');
-      b.textContent = '● Escuchando…';
+      rec.interimResults = true;
+      rec.continuous = true;
       rec.onresult = (e) => {
-        const said = [...e.results].map((r) => r[0].transcript).join(' ');
-        ta.value = (ta.value.trim() + ' ' + said).trim();
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const r = e.results[i];
+          if (r.isFinal) finalText = join(finalText, r[0].transcript);
+          else interim = join(interim, r[0].transcript);
+        }
+        ta.value = capital(join(base, finalText, interim));
+        ta.scrollTop = ta.scrollHeight;
         update();
+        armSilence();
       };
-      rec.onend = () => {
-        b.classList.remove('on');
-        b.innerHTML = '<svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg> Dictar';
+      rec.onerror = (e) => {
+        if (e.error === 'no-speech' || e.error === 'aborted') return;
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          stop('');
+          toast('El navegador no dio permiso al micrófono. Actívelo en la configuración del sitio o use el micrófono del teclado.', 'warning');
+          return;
+        }
+        if (e.error === 'network') { stop(''); toast('El dictado necesita conexión a internet.', 'warning'); }
       };
-      rec.onerror = () => toast('No se pudo usar el micrófono. Revise el permiso del navegador.', 'warning');
+      // Chrome y Safari cortan solos tras un silencio: si el alumno no ha terminado, se reinicia
+      rec.onend = () => { if (on) { try { startRec(); } catch { stop(); } } };
       rec.start();
+    };
+
+    b.addEventListener('click', () => {
+      if (on) return stop();
+      if (activeDictation) activeDictation(); // solo un campo dictando a la vez
+      on = true;
+      trackMedia('dictado');
+      activeDictation = stop;
+      base = ta.value;
+      finalText = '';
+      secs = 0;
+      paint();
+      tick = setInterval(() => { secs++; if (on) paint(); if (secs >= 180) stop(); }, 1000);
+      armSilence();
+      try { startRec(); } catch { stop(''); toast('No se pudo iniciar el dictado en este navegador.', 'warning'); }
     });
+    const leave = () => stop('');
+    window.addEventListener('hashchange', leave, { once: true });
+    window.addEventListener('pagehide', leave, { once: true });
   });
 }
 
@@ -1499,7 +1707,7 @@ function workHtml(w, saved, kind, index, rubric) {
     <form class="sst-work" data-kind="${kind}" data-index="${index}">
       ${w.title ? `<span class="sst-step-kicker">Taller aplicado · se guarda en su expediente</span><h3 class="sst-work-title">${esc(w.title)}</h3>` : ''}
       ${w.prompt ? `<p class="iui-small iui-muted" style="margin:0;">${esc(w.prompt)}</p>` : ''}
-      <p class="sst-work-help">Escriba como lo diría en una charla de seguridad, con ejemplos de su trabajo. No se califica la ortografía. Si le resulta más fácil, use el botón 🎤 o el micrófono del teclado del celular.</p>
+      <p class="sst-work-help">Escriba como lo diría en una charla de seguridad, con ejemplos de su trabajo. No se califica la ortografía. Si le resulta más fácil, toque «Dictar», hable y toque «Terminar dictado» al acabar. También sirve el micrófono del teclado del celular.</p>
       ${saved ? `<p class="iui-small sst-ok">✓ Entregado el ${esc(fmtDate(saved.savedAt))}. Puede corregirlo y guardarlo de nuevo.</p>` : ''}
       ${saved && w.reference?.length ? `
         <div class="sst-work-ref">
