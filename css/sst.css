@@ -4757,8 +4757,13 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   .sst-vit-card.big { grid-column: span 2; grid-row: span 1; }
 }
 @media (max-width: 560px) {
-  .sst-vitrina { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: 240px; }
-  .sst-vit-card.big { grid-column: auto; height: 360px; }
+  .sst-vitrina { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: auto; }
+  .sst-vit-card { min-height: 260px; height: auto; display: flex; flex-direction: column; justify-content: flex-end; }
+  .sst-vit-card.big { grid-column: auto; grid-row: auto; min-height: 380px; height: auto; }
+  .sst-vit-card .sst-vit-in { position: relative; }
+  .sst-authority { padding-top: 1.25rem; margin-top: 0; }
+  .sst-auth-head { align-items: flex-start !important; }
+  .sst-auth-head .sst-eyebrow { white-space: nowrap; font-size: .66rem; letter-spacing: .06em; padding: .35rem .7rem; }
 }
 /* Rutas por cargo */
 .sst-ruta-roles { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
