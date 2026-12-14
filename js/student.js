@@ -1688,6 +1688,22 @@ export function bindListen() {
 // se reinicia solo si el navegador corta por un silencio corto.
 const MIC_SVG = '<svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>';
 const STOP_SQ = '<svg class="sst-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+// Un solo reconocedor de voz para toda la página: iPhone no permite abrir otro
+// mientras el anterior no se haya cerrado del todo.
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let sharedRec = null;
+let recBusy = false;
+function getRec(SR) {
+  if (!sharedRec) sharedRec = new SR();
+  return sharedRec;
+}
+function whenRecFree(fn) {
+  if (!recBusy) return fn();
+  try { sharedRec?.abort(); } catch { /* noop */ }
+  let tries = 0;
+  const wait = () => { if (!recBusy || tries++ > 10) { recBusy = false; fn(); } else setTimeout(wait, 60); };
+  setTimeout(wait, 60);
+}
 let activeDictation = null;
 export function __micButton(name) { return micButton(name); }
 function micButton(name) {
@@ -1756,7 +1772,7 @@ function bindMics(form, update) {
     };
 
     const startRec = () => {
-      rec = new SR();
+      rec = getRec(SR);
       rec.lang = 'es-CO';
       rec.interimResults = true;
       rec.continuous = true;
@@ -1793,10 +1809,16 @@ function bindMics(form, update) {
       };
       // Chrome y Safari cortan solos tras un silencio: si el alumno no ha terminado, se reinicia
       rec.onend = () => {
+        recBusy = false;
         // Guardar lo de esta sesión antes de reiniciar o terminar
         if (interimText || sessionFinal) { finalText = join(finalText, interimText || sessionFinal); interimText = ''; sessionFinal = ''; }
-        if (on) { try { startRec(); } catch { stop(); } }
+        if (!on) return;
+        // En iPhone no se puede reabrir el micrófono sin que la persona toque: se termina y se guarda
+        if (IS_IOS) return stop(heard ? '✓ Texto agregado. Toque «Dictar» para seguir hablando.' : undefined);
+        try { recBusy = true; rec.start(); } catch { recBusy = false; stop(); }
       };
+      rec.onstart = () => { recBusy = true; };
+      recBusy = true;
       rec.start();
     };
 
@@ -1816,7 +1838,10 @@ function bindMics(form, update) {
       paint();
       tick = setInterval(() => { secs++; if (on) paint(); if (secs >= 180) stop(); }, 1000);
       armSilence();
-      try { startRec(); } catch { stop(''); toast('No se pudo iniciar el dictado en este navegador.', 'warning'); }
+      whenRecFree(() => {
+        if (!on) return;
+        try { startRec(); } catch { recBusy = false; stop(''); keyboardHint(); }
+      });
     });
     const leave = () => stop('');
     window.addEventListener('hashchange', leave, { once: true });
