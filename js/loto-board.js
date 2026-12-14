@@ -83,7 +83,7 @@ export function renderLotoBoard(courseId, done) {
         <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#fff" stroke="#0C1729" stroke-width="4"/><path d="M14 54 A30 30 0 1 1 66 54" fill="none" stroke="#E2E8F0" stroke-width="6"/><g class="lx-needle" style="transform-origin:40px 40px"><line x1="40" y1="40" x2="40" y2="12" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="40" cy="40" r="5" fill="#0C1729"/></svg>
         <b data-lx-psi>90 PSI</b>
       </div>
-      <button type="button" class="lx-valve" data-lx="valve" style="left:84%;top:66%" aria-label="Válvula de purga: mantenga presionado"><span class="lx-valve-handle"></span><small>Purga · mantener</small></button>
+      <button type="button" class="lx-valve" data-lx="valve" style="left:84%;top:66%" aria-label="Válvula de purga: mantenga presionado"><span class="lx-valve-handle"></span><small class="lx-v-short">Purga · mantener</small><small class="lx-v-long">Válvula de purga · mantenga presionado</small></button>
 
       <div class="lx-hint" data-lx-hint hidden></div>
       <div class="lx-flash" data-lx-flash hidden></div>
