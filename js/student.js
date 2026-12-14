@@ -1705,6 +1705,24 @@ function whenRecFree(fn) {
   setTimeout(wait, 60);
 }
 let activeDictation = null;
+// Une textos del dictado sin repetir: iPhone a veces envía la frase acumulada varias veces
+function mergeSpeech(acc, seg) {
+  const a = String(acc || '').trim();
+  const b = String(seg || '').trim();
+  if (!a) return b;
+  if (!b) return a;
+  const la = a.toLowerCase();
+  const lb = b.toLowerCase();
+  if (lb.startsWith(la)) return b; // la nueva versión ya incluye lo anterior
+  if (la.endsWith(lb) || la.includes(lb)) return a; // ya estaba
+  // traslape: el final de lo anterior coincide con el inicio de lo nuevo
+  const wa = a.split(/\s+/);
+  const wb = b.split(/\s+/);
+  for (let k = Math.min(wa.length, wb.length); k > 0; k--) {
+    if (wa.slice(-k).join(' ').toLowerCase() === wb.slice(0, k).join(' ').toLowerCase()) return [...wa, ...wb.slice(k)].join(' ');
+  }
+  return `${a} ${b}`;
+}
 export function __micButton(name) { return micButton(name); }
 function micButton(name) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1750,7 +1768,7 @@ function bindMics(form, update) {
       clearTimeout(noResTimer);
       try { rec && rec.stop(); } catch { /* noop */ }
       // Algunos celulares (iPhone) nunca marcan el resultado como «final»: se guarda lo último escuchado
-      if (interimText) { finalText = join(finalText, interimText); interimText = ''; }
+      if (interimText) { finalText = mergeSpeech(finalText, interimText); interimText = ''; }
       ta.value = capital(join(base, finalText));
       ta.dispatchEvent(new Event('input', { bubbles: true }));
       update();
@@ -1775,7 +1793,7 @@ function bindMics(form, update) {
       rec = getRec(SR);
       rec.lang = 'es-CO';
       rec.interimResults = true;
-      rec.continuous = true;
+      rec.continuous = !IS_IOS; // en iPhone el modo continuo repite frases
       let sessionFinal = '';
       rec.onresult = (e) => {
         heard = true;
@@ -1785,12 +1803,12 @@ function bindMics(form, update) {
         let interim = '';
         for (let i = 0; i < e.results.length; i++) {
           const r = e.results[i];
-          if (r.isFinal) fin = join(fin, r[0].transcript);
-          else interim = join(interim, r[0].transcript);
+          if (r.isFinal) fin = mergeSpeech(fin, r[0].transcript);
+          else interim = mergeSpeech(interim, r[0].transcript);
         }
         sessionFinal = fin;
-        interimText = join(fin, interim);
-        ta.value = capital(join(base, finalText, interimText));
+        interimText = mergeSpeech(fin, interim);
+        ta.value = capital(join(base, mergeSpeech(finalText, interimText)));
         ta.scrollTop = ta.scrollHeight;
         update();
         armSilence();
@@ -1811,7 +1829,7 @@ function bindMics(form, update) {
       rec.onend = () => {
         recBusy = false;
         // Guardar lo de esta sesión antes de reiniciar o terminar
-        if (interimText || sessionFinal) { finalText = join(finalText, interimText || sessionFinal); interimText = ''; sessionFinal = ''; }
+        if (interimText || sessionFinal) { finalText = mergeSpeech(finalText, interimText || sessionFinal); interimText = ''; sessionFinal = ''; }
         if (!on) return;
         // En iPhone no se puede reabrir el micrófono sin que la persona toque: se termina y se guarda
         if (IS_IOS) return stop(heard ? '✓ Texto agregado. Toque «Dictar» para seguir hablando.' : undefined);
