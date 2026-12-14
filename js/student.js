@@ -849,12 +849,12 @@ export async function renderDashboard() {
           <h1 class="iui-h1">Hola, ${esc((s.fullName || '').split(' ')[0])}</h1>
           <p class="iui-muted" style="margin:0;">${active.length ? `Tiene ${active.length} curso${active.length > 1 ? 's' : ''} activo${active.length > 1 ? 's' : ''}.` : 'Aún no tiene cursos activos.'}</p>
         </div>
-        <a class="iui-btn iui-btn-secondary" href="#store">Comprar más cursos</a>
+        <a class="iui-btn iui-btn-secondary" href="#todos">Comprar más cursos</a>
       </div>
       ${list === null ? `<div class="iui-alert iui-alert-warning">No pudimos consultar su avance en el servidor. Revise su conexión.</div>` : ''}
       ${active.length
         ? `<div class="sst-dash-grid">${active.map((x) => dashCard(byId[x.id], x)).join('')}</div>`
-        : `<div class="iui-empty">Cuando compre un curso aparecerá aquí.<br/><a href="#catalog" class="iui-btn iui-btn-primary" style="margin-top:1rem;">Explorar cursos</a></div>`}
+        : `<div class="iui-empty">Cuando compre un curso aparecerá aquí.<br/><a href="#todos" class="iui-btn iui-btn-primary" style="margin-top:1rem;">Explorar cursos</a></div>`}
 
       ${(() => {
         const passedSet = new Set(items.filter((x) => x.exam?.passed).map((x) => x.id));
