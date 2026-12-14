@@ -1044,12 +1044,15 @@ function pendMode(courseId, on) {
   return !!on;
 }
 function pendingBar(c, st, read, checked, stepId) {
-  if (!pendMode(c.id)) return '';
   const rows = pendingRows(c, st, read, checked);
   if (!rows.length) { pendMode(c.id, false); return ''; }
   const here = rows.find((r) => r.id === stepId);
   const order = stepsOf(c).map((x) => x.id);
   const pos = order.indexOf(stepId);
+  // También se muestra cuando vuelve a un paso incompleto y ya avanzó más adelante
+  const steps = stepsOf(c);
+  const ahead = steps.slice(pos + 1).some((x) => stepTouched(c, x, st));
+  if (!pendMode(c.id) && !(here && ahead)) return '';
   const next = rows.find((r) => order.indexOf(r.id) > pos && r.id !== stepId) || rows.find((r) => r.id !== stepId);
   const total = rows.length;
   return `
@@ -1062,10 +1065,21 @@ function pendingBar(c, st, read, checked, stepId) {
     </div>`;
 }
 
+function pendingMini(c, st, stepId) {
+  const html = pendingBar(c, st, new Set(st.modulesRead || []), new Set(st.checked || []), stepId);
+  if (!html) return '';
+  const rows = pendingRows(c, st, new Set(st.modulesRead || []), new Set(st.checked || []));
+  const here = rows.find((r) => r.id === stepId);
+  return `<div class="sst-pendmini ${here ? '' : 'is-ok'}">${here ? `Falta aquí: ${esc(here.miss.join(' · '))}` : '✓ Paso completo'} · <b>${rows.length}</b> pendiente${rows.length > 1 ? 's' : ''}</div>`;
+}
+
 export function refreshPendBar(c, st, stepId) {
   const bar = document.querySelector('.sst-pendbar');
   const html = pendingBar(c, st, new Set(st.modulesRead || []), new Set(st.checked || []), stepId);
   if (bar) bar.outerHTML = html || '';
+  const mini = document.querySelector('.sst-pendmini');
+  const m2 = pendingMini(c, st, stepId);
+  if (mini) mini.outerHTML = m2 || '';
 }
 
 // Tiempo de lectura ya acumulado por módulo (en este dispositivo)
@@ -1191,6 +1205,7 @@ export async function renderCourse(courseId, stepId) {
           ${current.id !== 'evaluacion' && !isAdmin() ? pendingBar(c, st, new Set(st.modulesRead || []), new Set(st.checked || []), current.id) : ''}
           ${stepHtml(c, current, st)}
           <div class="sst-step-nav">
+            ${current.id !== 'evaluacion' && !isAdmin() ? pendingMini(c, st, current.id) : ''}
             ${idx > 0 ? `<a class="iui-btn iui-btn-ghost" href="#course/${esc(courseId)}/${esc(steps[idx - 1].id)}">← Paso anterior</a>` : '<span></span>'}
             ${idx < steps.length - 1 ? `<a class="iui-btn iui-btn-primary" id="btn-next" href="#course/${esc(courseId)}/${esc(steps[idx + 1].id)}">Siguiente paso →</a>` : ''}
           </div>
@@ -1201,6 +1216,13 @@ export async function renderCourse(courseId, stepId) {
   document.getElementById('step-select').addEventListener('change', (e) => {
     window.location.hash = `#course/${courseId}/${e.target.value}`;
   });
+  // En modo repaso, el botón principal lleva al siguiente pendiente
+  const pendLink = root().querySelector('.sst-pendbar a');
+  const nextEl = document.getElementById('btn-next');
+  if (pendLink) {
+    if (nextEl) { nextEl.href = pendLink.getAttribute('href'); nextEl.textContent = pendLink.textContent.trim(); }
+    else root().querySelector('.sst-step-nav')?.insertAdjacentHTML('beforeend', `<a class="iui-btn iui-btn-primary" id="btn-next" href="${pendLink.getAttribute('href')}">${esc(pendLink.textContent.trim())}</a>`);
+  }
   bindStep(c, current, st);
   document.getElementById('step-panel').focus?.();
 }
