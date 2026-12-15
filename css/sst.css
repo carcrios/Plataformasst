@@ -5165,3 +5165,4 @@ html.sst-reduce-motion .sst-pano-spot { animation: none; }
   #catalog-cart-bar .sst-cartbar-actions .iui-btn-ghost { padding: .5rem .5rem; font-size: .8rem; }
   body.has-cart-bar { padding-bottom: 5.5rem; }
 }
+@media (max-width: 900px) { .sst-pendbar { display: none; } }
