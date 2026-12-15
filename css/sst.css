@@ -5191,3 +5191,32 @@ html.sst-reduce-motion .sst-pano-spot { animation: none; }
 [data-theme="dark"] .sst-review { background: #2A1A12; border-color: #7C2D12; }
 [data-theme="dark"] .sst-review li { background: #0F1D33; }
 .sst-option.is-pending { outline: 2px dashed var(--brand-signal, #FF5A1F); outline-offset: 2px; }
+
+/* Detector de gases: alarma continua, ventilación animada, misión y decisión */
+.sst-gas-stage.is-alarm { box-shadow: 0 0 0 4px #DC2626 inset; animation: gasAlarm .64s steps(2) infinite; }
+.sst-gas-stage.is-warn { box-shadow: 0 0 0 4px #F59E0B inset; }
+@keyframes gasAlarm { 50% { box-shadow: 0 0 0 4px #DC2626 inset, 0 0 0 2000px rgba(220, 38, 38, .12) inset; } }
+.sst-gas-stage.is-alarm .sst-gas-led { animation: gasLed .32s steps(2) infinite; }
+@keyframes gasLed { 50% { background: #fff; box-shadow: 0 0 14px #DC2626; } }
+.sst-gas-stage.is-alarm .sst-gas-device { animation: gasShake .32s linear infinite; }
+@keyframes gasShake { 25% { margin-left: -1px; } 75% { margin-left: 1px; } }
+.sst-gas-stage.is-venting [data-lel-clouds] { opacity: 0; transform: translateX(60px); transition: opacity 4s ease, transform 4s ease; }
+.sst-gas-stage.is-venting::after { content: '🌀'; position: absolute; top: 10px; right: 12px; font-size: 2rem; animation: gasFan .5s linear infinite; z-index: 3; }
+@keyframes gasFan { to { transform: rotate(360deg); } }
+.sst-gas-stage.is-boom { animation: gasBoom .9s ease-out; }
+@keyframes gasBoom { 0% { filter: brightness(3) saturate(2); transform: scale(1.02); } 100% { filter: none; transform: none; } }
+.sst-gas-mission { list-style: none; padding: 0; margin: .7rem 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; counter-reset: m; }
+.sst-gas-mission li { counter-increment: m; font-size: .8rem; font-weight: 700; color: #64748B; background: #F6F7F9; border-radius: 10px; padding: .45rem .5rem; display: flex; gap: .35rem; align-items: center; }
+.sst-gas-mission li::before { content: counter(m); flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #E2E8F0; color: #0C1729; font-size: .7rem; }
+.sst-gas-mission li.ok { color: #166534; background: #E7F7EE; }
+.sst-gas-mission li.ok::before { content: '✓'; background: #16a34a; color: #fff; }
+.sst-gas-decide { margin-top: .8rem; padding: .8rem .9rem; border-radius: 14px; background: #FFF7ED; border: 1px solid #FDBA9A; display: flex; flex-direction: column; gap: .5rem; }
+.sst-gas-decide .iui-btn { min-height: 44px; }
+.sst-gas-boom { margin-top: .7rem; padding: .9rem 1rem; border-radius: 14px; background: #7F1D1D; color: #fff; display: flex; flex-direction: column; gap: .4rem; }
+.sst-gas-boom strong { font-size: 1.05rem; }
+.sst-gas-boom .iui-btn { align-self: flex-start; }
+@media (max-width: 560px) { .sst-gas-mission { grid-template-columns: 1fr 1fr; } }
+[data-theme="dark"] .sst-gas-mission li { background: #0F1D33; }
+[data-theme="dark"] .sst-gas-decide { background: #2A1A12; border-color: #7C2D12; }
+html.sst-reduce-motion .sst-gas-stage.is-alarm, html.sst-reduce-motion .sst-gas-stage.is-alarm .sst-gas-device { animation: none; }
+.sst-gas-boom[hidden] { display: none; }
