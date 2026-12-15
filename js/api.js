@@ -84,6 +84,8 @@ const isAdminEmail = (email) => email === APP_CONFIG.adminAccount.email.toLowerC
 
 const PAGE_T0 = Date.now();
 
+const STATUS_CACHE = new Map();
+
 export const API = {
   getSession() {
     return readJSON(KEYS.SESSION, null);
@@ -141,6 +143,7 @@ export const API = {
   },
 
   async logout() {
+    STATUS_CACHE.clear();
     await callAppsScript('logout');
     localStorage.removeItem(KEYS.SESSION);
   },
@@ -201,7 +204,7 @@ export const API = {
   },
 
   // Estado completo del curso según el servidor (o progreso local en modo demo)
-  async courseStatus(courseId) {
+  async courseStatus(courseId, opts = {}) {
     if (!APP_CONFIG.APPS_SCRIPT_URL) {
       const s = this.getSession();
       const cur = s ? (this.getProgress(s.id)[courseId] || {}) : {};
@@ -213,8 +216,24 @@ export const API = {
         exam: { attemptsUsed: 0, maxAttempts: 3, passed: false }
       };
     }
+    // Caché en memoria: pasar de un módulo a otro es inmediato y el avance se refresca en segundo plano
+    const hit = STATUS_CACHE.get(courseId);
+    if (hit && !opts.fresh) {
+      if (Date.now() - hit.t > 60000 && !hit.loading) {
+        hit.loading = true;
+        callAppsScript('getProgress', { courseId }).then((r) => {
+          hit.loading = false;
+          if (r && r.ok) { Object.assign(hit.st, r); hit.t = Date.now(); }
+        }).catch(() => { hit.loading = false; });
+      }
+      return hit.st;
+    }
     const remote = await callAppsScript('getProgress', { courseId });
+    if (remote && remote.ok) STATUS_CACHE.set(courseId, { st: remote, t: Date.now() });
     return remote && remote.ok ? remote : null;
+  },
+  clearStatusCache(courseId) {
+    if (courseId) STATUS_CACHE.delete(courseId); else STATUS_CACHE.clear();
   },
 
   // Avance de todos los cursos del alumno (incluye los vencidos, para renovarlos)
@@ -280,7 +299,10 @@ export const API = {
       if (s) this.saveLocalProgress(s.id, courseId, data);
       return { ok: true };
     }
-    return callAppsScript('saveProgress', { courseId, data });
+    const res = await callAppsScript('saveProgress', { courseId, data });
+    const hit = STATUS_CACHE.get(courseId);
+    if (res && res.ok && hit) Object.assign(hit.st, data);
+    return res;
   },
 
   // ----- Verificación de práctica y examen (el servidor califica; en demo simula práctica) -----
@@ -292,7 +314,10 @@ export const API = {
       if (s) this.saveLocalProgress(s.id, courseId, { checked });
       return { ok: true, correct: true, feedback: 'Respuesta registrada en modo demostración.' };
     }
-    return requireServer('checkAnswer', { courseId, kind, index, choice });
+    const res = await requireServer('checkAnswer', { courseId, kind, index, choice });
+    const hit = STATUS_CACHE.get(courseId);
+    if (res && res.ok && hit) hit.st.checked = [...new Set([...(hit.st.checked || []), `${kind}:${index}`])];
+    return res;
   },
 
   // Talleres aplicados y proyecto final (en demo guarda localmente)
@@ -306,7 +331,13 @@ export const API = {
       if (s) this.saveLocalProgress(s.id, payload.courseId, { works });
       return { ok: true };
     }
-    return requireServer('saveWork', payload);
+    const res = await requireServer('saveWork', payload);
+    const hit = STATUS_CACHE.get(payload.courseId);
+    if (res && res.ok && hit) {
+      const key = payload.kind === 'project' ? 'project' : `workshop:${payload.index}`;
+      hit.st.works = { ...(hit.st.works || {}), [key]: { answers: payload.answers, rubric: payload.rubric || [], savedAt: new Date().toISOString() } };
+    }
+    return res;
   },
 
   async getExamOrder(courseId) {
@@ -314,6 +345,7 @@ export const API = {
   },
 
   async submitExam(courseId, answers) {
+    STATUS_CACHE.delete(courseId);
     return requireServer('submitExam', { courseId, answers });
   },
 
