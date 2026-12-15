@@ -983,6 +983,17 @@ function stepDone(c, step, st) {
   return !!st.visited?.[step.id];
 }
 
+// Talleres obligatorios para avanzar: no se puede pasar del módulo sin entregar su taller
+function workshopDone(c, step, st) {
+  if (step.module === undefined || !c.workshops?.[step.module]) return true;
+  return !!st.works?.['workshop:' + step.module];
+}
+function firstLockedIdx(c, steps, st) {
+  if (isAdmin()) return steps.length;
+  const i = steps.findIndex((s) => !workshopDone(c, s, st));
+  return i < 0 ? steps.length : i;
+}
+
 const LOCAL_VISITED = 'sst_visited_v1';
 function visitedMap(courseId) {
   try {
@@ -1167,7 +1178,15 @@ export async function renderCourse(courseId, stepId) {
   let current = steps.find((s) => s.id === stepId);
   let resumed = false;
   if (!current) { current = resumeStep(c, steps, st); resumed = true; }
+  // No se puede saltar más allá de un módulo con el taller sin entregar
+  const lockAt = firstLockedIdx(c, steps, st);
+  if (steps.indexOf(current) > lockAt) {
+    current = steps[lockAt];
+    toast(`Primero entregue el taller de «${cleanTitle(current.title)}» para seguir avanzando.`, 'warning');
+    history.replaceState(null, '', `#course/${courseId}/${current.id}`);
+  }
   const idx = steps.indexOf(current);
+  const nextLocked = idx >= lockAt;
   if (current.id === 'caso' || current.id === 'cierre' || current.id === 'permiso') markVisited(courseId, current.id);
   st.visited = { ...st.visited, ...visitedMap(courseId) };
   saveLastStep(courseId, current.id);
@@ -1191,12 +1210,12 @@ export async function renderCourse(courseId, stepId) {
         <nav class="sst-steps-nav" aria-label="Pasos del curso">
           <label class="sst-steps-select-label" for="step-select">Paso ${idx + 1} de ${steps.length}${current.module !== undefined ? ` · Módulo ${current.module + 1} de ${c.modules.length}` : ''}</label>
           <select id="step-select" class="iui-select sst-steps-select">
-            ${steps.map((s, i) => `<option value="${esc(s.id)}" ${s === current ? 'selected' : ''}>${i + 1}. ${esc(s.title)}${stepDone(c, s, st) ? ' ✓' : ''}</option>`).join('')}
+            ${steps.map((s, i) => `<option value="${esc(s.id)}" ${s === current ? 'selected' : ''} ${i > lockAt ? 'disabled' : ''}>${i > lockAt ? '🔒 ' : ''}${i + 1}. ${esc(s.title)}${stepDone(c, s, st) ? ' ✓' : ''}</option>`).join('')}
           </select>
           <ol class="sst-steps-list">
             ${steps.map((s, i) => `
-              <li><a href="#course/${esc(courseId)}/${esc(s.id)}" class="${s === current ? 'current' : ''} ${stepDone(c, s, st) ? 'done' : ''}" ${s === current ? 'aria-current="step"' : ''}>
-                <span class="sst-step-dot" aria-hidden="true">${stepDone(c, s, st) ? '✓' : i + 1}</span><span>${esc(s.title)}</span></a></li>`).join('')}
+              <li>${i > lockAt ? `<span class="sst-step-locked" aria-disabled="true"><span class="sst-step-dot" aria-hidden="true">🔒</span><span>${esc(s.title)}</span></span>` : `<a href="#course/${esc(courseId)}/${esc(s.id)}" class="${s === current ? 'current' : ''} ${stepDone(c, s, st) ? 'done' : ''}" ${s === current ? 'aria-current="step"' : ''}>
+                <span class="sst-step-dot" aria-hidden="true">${stepDone(c, s, st) ? '✓' : i + 1}</span><span>${esc(s.title)}</span></a>`}</li>`).join('')}
           </ol>
         </nav>
 
@@ -1207,7 +1226,9 @@ export async function renderCourse(courseId, stepId) {
           <div class="sst-step-nav">
             ${current.id !== 'evaluacion' && !isAdmin() ? pendingMini(c, st, current.id) : ''}
             ${idx > 0 ? `<a class="iui-btn iui-btn-ghost" href="#course/${esc(courseId)}/${esc(steps[idx - 1].id)}">← Anterior</a>` : '<span></span>'}
-            ${idx < steps.length - 1 ? `<a class="iui-btn iui-btn-primary" id="btn-next" href="#course/${esc(courseId)}/${esc(steps[idx + 1].id)}">Siguiente →</a>` : ''}
+            ${idx < steps.length - 1 ? (nextLocked
+              ? `<button type="button" class="iui-btn iui-btn-primary is-locked" id="btn-locked" aria-describedby="lock-why">🔒 Siguiente</button><span id="lock-why" class="sst-lock-why">Entregue el taller para continuar</span>`
+              : `<a class="iui-btn iui-btn-primary" id="btn-next" href="#course/${esc(courseId)}/${esc(steps[idx + 1].id)}">Siguiente →</a>`) : ''}
           </div>
         </div>
       </div>
@@ -1219,7 +1240,7 @@ export async function renderCourse(courseId, stepId) {
   // En modo repaso, el botón principal lleva al siguiente pendiente
   const pendLink = root().querySelector('.sst-pendbar a');
   const nextEl = document.getElementById('btn-next');
-  if (pendLink) {
+  if (pendLink && !document.getElementById('btn-locked')) {
     if (nextEl) { nextEl.href = pendLink.getAttribute('href'); nextEl.textContent = 'Siguiente →'; }
     else root().querySelector('.sst-step-nav')?.insertAdjacentHTML('beforeend', `<a class="iui-btn iui-btn-primary" id="btn-next" href="${pendLink.getAttribute('href')}">Siguiente →</a>`);
   }
@@ -1394,6 +1415,11 @@ function stepHtml(c, step, st) {
 }
 
 function bindStep(c, step, st) {
+  document.getElementById('btn-locked')?.addEventListener('click', () => {
+    const form = document.querySelector('form.sst-work');
+    form?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast('Para seguir, responda y entregue el taller de este módulo.', 'warning');
+  });
   document.querySelector('[data-pend-start]')?.addEventListener('click', () => pendMode(c.id, true));
   bindInteractiveVisuals(document.getElementById('step-panel'));
   const permitHost = document.getElementById('course-permit-host');

@@ -5172,3 +5172,9 @@ html.sst-reduce-motion .sst-pano-spot { animation: none; }
 /* Tablas anchas (panel de administración): se desplazan dentro de su caja en el celular */
 .iui-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
 .iui-table-wrap > .iui-table { min-width: 560px; }
+
+/* Avance bloqueado hasta entregar el taller */
+#btn-locked.is-locked { opacity: .55; filter: grayscale(.4); cursor: not-allowed; }
+.sst-lock-why { font-size: .8rem; font-weight: 700; color: #9A3412; align-self: center; }
+.sst-step-locked { display: flex; gap: .55rem; align-items: center; padding: .45rem .6rem; color: #94A3B8; cursor: not-allowed; }
+@media (max-width: 900px) { .sst-step-nav .sst-lock-why { flex-basis: 100%; text-align: center; order: -1; } }
