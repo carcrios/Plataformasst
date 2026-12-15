@@ -3129,9 +3129,38 @@ function retosFor(course, start, n) {
   const out = [];
   for (let k = 0; k < Math.min(n, all.length); k++) {
     const r = all[(start + k) % all.length];
-    out.push({ q: `${r.situation} → ${r.decision}`, safe: r.safe, ans: r.safe, why: r.why });
+    out.push({ situation: r.situation, decision: r.decision, q: `${r.situation} → ${r.decision}`, safe: r.safe, why: r.why });
   }
   return out;
+}
+
+// Reto "¿Seguro o inseguro?": se muestra la situación y, aparte, lo que decidió el trabajador.
+// La persona juzga la decisión, ve la explicación y avanza cuando quiera.
+function gameHtml(course, cards, title, sub) {
+  return `
+    <section class="sst-iv-card sst-game-card" data-minigame data-course="${esc(course.id)}">
+      <div class="sst-iv-head">
+        <div>
+          <span class="sst-iv-badge" style="--iv-dark:#4c1d95;--iv-soft:#ede9fe;">Reto · ¿Decisión segura?</span>
+          <h3 class="sst-iv-title">${esc(title)}</h3>
+          <p class="sst-iv-sub">${esc(sub)}</p>
+        </div>
+        <span class="sst-iv-counter" data-game-score>0 / ${cards.length} aciertos</span>
+      </div>
+      <div class="sst-game-stage" data-game-stage>
+        <span class="sst-game-n" data-game-n>Situación 1 de ${cards.length}</span>
+        <div class="sst-game-situ" data-game-situ-box><span>📍 La situación</span><p data-game-situ></p></div>
+        <div class="sst-game-dec" data-game-dec-box><span>👷 Lo que decidió el trabajador</span><p data-game-dec></p></div>
+        <p class="sst-game-ask" data-game-ask>¿Esa decisión es segura?</p>
+        <div class="sst-game-actions">
+          <button type="button" class="sst-game-btn safe" data-game-ans="true">✓ Sí, es segura</button>
+          <button type="button" class="sst-game-btn unsafe" data-game-ans="false">⚠ No, es insegura</button>
+        </div>
+        <div class="sst-game-fb" data-game-fb aria-live="polite" hidden></div>
+        <button type="button" class="iui-btn iui-btn-primary iui-btn-sm sst-game-next" data-game-next hidden>Siguiente situación →</button>
+      </div>
+      <script type="application/json" data-game-data>${JSON.stringify(cards).replace(/</g, '\\u003c')}</script>
+    </section>`;
 }
 
 export function renderMiniGame(course) {
@@ -3155,28 +3184,7 @@ export function renderMiniGame(course) {
     }
   ];
 
-  return `
-    <section class="sst-iv-card sst-game-card" data-minigame data-course="${esc(course.id)}">
-      <div class="sst-iv-head">
-        <div>
-          <span class="sst-iv-badge" style="--iv-dark:#4c1d95;--iv-soft:#ede9fe;">Mini-juego rápido · 30 s</span>
-          <h3 class="sst-iv-title">Reto: ¿Seguro o Inseguro?</h3>
-          <p class="sst-iv-sub">Toca tu respuesta en cada situación de planta para ganar la medalla del reto.</p>
-        </div>
-        <span class="sst-iv-counter" data-game-score>0 / ${cards.length} aciertos</span>
-      </div>
-
-      <div class="sst-game-stage" data-game-stage>
-        <p class="sst-game-q" data-game-q>${esc(cards[0].q)}</p>
-        <div class="sst-game-actions">
-          <button type="button" class="sst-game-btn safe" data-game-ans="true"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Es SEGURO</button>
-          <button type="button" class="sst-game-btn unsafe" data-game-ans="false"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Es INSEGURO</button>
-        </div>
-        <div class="sst-game-fb" data-game-fb aria-live="polite"></div>
-      </div>
-
-      <script type="application/json" data-game-data>${JSON.stringify(cards).replace(/</g, '\\u003c')}</script>
-    </section>`;
+  return gameHtml(course, cards, 'Reto: ¿la decisión es segura?', 'Lea la situación y lo que decidió el trabajador. Luego diga si esa decisión es segura.');
 }
 
 export function bindMiniGames(scope) {
@@ -3190,49 +3198,64 @@ export function bindMiniGames(scope) {
     try { cards = JSON.parse(dataEl.textContent || '[]'); } catch { return; }
     if (!cards.length) return;
 
-    const qEl = card.querySelector('[data-game-q]');
-    const fbEl = card.querySelector('[data-game-fb]');
-    const scoreEl = card.querySelector('[data-game-score]');
-    const btns = card.querySelectorAll('[data-game-ans]');
-
+    const $ = (q) => card.querySelector(q);
+    const situ = $('[data-game-situ]'); const situBox = $('[data-game-situ-box]');
+    const dec = $('[data-game-dec]'); const decBox = $('[data-game-dec-box]');
+    const nEl = $('[data-game-n]'); const fbEl = $('[data-game-fb]'); const nextBtn = $('[data-game-next]');
+    const askEl = $('[data-game-ask]'); const scoreEl = $('[data-game-score]');
+    const btns = [...card.querySelectorAll('[data-game-ans]')];
     let idx = 0;
     let score = 0;
-    let locked = false;
+    let answered = false;
 
-    btns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (locked || idx >= cards.length) return;
-        locked = true;
-        const pick = btn.dataset.gameAns === 'true';
-        const cur = cards[idx];
-        const ok = pick === cur.safe;
-        if (ok) score++;
-        idx++;
+    const show = () => {
+      const cur = cards[idx];
+      const hasSplit = cur.situation && cur.decision;
+      situBox.hidden = !hasSplit && !cur.q;
+      situ.textContent = hasSplit ? cur.situation : (cur.q || '');
+      decBox.hidden = !hasSplit;
+      dec.textContent = hasSplit ? cur.decision : '';
+      askEl.textContent = hasSplit ? '¿Esa decisión es segura?' : '¿Esto es seguro?';
+      nEl.textContent = `Situación ${idx + 1} de ${cards.length}`;
+      fbEl.hidden = true; fbEl.innerHTML = '';
+      nextBtn.hidden = true;
+      answered = false;
+      btns.forEach((b) => { b.disabled = false; b.classList.remove('is-picked', 'is-right', 'is-wrong'); });
+    };
 
-        if (scoreEl) scoreEl.textContent = `${score} / ${cards.length} aciertos`;
-        if (fbEl) {
-          fbEl.className = `sst-game-fb ${ok ? 'ok' : 'bad'}`;
-          fbEl.innerHTML = `<strong>${ok ? '✓ ¡Bien hecho!' : '✕ Cuidado:'}</strong> ${esc(cur.why)}`;
-        }
+    btns.forEach((btn) => btn.addEventListener('click', () => {
+      if (answered) return;
+      answered = true;
+      const cur = cards[idx];
+      const pick = btn.dataset.gameAns === 'true';
+      const ok = pick === !!cur.safe;
+      if (ok) score++;
+      btns.forEach((b) => { b.disabled = true; if ((b.dataset.gameAns === 'true') === !!cur.safe) b.classList.add('is-right'); });
+      btn.classList.add('is-picked', ok ? 'is-right' : 'is-wrong');
+      if (scoreEl) scoreEl.textContent = `${score} / ${cards.length} aciertos`;
+      const verdict = cur.safe ? 'la decisión es SEGURA' : 'la decisión es INSEGURA';
+      fbEl.className = `sst-game-fb ${ok ? 'ok' : 'bad'}`;
+      fbEl.innerHTML = `<strong>${ok ? '✓ Correcto' : '✕ No'}: ${verdict}.</strong> ${esc(String(cur.why || '').replace(/^(Decisi[oó]n (correcta|insegura|segura)|Correcto|Inseguro|Cuidado)[:.]\s*/i, ''))}`;
+      fbEl.hidden = false;
+      const last = idx >= cards.length - 1;
+      nextBtn.textContent = last ? 'Ver resultado →' : 'Siguiente situación →';
+      nextBtn.hidden = false;
+    }));
 
-        if (idx < cards.length) {
-          const nextIdx = idx;
-          setTimeout(() => {
-            if (qEl && cards[nextIdx]) qEl.textContent = cards[nextIdx].q;
-            locked = false;
-          }, 850);
-        } else {
-          btns.forEach((b) => (b.disabled = true));
-          if (scoreEl) {
-            scoreEl.textContent = `🏆 ${score} / ${cards.length} completado`;
-            scoreEl.classList.add('done');
-          }
-          setTimeout(() => {
-            if (qEl) qEl.innerHTML = `<strong>🏆 ¡Reto completado!</strong> Lograste ${score} de ${cards.length} aciertos.`;
-          }, 900);
-        }
+    nextBtn.addEventListener('click', () => {
+      if (idx < cards.length - 1) { idx++; show(); return; }
+      card.querySelector('[data-game-stage]').innerHTML = `<div class="sst-game-end"><strong>🏆 Reto completado</strong><span>Acertó ${score} de ${cards.length}.</span>${score < cards.length ? '<button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" data-game-retry>Repetir el reto</button>' : ''}</div>`;
+      if (scoreEl) { scoreEl.textContent = `🏆 ${score} / ${cards.length} completado`; scoreEl.classList.add('done'); }
+      card.querySelector('[data-game-retry]')?.addEventListener('click', () => {
+        const fresh = document.createElement('div');
+        fresh.innerHTML = gameHtml({ id: card.dataset.course }, cards, card.querySelector('.sst-iv-title').textContent, card.querySelector('.sst-iv-sub').textContent);
+        const el = fresh.firstElementChild;
+        card.replaceWith(el);
+        bindMiniGames(el.parentElement);
       });
     });
+
+    show();
   });
 }
 
@@ -3299,7 +3322,7 @@ export function renderModuleActivity(course, modIndex) {
       }
     ];
     const real = retosFor(course, modIndex * 2, 3);
-    return renderCustomMiniGame(course, real.length >= 3 ? real : cards, `Reto del Módulo ${modIndex + 1}: ¿Seguro o Inseguro?`);
+    return renderCustomMiniGame(course, real.length >= 3 ? real : cards, `Reto del módulo ${modIndex + 1}: ¿la decisión es segura?`);
   }
   if (slot === 2) return renderModuleFlashcards(course, modIndex);
   if (slot === 3) return renderFillBlankGame(course, modIndex);
@@ -3487,28 +3510,7 @@ function cleanModTitle(t) {
 }
 
 function renderCustomMiniGame(course, cards, title) {
-  return `
-    <section class="sst-iv-card sst-game-card" data-minigame data-course="${esc(course.id)}">
-      <div class="sst-iv-head">
-        <div>
-          <span class="sst-iv-badge" style="--iv-dark:#4c1d95;--iv-soft:#ede9fe;">Mini-juego rápido · 30 s</span>
-          <h3 class="sst-iv-title">${esc(title)}</h3>
-          <p class="sst-iv-sub">Toca tu respuesta en cada situación para ganar la medalla del módulo.</p>
-        </div>
-        <span class="sst-iv-counter" data-game-score>0 / ${cards.length} aciertos</span>
-      </div>
-
-      <div class="sst-game-stage" data-game-stage>
-        <p class="sst-game-q" data-game-q>${esc(cards[0].q)}</p>
-        <div class="sst-game-actions">
-          <button type="button" class="sst-game-btn safe" data-game-ans="true"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Es SEGURO</button>
-          <button type="button" class="sst-game-btn unsafe" data-game-ans="false"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Es INSEGURO</button>
-        </div>
-        <div class="sst-game-fb" data-game-fb aria-live="polite"></div>
-      </div>
-
-      <script type="application/json" data-game-data>${JSON.stringify(cards).replace(/</g, '\\u003c')}</script>
-    </section>`;
+  return gameHtml(course, cards, title, 'Lea la situación y lo que decidió el trabajador. Luego diga si esa decisión es segura.');
 }
 
 export function bindFlashcards(scope) {

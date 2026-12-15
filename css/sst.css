@@ -5220,3 +5220,25 @@ html.sst-reduce-motion .sst-pano-spot { animation: none; }
 [data-theme="dark"] .sst-gas-decide { background: #2A1A12; border-color: #7C2D12; }
 html.sst-reduce-motion .sst-gas-stage.is-alarm, html.sst-reduce-motion .sst-gas-stage.is-alarm .sst-gas-device { animation: none; }
 .sst-gas-boom[hidden] { display: none; }
+
+/* Reto ¿decisión segura? */
+.sst-game-n { display: inline-block; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #6D28D9; margin-bottom: .5rem; }
+.sst-game-situ, .sst-game-dec { border-radius: 14px; padding: .75rem .9rem; margin-bottom: .55rem; }
+.sst-game-situ { background: #F1F5F9; }
+.sst-game-dec { background: #EDE9FE; border-left: 4px solid #7C3AED; }
+.sst-game-situ span, .sst-game-dec span { display: block; font-size: .75rem; font-weight: 800; color: #475569; margin-bottom: .25rem; }
+.sst-game-situ p, .sst-game-dec p { margin: 0; font-size: 1rem; line-height: 1.5; color: #0C1729; }
+.sst-game-dec p { font-weight: 700; }
+.sst-game-ask { font-family: var(--brand-font-display); font-weight: 800; font-size: 1.1rem; margin: .7rem 0 .5rem; }
+.sst-game-btn.is-right { outline: 3px solid #16a34a; outline-offset: 2px; }
+.sst-game-btn.is-wrong { outline: 3px solid #DC2626; outline-offset: 2px; opacity: .8; }
+.sst-game-btn:disabled:not(.is-right):not(.is-picked) { opacity: .45; }
+.sst-game-next { margin-top: .7rem; min-height: 44px; }
+.sst-game-fb[hidden], .sst-game-next[hidden], .sst-game-situ[hidden], .sst-game-dec[hidden] { display: none; }
+.sst-game-end { display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; padding: .6rem 0; }
+.sst-game-end strong { font-family: var(--brand-font-display); font-size: 1.3rem; }
+[data-theme="dark"] .sst-game-situ { background: #0F1D33; }
+[data-theme="dark"] .sst-game-dec { background: #1E1B4B; }
+[data-theme="dark"] .sst-game-situ p, [data-theme="dark"] .sst-game-dec p { color: #fff; }
+.sst-wc.bad, [data-for].bad { color: #B91C1C !important; font-weight: 700; }
+textarea.is-invalid { border-color: #DC2626 !important; box-shadow: 0 0 0 3px rgba(220, 38, 38, .15); }
