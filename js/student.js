@@ -10,6 +10,7 @@ import { procedureFor, bindProcedures } from './procedures.js';
 import { renderPano, bindPano } from './pano.js';
 import { lockoutGalleryFor } from './lockout-devices.js';
 import { figuresFor } from './figures.js';
+import { textQualityError } from './text-quality.js';
 const NO_PANO = /convivencia|copasst|comite|alimentos|bpm/;
 import { renderCourseScene, renderModuleVisual, renderModuleVideo, renderModuleActivity, renderProblemSolution, renderMatchGame, renderInspectorGame, renderMiniGame, renderCourseSimulator, renderMasterySummary, bindInteractiveVisuals, coursePhoto } from './interactive-visuals.js';
 import { renderPermitsGuide } from './permits-guide.js';
@@ -1947,8 +1948,11 @@ function bindWork(c, step) {
         const n = countWords(ta.value);
         const min = Number(ta.dataset.min);
         const el = form.querySelector(`[data-for="${ta.name}"]`);
-        el.textContent = `${n} de ${min} palabras mínimas`;
-        el.classList.toggle('ok', n >= min);
+        const q = n >= min ? textQualityError(ta.value) : '';
+        el.textContent = q ? `⚠ ${q}` : `${n} de ${min} palabras mínimas`;
+        el.classList.toggle('ok', n >= min && !q);
+        el.classList.toggle('bad', !!q);
+        ta.classList.toggle('is-invalid', !!q);
       });
     update();
     form.addEventListener('input', update);
@@ -1961,6 +1965,19 @@ function bindWork(c, step) {
       if (short) {
         short.focus();
         return toast('Hay campos con menos palabras de las requeridas.', 'warning');
+      }
+      const tas = [...form.querySelectorAll('textarea')];
+      const junk = tas.find((t) => textQualityError(t.value));
+      if (junk) {
+        junk.focus();
+        return toast(textQualityError(junk.value), 'warning');
+      }
+      // La misma respuesta pegada en varios campos no vale
+      const norm = (t) => t.value.trim().toLowerCase().replace(/\s+/g, ' ');
+      const dup = tas.find((t, i) => norm(t).length > 15 && tas.some((o, k) => k < i && norm(o) === norm(t)));
+      if (dup) {
+        dup.focus();
+        return toast('Esta respuesta es igual a otra del mismo taller. Responda cada pregunta por separado.', 'warning');
       }
       const rubric = [...form.querySelectorAll('.sst-rubric input')].map((x) => x.checked);
       const btn = form.querySelector('button[type=submit]');

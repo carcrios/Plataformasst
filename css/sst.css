@@ -5240,3 +5240,5 @@ html.sst-reduce-motion .sst-gas-stage.is-alarm, html.sst-reduce-motion .sst-gas-
 [data-theme="dark"] .sst-game-situ { background: #0F1D33; }
 [data-theme="dark"] .sst-game-dec { background: #1E1B4B; }
 [data-theme="dark"] .sst-game-situ p, [data-theme="dark"] .sst-game-dec p { color: #fff; }
+.sst-wc.bad, [data-for].bad { color: #B91C1C !important; font-weight: 700; }
+textarea.is-invalid { border-color: #DC2626 !important; box-shadow: 0 0 0 3px rgba(220, 38, 38, .15); }
