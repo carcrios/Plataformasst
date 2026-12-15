@@ -1137,6 +1137,7 @@ function resumeStep(c, steps, st) {
 }
 
 let readTimer = null;
+let lastStepKey = '';
 
 export async function renderCourse(courseId, stepId) {
   clearInterval(readTimer);
@@ -1205,8 +1206,8 @@ export async function renderCourse(courseId, stepId) {
           ${stepHtml(c, current, st)}
           <div class="sst-step-nav">
             ${current.id !== 'evaluacion' && !isAdmin() ? pendingMini(c, st, current.id) : ''}
-            ${idx > 0 ? `<a class="iui-btn iui-btn-ghost" href="#course/${esc(courseId)}/${esc(steps[idx - 1].id)}">← Paso anterior</a>` : '<span></span>'}
-            ${idx < steps.length - 1 ? `<a class="iui-btn iui-btn-primary" id="btn-next" href="#course/${esc(courseId)}/${esc(steps[idx + 1].id)}">Siguiente paso →</a>` : ''}
+            ${idx > 0 ? `<a class="iui-btn iui-btn-ghost" href="#course/${esc(courseId)}/${esc(steps[idx - 1].id)}">← Anterior</a>` : '<span></span>'}
+            ${idx < steps.length - 1 ? `<a class="iui-btn iui-btn-primary" id="btn-next" href="#course/${esc(courseId)}/${esc(steps[idx + 1].id)}">Siguiente →</a>` : ''}
           </div>
         </div>
       </div>
@@ -1219,11 +1220,14 @@ export async function renderCourse(courseId, stepId) {
   const pendLink = root().querySelector('.sst-pendbar a');
   const nextEl = document.getElementById('btn-next');
   if (pendLink) {
-    if (nextEl) { nextEl.href = pendLink.getAttribute('href'); nextEl.textContent = pendLink.textContent.trim(); }
-    else root().querySelector('.sst-step-nav')?.insertAdjacentHTML('beforeend', `<a class="iui-btn iui-btn-primary" id="btn-next" href="${pendLink.getAttribute('href')}">${esc(pendLink.textContent.trim())}</a>`);
+    if (nextEl) { nextEl.href = pendLink.getAttribute('href'); nextEl.textContent = 'Siguiente →'; }
+    else root().querySelector('.sst-step-nav')?.insertAdjacentHTML('beforeend', `<a class="iui-btn iui-btn-primary" id="btn-next" href="${pendLink.getAttribute('href')}">Siguiente →</a>`);
   }
   bindStep(c, current, st);
-  document.getElementById('step-panel').focus?.();
+  const stepKey = `${courseId}/${current.id}`;
+  if (lastStepKey !== stepKey) window.scrollTo({ top: 0, behavior: 'instant' });
+  lastStepKey = stepKey;
+  document.getElementById('step-panel').focus?.({ preventScroll: true });
 }
 
 function stepHtml(c, step, st) {
@@ -1428,7 +1432,7 @@ function bindStep(c, step, st) {
       warned = true;
       readBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
       readBtn.classList.add('sst-attn');
-      toast('Aún no ha marcado este módulo como leído: sin eso no se habilita la evaluación. Toque «Siguiente paso» otra vez si quiere seguir igual.', 'warning');
+      toast('Aún no ha marcado este módulo como leído: sin eso no se habilita la evaluación. Toque «Siguiente» otra vez si quiere seguir igual.', 'warning');
     });
   }
   if (readBtn) {
