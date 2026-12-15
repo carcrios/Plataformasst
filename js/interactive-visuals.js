@@ -1195,20 +1195,19 @@ export function renderCourseSimulator(courseId) {
           </div>
 
           <div class="sst-gas-bottom">
-            <div class="sst-gas-zones" data-lel-zones></div>
-            <div class="sst-gas-quick">
-              <span class="iui-xs iui-muted">Mover rápido:</span>
-              <button type="button" class="sst-gas-qbtn" data-lel-jump="0">Zona alta</button>
-              <button type="button" class="sst-gas-qbtn" data-lel-jump="1">Zona media</button>
-              <button type="button" class="sst-gas-qbtn" data-lel-jump="2">Zona baja</button>
+            <span class="sst-gas-ztitle">Toque una zona para medir (o arrastre el detector):</span>
+            <div class="sst-gas-zones" data-lel-zones>
+              <button type="button" class="sst-gas-zbtn" data-lel-jump="0">Zona alta</button>
+              <button type="button" class="sst-gas-zbtn" data-lel-jump="1">Zona media</button>
+              <button type="button" class="sst-gas-zbtn" data-lel-jump="2">Zona baja</button>
             </div>
           </div>
 
           <ol class="sst-gas-mission" data-lel-mission>
-            <li data-m="medir">Mida las 3 zonas</li>
-            <li data-m="ventilar">Ventile si hay gas</li>
-            <li data-m="remedir">Vuelva a medir las 3</li>
-            <li data-m="decidir">Decida si autoriza</li>
+            <li data-m="medir">Medir</li>
+            <li data-m="ventilar">Ventilar</li>
+            <li data-m="remedir">Re-medir</li>
+            <li data-m="decidir">Decidir</li>
           </ol>
           <div class="sst-sim-meter ok" data-lel-meter aria-live="polite">
             <div class="sst-gas-meter-top">
@@ -1903,10 +1902,15 @@ export function bindSimulators(scope) {
     const renderZones = () => {
       const sc = SCENARIOS[currentEnv];
       if (!zonesEl) return;
-      zonesEl.innerHTML = sc.spots.map((s) => {
-        const ok = visited.has(s.id);
-        return `<span class="sst-gas-zpill ${ok ? 'done' : ''}">${ok ? '✓' : '○'} ${esc(s.label)}</span>`;
-      }).join('');
+      const names = ['Alta', 'Media', 'Baja'];
+      zonesEl.querySelectorAll('[data-lel-jump]').forEach((b, i) => {
+        const sp = sc.spots[i];
+        if (!sp) { b.hidden = true; return; }
+        b.hidden = false;
+        const ok = ventilated ? revisited.has(sp.id) : visited.has(sp.id);
+        b.classList.toggle('done', ok);
+        b.innerHTML = `<b>${ok ? '✓' : '○'} ${names[i] || ''}</b><small>${esc(String(sp.label).replace(/\s*\(.*\)\s*/, ''))}</small>`;
+      });
     };
 
     const computeReading = () => {

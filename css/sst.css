@@ -5251,3 +5251,26 @@ textarea.is-invalid { border-color: #DC2626 !important; box-shadow: 0 0 0 3px rg
 .sst-autoread-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #FF8A3D, #FF5A1F); border-radius: 999px; transition: width .9s linear; }
 [data-theme="dark"] .sst-autoread { background: #0F1D33; border-color: #1E2D47; }
 [data-theme="dark"] .sst-autoread span { color: #fff; }
+
+/* Detector de gases compacto */
+.sst-gas-ztitle { display: block; font-size: .78rem; font-weight: 700; color: #475569; margin: .6rem 0 .35rem; }
+.sst-gas-zones { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+.sst-gas-zbtn { display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 52px; padding: .35rem .3rem; border-radius: 12px; border: 2px solid #CBD5E1; background: #fff; cursor: pointer; font: inherit; line-height: 1.15; }
+.sst-gas-zbtn b { font-size: .9rem; color: #0C1729; }
+.sst-gas-zbtn small { font-size: .66rem; color: #64748B; text-align: center; }
+.sst-gas-zbtn.done { border-color: #16a34a; background: #E7F7EE; }
+.sst-gas-zbtn.done b { color: #166534; }
+.sst-gas-mission { grid-template-columns: repeat(4, 1fr) !important; gap: .25rem !important; margin: .55rem 0 !important; }
+.sst-gas-mission li { font-size: .72rem !important; padding: .35rem .3rem !important; justify-content: center; }
+.sst-gas-mission li::before { width: 17px !important; height: 17px !important; font-size: .62rem !important; }
+@media (max-width: 560px) {
+  [data-sim="lel"] .sst-sim-meter { padding: .6rem .75rem; }
+  [data-sim="lel"] .sst-sim-meter strong, [data-sim="lel"] [data-lel-reading] { font-size: 1.15rem; }
+  [data-sim="lel"] .sst-sim-status { font-size: .85rem; }
+  .sst-gas-decide { padding: .6rem .7rem; }
+  .sst-gas-decide .sst-gas-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+  .sst-gas-decide .iui-btn { font-size: .82rem; padding: .5rem .4rem; }
+}
+[data-theme="dark"] .sst-gas-zbtn { background: #0F1D33; border-color: #1E2D47; }
+[data-theme="dark"] .sst-gas-zbtn b { color: #fff; }
+.sst-gas-mission li { white-space: nowrap; } .sst-gas-bottom { margin-bottom: 0 !important; padding-bottom: 0 !important; }
