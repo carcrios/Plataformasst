@@ -133,7 +133,7 @@ export async function renderStore() {
 
   root().innerHTML = `
     <section style="max-width:820px; margin:0 auto;">
-      <a href="#catalog" class="iui-small">← Seguir explorando cursos y paquetes</a>
+      <a href="#todos" class="iui-small">← Seguir explorando cursos y paquetes</a>
       <h1 class="iui-h1" style="margin-top:0.5rem;">Tu carrito de compras</h1>
       <p class="iui-muted">Revisa los cursos seleccionados antes de continuar al pago seguro con Wompi (PSE, Nequi o Tarjeta).</p>
       ${cat.storeReady ? '' : `<div class="iui-alert iui-alert-warning">Los pagos en línea se habilitan cuando el administrador termine la configuración de Wompi.</div>`}
@@ -142,7 +142,7 @@ export async function renderStore() {
         <div class="iui-card" style="text-align:center; padding:2rem 1.25rem; margin-top:1rem;">
           <p class="iui-h3" style="margin:0 0 0.4rem;">Tu carrito está vacío</p>
           <p class="iui-small iui-muted" style="margin:0 0 1.25rem;">Selecciona uno o varios cursos, o un paquete con 20 % de descuento desde el catálogo.</p>
-          <a href="#catalog" class="iui-btn iui-btn-primary">Ver cursos y paquetes</a>
+          <a href="#todos" class="iui-btn iui-btn-primary">Ver cursos y paquetes</a>
         </div>
       ` : `
         <div class="iui-card" style="margin-top:1rem;">

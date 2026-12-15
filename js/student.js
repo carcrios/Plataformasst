@@ -100,17 +100,12 @@ export async function renderLanding() {
       <div class="sst-hero-text">
         <span class="sst-eyebrow">Formación Virtual SST · Normativa Colombiana Vigente</span>
         <h1 class="sst-hero-title">Capacitación SST práctica e interactiva para equipos de <span class="sst-hl">alto desempeño</span></h1>
-        <p class="sst-hero-sub">Cursos virtuales con diagramas interactivos, simuladores de campo y casos reales de planta. Su equipo aprende de verdad, a su ritmo y con constancia verificable al aprobar.</p>
+        <p class="sst-hero-sub">Su equipo practica con simuladores y casos reales de planta, desde el celular y a su ritmo. Al aprobar recibe una constancia con QR que cualquier auditor verifica en segundos.</p>
         <div class="sst-hero-cta">
           <button class="iui-btn iui-btn-primary sst-btn-lg" id="go-courses">Explorar los ${PUBLIC_COURSES.length} cursos</button>
           <a class="iui-btn iui-btn-secondary sst-btn-lg" href="#demo"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg> Probar 1 módulo gratis</a>
           <a class="iui-btn sst-btn-empresas sst-btn-lg" href="#empresas">Planes para empresas</a>
         </div>
-        <ul class="sst-hero-proof" aria-label="Respaldo">
-          <li><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Constancia verificable con QR</li>
-          <li><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Instructor con licencia SST</li>
-          <li><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Pago seguro con Wompi</li>
-        </ul>
       </div>
       <div class="sst-hero-visual">
         <img fetchpriority="high" decoding="async" src="./img/scenes/hero-sst.webp" alt="Especialista SST y operaria revisando capacitación desde el celular" class="sst-hero-cutout sst-hero-photo" />
@@ -132,9 +127,12 @@ export async function renderLanding() {
           <h2 class="sst-section-title" style="margin:0.35rem 0 0;">Explora nuestros cursos SST</h2>
           <span class="iui-small iui-muted">Los que más piden plantas y contratistas en Colombia.</span>
         </div>
-        <a class="iui-btn iui-btn-secondary" href="#todos">Ver los ${PUBLIC_COURSES.length} cursos con filtros →</a>
       </div>
       <div class="sst-vitrina" id="course-grid">${VITRINA.map((id, i) => byId[id] ? vitrinaCard(byId[id], i === 0) : '').join('')}</div>
+      <a class="sst-see-all" href="#todos">
+        <span><strong>Ver todos los cursos (${PUBLIC_COURSES.length})</strong><small>Busque por tema, horas o precio</small></span>
+        <b aria-hidden="true">→</b>
+      </a>
     </section>
 
     <section class="sst-section" id="paquetes">
@@ -553,12 +551,12 @@ function syncCatalogCartUI(priceMap = {}, bundles = []) {
   bar.innerHTML = `
     <aside class="sst-cartbar" aria-label="Resumen del carrito">
       <div class="sst-cartbar-info">
-        <strong>${bundle ? `✓ ${esc(bundle.name)}` : `✓ ${count} curso${count > 1 ? 's' : ''} en tu carrito`}</strong>
+        <strong>${bundle ? `🛒 ${esc(bundle.name)}` : `🛒 ${count} curso${count > 1 ? 's' : ''}`}</strong>
         <span>${bundle ? `<s>${fmtCOP(subtotal)}</s> ` : ''}${fmtCOP(total)} <small>COP</small></span>
       </div>
       <div class="sst-cartbar-actions">
-        <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" id="cat-clear-cart">Vaciar</button>
-        <a class="iui-btn iui-btn-primary" href="#store">Ir al carrito y pagar →</a>
+        <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" id="cat-clear-cart" aria-label="Vaciar el carrito">Vaciar</button>
+        <a class="iui-btn iui-btn-primary" href="#store">Pagar →</a>
       </div>
     </aside>`;
   document.getElementById('cat-clear-cart')?.addEventListener('click', () => {
@@ -849,12 +847,12 @@ export async function renderDashboard() {
           <h1 class="iui-h1">Hola, ${esc((s.fullName || '').split(' ')[0])}</h1>
           <p class="iui-muted" style="margin:0;">${active.length ? `Tiene ${active.length} curso${active.length > 1 ? 's' : ''} activo${active.length > 1 ? 's' : ''}.` : 'Aún no tiene cursos activos.'}</p>
         </div>
-        <a class="iui-btn iui-btn-secondary" href="#store">Comprar más cursos</a>
+        <a class="iui-btn iui-btn-secondary" href="#todos">Comprar más cursos</a>
       </div>
       ${list === null ? `<div class="iui-alert iui-alert-warning">No pudimos consultar su avance en el servidor. Revise su conexión.</div>` : ''}
       ${active.length
         ? `<div class="sst-dash-grid">${active.map((x) => dashCard(byId[x.id], x)).join('')}</div>`
-        : `<div class="iui-empty">Cuando compre un curso aparecerá aquí.<br/><a href="#catalog" class="iui-btn iui-btn-primary" style="margin-top:1rem;">Explorar cursos</a></div>`}
+        : `<div class="iui-empty">Cuando compre un curso aparecerá aquí.<br/><a href="#todos" class="iui-btn iui-btn-primary" style="margin-top:1rem;">Explorar cursos</a></div>`}
 
       ${(() => {
         const passedSet = new Set(items.filter((x) => x.exam?.passed).map((x) => x.id));
