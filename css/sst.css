@@ -4985,11 +4985,12 @@ img[loading="lazy"] { background: linear-gradient(110deg, #EEF1F5 30%, #F6F7F9 5
 .sst-pano-head h3 { font-family: var(--brand-font-display); font-size: 1.25rem; letter-spacing: -0.02em; margin: .25rem 0 0; }
 .sst-pano-count { font-weight: 800; font-size: .85rem; padding: .35rem .75rem; border-radius: 999px; background: #FFF1EA; color: var(--brand-signal-text); }
 .sst-pano.done .sst-pano-count { background: #E7F7EE; color: #166534; }
-.sst-pano-view { position: relative; overflow: hidden; border-radius: 16px; aspect-ratio: 16 / 8; background: #0C1729; cursor: grab; touch-action: pan-y; user-select: none; }
+.sst-pano-view { position: relative; overflow-x: auto; overflow-y: hidden; border-radius: 16px; aspect-ratio: 16 / 8; background: #0C1729; cursor: grab; user-select: none; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.sst-pano-view::-webkit-scrollbar { display: none; }
 .sst-pano-view.grab { cursor: grabbing; }
 .sst-pano-view:focus-visible { outline: 3px solid var(--brand-signal); outline-offset: 3px; }
-.sst-pano-strip { display: flex; height: 100%; will-change: transform; }
-.sst-pano-tramo { position: relative; height: 100%; flex: none; }
+.sst-pano-strip { display: flex; height: 100%; width: max-content; }
+.sst-pano-tramo { position: relative; height: 100%; flex: none; scroll-snap-align: start; }
 .sst-pano-tramo img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .sst-pano-view { container-type: inline-size; }
 .sst-pano-tramo { width: 85cqw; }
@@ -4998,13 +4999,14 @@ img[loading="lazy"] { background: linear-gradient(110deg, #EEF1F5 30%, #F6F7F9 5
 .sst-pano-spot.is-done { background: #16a34a; color: #fff; animation: none; }
 .sst-pano-spot.on { outline: 4px solid #fff; outline-offset: 2px; }
 @keyframes sstPulse { 0% { box-shadow: 0 0 0 0 rgba(255, 90, 31, .6); } 70% { box-shadow: 0 0 0 18px rgba(255, 90, 31, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0); } }
+.sst-pano-wrap { position: relative; }
 .sst-pano-hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(12, 23, 41, .82); color: #fff; font-weight: 700; font-size: .85rem; padding: .4rem .9rem; border-radius: 999px; pointer-events: none; }
 .sst-pano-info { margin: .8rem 0 .6rem; padding: .8rem 1rem; border-radius: 12px; background: #F6F7F9; line-height: 1.5; min-height: 3.2em; }
 [data-theme="dark"] .sst-pano-info { background: #0F1D33; }
 .sst-pano-bar { display: flex; justify-content: center; gap: .5rem; }
 .sst-pano-bar .iui-btn { min-height: 44px; min-width: 48px; }
 html.sst-reduce-motion .sst-pano-spot { animation: none; }
-@media (max-width: 700px) { .sst-pano-view { aspect-ratio: 4 / 3; } .sst-pano-tramo { width: 140cqw; } }
+@media (max-width: 700px) { .sst-pano-view { aspect-ratio: 4 / 3; scroll-snap-type: x mandatory; } .sst-pano-tramo { width: 100cqw; } }
 
 /* Galería de dispositivos de bloqueo */
 .sst-lockdev { margin: 1.4rem 0; padding: 1.2rem; border-radius: 20px; background: var(--iui-surface, #fff); border: 1px solid var(--pr-line, #e5e7eb); border-top: 4px solid var(--brand-signal); box-shadow: var(--pr-shadow-sm); }

@@ -22,6 +22,7 @@ export function renderPano() {
       <div><span class="sst-step-kicker">Recorrido de planta</span><h3>Recorra la planta e identifique los peligros</h3></div>
       <span class="sst-pano-count" data-pano-count>0 de ${total} peligros</span>
     </div>
+    <div class="sst-pano-wrap">
     <div class="sst-pano-view" data-pano-view tabindex="0" aria-label="Arrastre o use las flechas para recorrer">
       <div class="sst-pano-strip" data-pano-strip>
         ${TRAMOS.map((t, i) => `
@@ -31,7 +32,8 @@ export function renderPano() {
             ${t.spots.map((s, k) => `<button type="button" class="sst-pano-spot" style="left:${s.x}%;top:${s.y}%" data-pano-spot="${i}-${k}" aria-label="Peligro: ${esc(s.t)}">!</button>`).join('')}
           </div>`).join('')}
       </div>
-      <div class="sst-pano-hint" data-pano-hint>⟷ Arrastre para recorrer</div>
+    </div>
+    <div class="sst-pano-hint" data-pano-hint>⟷ Deslice para recorrer la planta</div>
     </div>
     <div class="sst-pano-info" aria-live="polite" data-pano-info>Toque cada señal <b>!</b> para conocer el peligro y cómo controlarlo.</div>
     <div class="sst-pano-bar">
@@ -53,37 +55,31 @@ export function bindPano(scope) {
     const hint = box.querySelector('[data-pano-hint]');
     const spots = [...box.querySelectorAll('[data-pano-spot]')];
     const seen = new Set();
-    let pos = 0; // desplazamiento en px
+    // Desplazamiento nativo: con el dedo se arrastra como cualquier carrusel del celular
+    const max = () => Math.max(0, view.scrollWidth - view.clientWidth);
+    const set = (p, smooth) => view.scrollTo({ left: Math.min(max(), Math.max(0, p)), behavior: smooth ? 'smooth' : 'auto' });
     let started = false;
-    const max = () => Math.max(0, strip.offsetWidth - view.clientWidth);
-    const set = (p, smooth) => {
-      pos = Math.min(max(), Math.max(0, p));
-      strip.style.transition = smooth ? 'transform .45s ease' : 'none';
-      strip.style.transform = `translate3d(${-pos}px,0,0)`;
-    };
     const start = () => { if (started) return; started = true; trackMedia('panoramica'); hint.hidden = true; };
-    const step = () => strip.offsetWidth / TRAMOS.length;
-    box.querySelector('[data-pano-left]').addEventListener('click', () => { start(); set(pos - step(), true); fx('click'); });
-    box.querySelector('[data-pano-right]').addEventListener('click', () => { start(); set(pos + step(), true); fx('click'); });
+    const step = () => (view.querySelector('.sst-pano-tramo')?.offsetWidth || view.clientWidth);
+    view.addEventListener('scroll', start, { passive: true });
+    box.querySelector('[data-pano-left]').addEventListener('click', () => { start(); set(view.scrollLeft - step(), true); fx('click'); });
+    box.querySelector('[data-pano-right]').addEventListener('click', () => { start(); set(view.scrollLeft + step(), true); fx('click'); });
     view.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); start(); set(pos - step() / 2, true); }
-      if (e.key === 'ArrowRight') { e.preventDefault(); start(); set(pos + step() / 2, true); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); start(); set(view.scrollLeft - step(), true); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); start(); set(view.scrollLeft + step(), true); }
     });
-    // Arrastre con mouse o dedo
-    let dragX = null; let from = 0; let moved = 0;
+    // Arrastre con el mouse en computador (en el celular el dedo ya desplaza)
+    let dragX = null; let from = 0;
     view.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('[data-pano-spot]')) return;
-      dragX = e.clientX; from = pos; moved = 0; view.setPointerCapture(e.pointerId); view.classList.add('grab');
+      if (e.pointerType !== 'mouse' || e.target.closest('[data-pano-spot]')) return;
+      dragX = e.clientX; from = view.scrollLeft; view.classList.add('grab');
     });
-    view.addEventListener('pointermove', (e) => {
+    window.addEventListener('pointermove', (e) => {
       if (dragX === null) return;
-      moved = Math.abs(e.clientX - dragX);
-      if (moved > 4) start();
-      set(from - (e.clientX - dragX), false);
+      start();
+      view.scrollLeft = from - (e.clientX - dragX);
     });
-    const end = () => { dragX = null; view.classList.remove('grab'); };
-    view.addEventListener('pointerup', end);
-    view.addEventListener('pointercancel', end);
+    window.addEventListener('pointerup', () => { dragX = null; view.classList.remove('grab'); });
     // Peligros
     spots.forEach((b) => b.addEventListener('click', () => {
       start();
@@ -106,7 +102,7 @@ export function bindPano(scope) {
       let on = false; let base = null;
       const onTilt = (e) => {
         if (e.gamma == null) return;
-        if (base === null) { base = e.gamma; from = pos; }
+        if (base === null) { base = e.gamma; from = view.scrollLeft; }
         set(from + (e.gamma - base) * (max() / 60), false);
       };
       gyroBtn.addEventListener('click', async () => {
@@ -124,6 +120,5 @@ export function bindPano(scope) {
       });
       window.addEventListener('hashchange', () => window.removeEventListener('deviceorientation', onTilt), { once: true });
     }
-    window.addEventListener('resize', () => set(pos, false));
   });
 }
