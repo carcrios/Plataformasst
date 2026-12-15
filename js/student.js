@@ -1018,7 +1018,7 @@ function pendingRows(c, st, read, checked) {
   const rows = [];
   c.modules.forEach((m, i) => {
     const miss = [];
-    if (!read.has(i)) miss.push('marcar como leído');
+    if (!read.has(i)) miss.push('completar la lectura');
     if (!checked.has('practice:' + i)) miss.push('responder la práctica');
     if (c.workshops?.[i] && !st.works?.['workshop:' + i]) miss.push('entregar el taller');
     if (miss.length) rows.push({ id: 'm' + i, label: `Módulo ${i + 1}. ${cleanTitle(m.title)}`, miss });
@@ -1149,6 +1149,7 @@ function resumeStep(c, steps, st) {
 }
 
 let readTimer = null;
+const fmtSecs = (n) => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
 let lastStepKey = '';
 
 export async function renderCourse(courseId, stepId) {
@@ -1306,8 +1307,11 @@ function stepHtml(c, step, st) {
       <div class="sst-read-row">
         ${isRead
           ? `<span class="sst-ok">✓ Módulo leído</span>`
-          : `<button class="iui-btn iui-btn-secondary" id="btn-read" disabled>Marcar como leído (<span id="read-left">${readSeconds(m.content)}</span> s)</button>
-             <span class="iui-small iui-muted">El botón se habilita después del tiempo mínimo de lectura del módulo.</span>`}
+          : `<div class="sst-autoread" id="auto-read" data-total="${readSeconds(m.content)}">
+               <div class="sst-autoread-bar"><i id="read-fill"></i></div>
+               <span id="read-label">Lectura: 0:00 de ${fmtSecs(readSeconds(m.content))}</span>
+               <small class="iui-muted">El módulo queda leído solo al cumplir el tiempo mínimo y llegar hasta aquí.</small>
+             </div>`}
       </div>`;
   }
 
@@ -1449,58 +1453,58 @@ function bindStep(c, step, st) {
     });
   }
   // Lectura: el temporizador empieza cuando el módulo se abre
-  const readBtn = document.getElementById('btn-read');
-  const nextBtn = document.getElementById('btn-next');
-  if (readBtn && nextBtn && !isAdmin()) {
-    let warned = false;
-    nextBtn.addEventListener('click', (e) => {
-      if (warned || !document.getElementById('btn-read')) return;
-      e.preventDefault();
-      warned = true;
-      readBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      readBtn.classList.add('sst-attn');
-      toast('Aún no ha marcado este módulo como leído: sin eso no se habilita la evaluación. Toque «Siguiente» otra vez si quiere seguir igual.', 'warning');
-    });
-  }
-  if (readBtn) {
-    const total = readSeconds(c.modules[step.module].content);
+  // Lectura automática: el módulo queda leído al cumplir el tiempo mínimo (con la página visible)
+  // y llegar al final del módulo. Sin botón que tocar.
+  const auto = document.getElementById('auto-read');
+  if (auto && !isAdmin()) {
+    const total = Number(auto.dataset.total) || 60;
     const ck = new Set(st.checked || []);
     const worked = ck.has('practice:' + step.module) || !!st.works?.['workshop:' + step.module];
-    let spent = readElapsed(c.id, step.module);
-    let left = worked ? 0 : Math.max(0, total - spent);
-    const span0 = document.getElementById('read-left');
-    if (span0) span0.textContent = Math.max(1, left);
-    if (left <= 0) {
-      readBtn.disabled = false;
-      readBtn.textContent = 'Marcar como leído';
-      readBtn.classList.replace('iui-btn-secondary', 'iui-btn-primary');
-    }
-    readTimer = left <= 0 ? null : setInterval(() => {
-      left -= 1;
-      spent += 1;
-      if (spent % 5 === 0) saveReadElapsed(c.id, step.module, spent);
-      const span = document.getElementById('read-left');
-      if (!span) return clearInterval(readTimer);
-      if (left <= 0) {
-        clearInterval(readTimer);
-        saveReadElapsed(c.id, step.module, spent);
-        readBtn.disabled = false;
-        readBtn.textContent = 'Marcar como leído';
-        readBtn.classList.replace('iui-btn-secondary', 'iui-btn-primary');
-      } else span.textContent = left;
-    }, 1000);
-    readBtn.addEventListener('click', async () => {
-      if (isAdmin()) return toast('Vista de administrador: el avance no se registra.', 'info');
-      readBtn.disabled = true;
+    let spent = worked ? total : readElapsed(c.id, step.module);
+    let reachedEnd = false;
+    let saving = false;
+    const fill = document.getElementById('read-fill');
+    const label = document.getElementById('read-label');
+    const paint = () => {
+      const pct = Math.min(100, Math.round((spent / total) * 100));
+      if (fill) fill.style.width = pct + '%';
+      if (!label) return;
+      if (spent < total) label.textContent = `Lectura: ${fmtSecs(spent)} de ${fmtSecs(total)}`;
+      else if (!reachedEnd) label.textContent = 'Tiempo cumplido · baje hasta el final del módulo';
+      else label.textContent = 'Guardando lectura…';
+    };
+    const tryComplete = async () => {
+      if (saving || spent < total || !reachedEnd) return;
+      saving = true;
+      clearInterval(readTimer);
+      saveReadElapsed(c.id, step.module, spent);
+      paint();
       const list = [...new Set([...(st.modulesRead || []), step.module])];
       const res = await API.syncProgress(c.id, { modulesRead: list });
       if (!res || !res.ok) {
-        readBtn.disabled = false;
-        return toast(res?.error || 'No se pudo guardar. Revise su conexión.', 'danger');
+        saving = false;
+        if (label) label.textContent = 'No se pudo guardar la lectura. Revise su conexión.';
+        setTimeout(tryComplete, 5000);
+        return;
       }
-      toast('Módulo registrado.', 'success');
-      renderCourse(c.id, step.id);
-    });
+      st.modulesRead = list;
+      auto.outerHTML = '<span class="sst-ok">✓ Módulo leído</span>';
+      toast('Módulo leído.', 'success');
+      refreshPendBar(c, st, step.id);
+    };
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((en) => en.isIntersecting)) { reachedEnd = true; io.disconnect(); paint(); tryComplete(); }
+    }, { threshold: 0.5 });
+    io.observe(auto);
+    paint();
+    readTimer = setInterval(() => {
+      if (!document.body.contains(auto)) { clearInterval(readTimer); io.disconnect(); return; }
+      if (document.visibilityState !== 'visible' || spent >= total) return;
+      spent += 1;
+      if (spent % 5 === 0) saveReadElapsed(c.id, step.module, spent);
+      paint();
+      if (spent >= total) tryComplete();
+    }, 1000);
   }
 
   const answer = async (kind, index, name, resultId, btn) => {

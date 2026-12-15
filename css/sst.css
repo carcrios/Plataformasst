@@ -5242,3 +5242,12 @@ html.sst-reduce-motion .sst-gas-stage.is-alarm, html.sst-reduce-motion .sst-gas-
 [data-theme="dark"] .sst-game-situ p, [data-theme="dark"] .sst-game-dec p { color: #fff; }
 .sst-wc.bad, [data-for].bad { color: #B91C1C !important; font-weight: 700; }
 textarea.is-invalid { border-color: #DC2626 !important; box-shadow: 0 0 0 3px rgba(220, 38, 38, .15); }
+
+/* Lectura automática del módulo */
+.sst-autoread { display: flex; flex-direction: column; gap: .3rem; width: 100%; padding: .7rem .85rem; border-radius: 12px; background: #F6F7F9; border: 1px solid #E2E8F0; }
+.sst-autoread span { font-weight: 700; font-size: .92rem; color: #0C1729; }
+.sst-autoread small { font-size: .78rem; }
+.sst-autoread-bar { height: 8px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
+.sst-autoread-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #FF8A3D, #FF5A1F); border-radius: 999px; transition: width .9s linear; }
+[data-theme="dark"] .sst-autoread { background: #0F1D33; border-color: #1E2D47; }
+[data-theme="dark"] .sst-autoread span { color: #fff; }
