@@ -1,4 +1,4 @@
-import { trackMedia } from './media-extras.js';
+import { trackMedia, mediaPrefs, fx } from './media-extras.js';
 import { renderLotoBoard, bindLotoBoard } from './loto-board.js';
 // Motor de imágenes y diagramas SVG interactivos para Academia SST Colombia.
 // 100 % offline (sin dependencias externas), accesible por teclado y responsivo.
@@ -1174,8 +1174,8 @@ export function renderCourseSimulator(courseId) {
               </select>
             </label>
             <div class="sst-gas-actions">
-              <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" data-lel-vent>Ventilar / purgar</button>
-              <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-lel-sound aria-pressed="false">Alarma: OFF</button>
+              <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" data-lel-vent>🌀 Ventilar / purgar</button>
+              <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" data-lel-sound aria-pressed="true">🔔 Alarma: ON</button>
             </div>
           </div>
 
@@ -1204,6 +1204,12 @@ export function renderCourseSimulator(courseId) {
             </div>
           </div>
 
+          <ol class="sst-gas-mission" data-lel-mission>
+            <li data-m="medir">Mida las 3 zonas</li>
+            <li data-m="ventilar">Ventile si hay gas</li>
+            <li data-m="remedir">Vuelva a medir las 3</li>
+            <li data-m="decidir">Decida si autoriza</li>
+          </ol>
           <div class="sst-sim-meter ok" data-lel-meter aria-live="polite">
             <div class="sst-gas-meter-top">
               <div class="sst-sim-readout" data-lel-readout>0 % LEL · 20,9 % O₂</div>
@@ -1211,6 +1217,14 @@ export function renderCourseSimulator(courseId) {
             </div>
             <div class="sst-sim-status" data-lel-status>SEGURO (0 % LEL · 20,9 % O₂) — Apto para autorizar si se cumplen los demás controles.</div>
           </div>
+          <div class="sst-gas-decide">
+            <span class="iui-small"><strong>Usted es quien firma el permiso.</strong> Con lo que midió, ¿autoriza el trabajo en caliente?</span>
+            <div class="sst-gas-actions">
+              <button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-lel-decide="si">✅ Autorizar el trabajo</button>
+              <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" data-lel-decide="no">⛔ No autorizar todavía</button>
+            </div>
+          </div>
+          <div class="sst-gas-boom" data-lel-boom hidden></div>
         </div>
       </section>`;
   }
@@ -1821,18 +1835,53 @@ export function bindSimulators(scope) {
     let currentEnv = env?.value || 'area';
     let pos = { ...SCENARIOS[currentEnv].start };
     let ventilated = false;
-    let soundOn = false;
+    let soundOn = mediaPrefs().sound !== false;
     let visited = new Set();
+    let revisited = new Set();
+    let venting = false;
+    let decided = false;
+    let armed = false;
     let dragging = false;
-    let lastBeepAt = 0;
     let audioCtx = null;
+    let alarmTimer = 0;
+    let alarmLevel = '';
+    const missionEl = card.querySelector('[data-lel-mission]');
+    const boomEl = card.querySelector('[data-lel-boom]');
+    if (soundBtn && !soundOn) { soundBtn.setAttribute('aria-pressed', 'false'); soundBtn.textContent = '🔕 Alarma: OFF'; }
 
-    const beep = (level) => {
+    // El navegador solo deja sonar después de un toque: se activa el audio con el primer contacto
+    const unlockAudio = () => {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch { /* noop */ }
+    };
+    card.addEventListener('pointerdown', unlockAudio, { capture: true });
+
+    // Alarma continua como la de un detector real: suena mientras la lectura sea peligrosa
+    const stopAlarm = () => { clearInterval(alarmTimer); alarmTimer = 0; alarmLevel = ''; stage.classList.remove('is-alarm', 'is-warn'); };
+    const setAlarm = (level) => {
+      if (!document.body.contains(card)) return stopAlarm();
+      if (level !== 'danger' && level !== 'warn') return stopAlarm();
+      stage.classList.toggle('is-alarm', level === 'danger');
+      stage.classList.toggle('is-warn', level === 'warn');
+      if (alarmLevel === level && alarmTimer) return;
+      clearInterval(alarmTimer);
+      alarmLevel = level;
+      let n = 0;
+      const tick = () => {
+        if (!document.body.contains(card)) return stopAlarm();
+        beep(level, n++);
+        if (level === 'danger' && n % 2 === 0 && mediaPrefs().vibrate !== false && navigator.vibrate) navigator.vibrate(120);
+      };
+      tick();
+      alarmTimer = setInterval(tick, level === 'danger' ? 320 : 1000);
+    };
+
+    const beep = (level, n = 0) => {
       if (!soundOn) return;
-      const now = Date.now();
-      const interval = level === 'danger' ? 380 : 750;
-      if (now - lastBeepAt < interval) return;
-      lastBeepAt = now;
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
@@ -1840,8 +1889,8 @@ export function bindSimulators(scope) {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'square';
-        osc.frequency.value = level === 'danger' ? 2100 : 1350;
-        gain.gain.value = 0.04;
+        osc.frequency.value = level === 'danger' ? (n % 2 ? 2600 : 2000) : 1350;
+        gain.gain.value = 0.05;
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
@@ -1873,6 +1922,7 @@ export function bindSimulators(scope) {
         const dist = Math.hypot(dx, dy);
         if (dist < s.r) {
           visited.add(s.id);
+          if (ventilated) revisited.add(s.id);
           if (dist < bestDist) {
             bestDist = dist;
             activeSpot = s;
@@ -1920,42 +1970,98 @@ export function bindSimulators(scope) {
 
       if (state === 'ok') {
         status.textContent = ventilated
-          ? 'SEGURO TRAS VENTILACIÓN (0 % LEL · 20,9 % O₂) — Atmósfera limpia. Verificar controles y autorizar permiso.'
+          ? (revisited.size < 3
+            ? `0 % LEL aquí tras ventilar — Vuelva a medir las 3 zonas antes de decidir (${revisited.size} / 3).`
+            : 'SEGURO TRAS VENTILACIÓN (0 % LEL · 20,9 % O₂ en las 3 zonas) — Ya puede decidir si autoriza.')
           : 'SEGURO (0 % LEL · 20,9 % O₂) — Apto para autorizar si se midieron todos los puntos y se cumplen los demás controles.';
       } else if (o2Bad) {
         status.textContent = `DETENER Y EVACUAR (O₂ en ${o2Str} % y ${lel} % LEL) — Atmósfera peligrosa (O₂ fuera de 19,5–23,5 %). Prohibido ingresar o soldar. Ventilar y re-medir.`;
-        if (interacted) beep('danger');
       } else if (lel >= 10) {
         status.textContent = `DETENER DE INMEDIATO (${lel} % LEL) — Riesgo inminente de explosión (≥ 10 % LEL). Suspender permiso, evacuar y ventilar.`;
-        if (interacted) beep('danger');
       } else if (isConfined) {
         status.textContent = `PROHIBIDO (${lel} % LEL) — En tanques y tuberías se exige 0 % LEL. Purgar, ventilar y volver a medir antes de autorizar.`;
-        if (interacted) beep('danger');
       } else {
         status.textContent = `PROHIBIDO PARA TRABAJO EN CALIENTE (${lel} % LEL) — Hay vapores inflamables: localizar la fuente, ventilar y medir hasta lograr 0 % LEL.`;
-        if (interacted) beep('warn');
       }
 
       renderZones();
+      if (interacted) armed = true;
+      if (armed) setAlarm(state);
+      paintMission();
 
       if (interacted) {
         if (hint) hint.classList.add('is-hidden');
-        if (visited.size >= 3 || ventilated) {
-          setMastery(courseId, 'sim');
-          if (badge) { badge.textContent = '✓ Dominado'; badge.classList.add('done'); }
-        } else if (badge && !badge.classList.contains('done')) {
-          badge.textContent = `${visited.size} / 3 zonas medidas`;
+        if (badge && !badge.classList.contains('done')) {
+          badge.textContent = ventilated ? `Re-medición: ${revisited.size} / 3 zonas` : `${visited.size} / 3 zonas medidas`;
         }
       }
     };
+
+    const paintMission = () => {
+      if (!missionEl) return;
+      const mark = (k, ok) => missionEl.querySelector(`[data-m="${k}"]`)?.classList.toggle('ok', ok);
+      mark('medir', visited.size >= 3 || ventilated);
+      mark('ventilar', ventilated);
+      mark('remedir', ventilated && revisited.size >= 3);
+      mark('decidir', decided);
+    };
+
+    const boom = (title, text) => {
+      if (!boomEl) return;
+      boomEl.hidden = false;
+      boomEl.innerHTML = `<strong>💥 ${esc(title)}</strong><span>${esc(text)}</span><button type="button" class="iui-btn iui-btn-sm iui-btn-secondary" data-lel-again>Intentar de nuevo</button>`;
+      stage.classList.add('is-boom');
+      fx('bad');
+      if (mediaPrefs().vibrate !== false && navigator.vibrate) navigator.vibrate([300, 100, 300]);
+      armed = true;
+      setAlarm('danger');
+      setTimeout(() => stage.classList.remove('is-boom'), 900);
+      boomEl.querySelector('[data-lel-again]').addEventListener('click', () => { boomEl.hidden = true; loadScenario(currentEnv); });
+    };
+
+    // Decisión final: autorizar o no el permiso con lo que se midió
+    card.querySelectorAll('[data-lel-decide]').forEach((b) => b.addEventListener('click', () => {
+      unlockAudio();
+      const yes = b.dataset.lelDecide === 'si';
+      const { lel, o2 } = computeReading();
+      if (yes) {
+        if (visited.size < 3 && !ventilated) return boom('Autorizó sin medir todo', 'No midió las 3 zonas: el gas más peligroso suele estar arriba (livianos) o abajo (pesados). Mida alto, medio y bajo antes de firmar.');
+        if (!ventilated) return boom('Explosión en el área', 'Autorizó con vapores inflamables presentes. Con gas en el ambiente, una chispa basta. Ventile o purgue y vuelva a medir hasta 0 % LEL.');
+        if (revisited.size < 3) return boom('Autorizó sin volver a medir', 'Ventilar no garantiza nada hasta comprobarlo: vuelva a medir las 3 zonas después de ventilar.');
+        decided = true;
+        stopAlarm();
+        boomEl.hidden = true;
+        status.textContent = `✓ PERMISO AUTORIZADO CORRECTAMENTE — Midió las 3 zonas, ventiló y comprobó 0 % LEL y ${o2.toFixed(1).replace('.', ',')} % O₂. Mantenga el monitoreo continuo durante el trabajo.`;
+        meter.classList.remove('warn', 'danger');
+        meter.classList.add('ok');
+        fx('done');
+        setMastery(courseId, 'sim');
+        if (badge) { badge.textContent = '✓ Dominado'; badge.classList.add('done'); }
+      } else {
+        if (ventilated && revisited.size >= 3 && lel === 0) {
+          status.textContent = 'La atmósfera ya está en 0 % LEL en las 3 zonas tras ventilar: puede autorizar con monitoreo continuo.';
+        } else if (!ventilated && (visited.size >= 3 || lel > 0)) {
+          status.textContent = 'Bien: con gas presente no se autoriza. Ahora ventile o purgue y vuelva a medir las 3 zonas.';
+          fx('ok');
+        } else {
+          status.textContent = 'Correcto no autorizar sin datos. Primero mida las 3 zonas: alta, media y baja.';
+        }
+      }
+      paintMission();
+    }));
 
     const loadScenario = (name) => {
       currentEnv = SCENARIOS[name] ? name : 'area';
       ventilated = false;
       visited = new Set();
+      revisited = new Set();
+      decided = false;
+      venting = false;
+      stopAlarm();
+      if (boomEl) boomEl.hidden = true;
       pos = { ...SCENARIOS[currentEnv].start };
       if (sceneEl) sceneEl.innerHTML = SCENARIOS[currentEnv].svg();
-      if (ventBtn) ventBtn.textContent = 'Ventilar / purgar';
+      if (ventBtn) { ventBtn.textContent = '🌀 Ventilar / purgar'; ventBtn.disabled = false; }
       stage.classList.remove('is-ventilated');
       update(false);
     };
@@ -2021,18 +2127,38 @@ export function bindSimulators(scope) {
 
     // Ventilar / purgar
     ventBtn?.addEventListener('click', () => {
-      ventilated = !ventilated;
-      stage.classList.toggle('is-ventilated', ventilated);
-      ventBtn.textContent = ventilated ? 'Restaurar fuga' : 'Ventilar / purgar';
-      update(true);
+      unlockAudio();
+      if (venting) return;
+      if (ventilated) { loadScenario(currentEnv); return; }
+      venting = true;
+      ventBtn.disabled = true;
+      stage.classList.add('is-venting');
+      let left = 4;
+      ventBtn.textContent = `🌀 Ventilando… ${left} s`;
+      const t = setInterval(() => {
+        left -= 1;
+        if (left > 0) { ventBtn.textContent = `🌀 Ventilando… ${left} s`; return; }
+        clearInterval(t);
+        venting = false;
+        ventilated = true;
+        revisited = new Set();
+        stage.classList.remove('is-venting');
+        stage.classList.add('is-ventilated');
+        ventBtn.disabled = false;
+        ventBtn.textContent = '↺ Reiniciar escenario';
+        status.textContent = 'Ventilación terminada. Ahora VUELVA A MEDIR las 3 zonas antes de decidir.';
+        update(true);
+      }, 1000);
     });
 
     // Sonido alarma opcional
     soundBtn?.addEventListener('click', () => {
+      unlockAudio();
       soundOn = !soundOn;
       soundBtn.setAttribute('aria-pressed', String(soundOn));
-      soundBtn.textContent = soundOn ? 'Alarma: ON' : 'Alarma: OFF';
+      soundBtn.textContent = soundOn ? '🔔 Alarma: ON' : '🔕 Alarma: OFF';
     });
+    window.addEventListener('hashchange', stopAlarm);
 
     env?.addEventListener('change', () => loadScenario(env.value));
     loadScenario(currentEnv);

@@ -81,7 +81,7 @@ function watchFeedback() {
       const now = el.className && typeof el.className === 'string' ? el.className : '';
       const gained = (k) => has(now, k) && !has(before, k);
       if (gained('done') && /badge|sst-iv-badge|done/.test(now) && /Domin|domin/.test(el.textContent || '')) { fx('done'); trackMedia('simulador'); continue; }
-      if (gained('danger')) { fx('alarm'); continue; }
+      if (gained('danger')) { if (!el.closest('[data-sim="lel"]')) fx('alarm'); continue; }
       if (gained('bad') || gained('is-wrong') || gained('wrong')) { fx('bad'); continue; }
       if (gained('is-tagged') || gained('is-done')) { fx('lock'); continue; }
       if (gained('ok') && !/sst-sim-meter|probe/.test(now)) fx('ok');
