@@ -1406,7 +1406,7 @@ function stepHtml(c, step, st) {
     <h2 class="sst-step-title">Antes de presentar la evaluación</h2>
     <ul class="sst-reqs">${reqs.map(([t, a, b]) => `<li class="${a >= b ? 'ok' : ''}"><span>${a >= b ? '✓' : '○'}</span>${esc(t)}: ${a} de ${b}</li>`).join('')}</ul>
     ${!complete ? pendingHtml(c, st, read, checked) : ''}
-    <p>${c.exam.length} preguntas. Aprueba con ${MIN_SCORE} %. Intentos disponibles: <strong>${left} de ${ex.maxAttempts || 3}</strong>. Las opciones cambian de orden en cada intento.</p>
+    <p>${c.exam.length} preguntas. Aprueba con ${MIN_SCORE} %. Intentos disponibles: <strong>${left} de ${ex.maxAttempts || 3}</strong>. Cada intento trae preguntas distintas, sacadas al azar del banco del curso.</p>
     ${left === 0
       ? `<div class="iui-alert iui-alert-warning">Agotó los intentos. Solicite al administrador SST que habilite intentos nuevos.</div>`
       : complete || isAdmin()
@@ -1990,23 +1990,45 @@ export async function requestCertificate(courseId, btn) {
 // =====================================================================
 // EVALUACIÓN
 // =====================================================================
+// Repaso dirigido: los temas donde falló, con enlace al módulo (sin mostrar respuestas)
+function reviewHtml(c, review) {
+  if (!Array.isArray(review) || !review.length) return '';
+  const rows = review.filter((r) => c.modules[r.module]).slice(0, 6);
+  return `
+    <div class="sst-review">
+      <h2 class="iui-h3">Temas para repasar</h2>
+      <p class="iui-small iui-muted">Estos son los módulos donde más falló. Repáselos antes de volver a intentarlo.</p>
+      <ol>${rows.map((r) => `
+        <li>
+          <a href="#course/${esc(c.id)}/m${r.module}"><strong>Módulo ${r.module + 1}. ${esc(cleanTitle(c.modules[r.module].title))}</strong></a>
+          <span class="sst-review-bar" aria-hidden="true"><i style="width:${Math.round((r.wrong / r.total) * 100)}%"></i></span>
+          <small>Falló ${r.wrong} de ${r.total} pregunta${r.total > 1 ? 's' : ''} de este tema</small>
+        </li>`).join('')}</ol>
+    </div>`;
+}
+
 export async function renderExam(courseId) {
   clearInterval(readTimer);
   const c = byId[courseId];
   if (!c || !hasAccess(courseId)) return (window.location.hash = '#catalog');
-  let order = c.exam.map((q) => q.options.map((_, j) => j));
+  // Preguntas del intento: el servidor las saca al azar del banco (examen + prácticas)
+  let items = c.exam.map((q, i) => ({ k: 'e', i, o: q.options.map((_, j) => j) }));
   let st = null;
   if (!isAdmin()) {
     root().innerHTML = `<div class="iui-card" aria-busy="true"><span class="iui-spinner"></span> Preparando la evaluación…</div>`;
     st = await API.courseStatus(courseId);
     if (st?.exam?.passed) return (window.location.hash = `#course/${courseId}/evaluacion`);
     try {
-      order = (await API.getExamOrder(courseId)).order;
+      const r = await API.getExamOrder(courseId);
+      // Compatibilidad: si el servidor aún no tiene el banco de preguntas, usa el examen completo
+      items = Array.isArray(r.items) ? r.items : (r.order || []).map((o, i) => ({ k: 'e', i, o }));
     } catch (err) {
       root().innerHTML = `<div class="iui-alert iui-alert-danger">${esc(err.message)}</div><a class="iui-btn iui-btn-secondary" href="#course/${esc(courseId)}">Volver al curso</a>`;
       return;
     }
   }
+  const qOf = (it) => (it.k === 'p' ? c.modules[it.i]?.practice : c.exam[it.i]) || { q: '', options: [] };
+  const N = items.length;
   const left = st ? Math.max(0, st.exam.maxAttempts - st.exam.attemptsUsed) : 3;
   const draftKey = `sst_exam_draft_${courseId}`;
 
@@ -2014,20 +2036,20 @@ export async function renderExam(courseId) {
     <section class="sst-exam">
       <a href="#course/${esc(courseId)}/evaluacion" class="iui-small">← Volver al curso</a>
       <h1 class="iui-h2">Evaluación: ${esc(c.title)}</h1>
-      <p class="iui-muted">${c.exam.length} preguntas · aprueba con ${MIN_SCORE} % · este es su intento ${st ? st.exam.attemptsUsed + 1 : 1} de ${st ? st.exam.maxAttempts : 3}. La calificación la hace el servidor.</p>
+      <p class="iui-muted">${N} preguntas al azar del banco del curso · aprueba con ${MIN_SCORE} % · este es su intento ${st ? st.exam.attemptsUsed + 1 : 1} de ${st ? st.exam.maxAttempts : 3}. La calificación la hace el servidor.</p>
       <div class="sst-exam-bar" id="exam-bar">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
-          <span><strong id="answered">0</strong> de ${c.exam.length} respondidas</span>
+          <span><strong id="answered">0</strong> de ${N} respondidas</span>
           <button type="button" class="iui-btn iui-btn-ghost iui-btn-sm" id="btn-first-missing">Ir a la primera sin responder</button>
         </div>
         ${progressBar(0, 'Preguntas respondidas')}
       </div>
       <form id="exam-form">
-        ${c.exam.map((q, i) => `
+        ${items.map((it, i) => { const q = qOf(it); return `
           <fieldset class="sst-question" data-q-idx="${i}">
             <legend><span class="sst-qn">${i + 1}</span> ${esc(q.q)}</legend>
-            <div class="sst-options">${order[i].map((k, j) => `<label class="sst-option"><input type="radio" name="q-${i}" value="${j}" required /><span>${esc(q.options[k])}</span></label>`).join('')}</div>
-          </fieldset>`).join('')}
+            <div class="sst-options">${it.o.map((k, j) => `<label class="sst-option"><input type="radio" name="q-${i}" value="${j}" required /><span>${esc(q.options[k])}</span></label>`).join('')}</div>
+          </fieldset>`; }).join('')}
         <div class="sst-submit-box" id="submit-box">
           <button class="iui-btn iui-btn-primary sst-btn-lg" type="button" id="btn-review" disabled>Entregar evaluación</button>
         </div>
@@ -2036,16 +2058,16 @@ export async function renderExam(courseId) {
     </section>`;
 
   const form = document.getElementById('exam-form');
-  const count = () => c.exam.filter((_, i) => form.querySelector(`input[name="q-${i}"]:checked`)).length;
+  const count = () => items.filter((_, i) => form.querySelector(`input[name="q-${i}"]:checked`)).length;
 
   const syncExamProgress = () => {
     const n = count();
     document.getElementById('answered').textContent = n;
-    document.querySelector('#exam-bar .sst-progress span').style.width = `${(n / c.exam.length) * 100}%`;
+    document.querySelector('#exam-bar .sst-progress span').style.width = `${(n / N) * 100}%`;
     const b = document.getElementById('btn-review');
-    if (b) b.disabled = n < c.exam.length;
+    if (b) b.disabled = n < N;
     const missBtn = document.getElementById('btn-first-missing');
-    if (missBtn) missBtn.hidden = n >= c.exam.length;
+    if (missBtn) missBtn.hidden = n >= N;
   };
 
   // Restaurar borrador guardado en sesión (protege contra recargas accidentales en celular)
@@ -2059,7 +2081,7 @@ export async function renderExam(courseId) {
 
   form.addEventListener('change', () => {
     const draft = {};
-    c.exam.forEach((_, i) => {
+    items.forEach((_, i) => {
       const checked = form.querySelector(`input[name="q-${i}"]:checked`);
       if (checked) draft[`q-${i}`] = checked.value;
     });
@@ -2068,7 +2090,7 @@ export async function renderExam(courseId) {
   });
 
   document.getElementById('btn-first-missing')?.addEventListener('click', () => {
-    const idx = c.exam.findIndex((_, i) => !form.querySelector(`input[name="q-${i}"]:checked`));
+    const idx = items.findIndex((_, i) => !form.querySelector(`input[name="q-${i}"]:checked`));
     if (idx >= 0) {
       form.querySelector(`[data-q-idx="${idx}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -2076,7 +2098,7 @@ export async function renderExam(courseId) {
 
   function showSubmitButton() {
     const box = document.getElementById('submit-box');
-    box.innerHTML = `<button class="iui-btn iui-btn-primary sst-btn-lg" type="button" id="btn-review" ${count() < c.exam.length ? 'disabled' : ''}>Entregar evaluación</button>`;
+    box.innerHTML = `<button class="iui-btn iui-btn-primary sst-btn-lg" type="button" id="btn-review" ${count() < N ? 'disabled' : ''}>Entregar evaluación</button>`;
     document.getElementById('btn-review').addEventListener('click', showConfirm);
   }
 
@@ -2100,7 +2122,7 @@ export async function renderExam(courseId) {
   async function submit(e) {
     e.currentTarget.disabled = true;
     e.currentTarget.innerHTML = '<span class="iui-spinner"></span> Calificando…';
-    const answers = c.exam.map((_, i) => Number(form.querySelector(`input[name="q-${i}"]:checked`)?.value));
+    const answers = items.map((_, i) => Number(form.querySelector(`input[name="q-${i}"]:checked`)?.value));
     let res;
     try {
       res = await API.submitExam(courseId, answers);
@@ -2116,8 +2138,9 @@ export async function renderExam(courseId) {
     document.getElementById('exam-bar').remove();
     const reveal = (res.reveal || [])
       .map((r) => {
-        const q = c.exam[r.question - 1];
-        return `<li><span>${esc(q?.q || '')}</span><strong>${esc(q?.options?.[order[r.question - 1]?.[r.correctIndex]] || '')}</strong></li>`;
+        const it = items[r.question - 1];
+        const q = it ? qOf(it) : null;
+        return `<li><span>${esc(q?.q || '')}</span><strong>${esc(q?.options?.[it?.o?.[r.correctIndex]] || '')}</strong></li>`;
       })
       .join('');
     const out = document.getElementById('exam-result');
@@ -2132,11 +2155,12 @@ export async function renderExam(courseId) {
       out.innerHTML = `
         <div class="sst-result bad"><strong>${esc(res.score)} %</strong><span>No aprobó (mínimo ${esc(res.minPassingScore)} %)</span></div>
         <p>${res.attemptsLeft > 0
-          ? `Le quedan <strong>${res.attemptsLeft}</strong> intento${res.attemptsLeft > 1 ? 's' : ''}. Repase los módulos antes de volver a intentarlo: las preguntas son las mismas, pero las opciones cambian de orden.`
+          ? `Le quedan <strong>${res.attemptsLeft}</strong> intento${res.attemptsLeft > 1 ? 's' : ''}. En el próximo intento las preguntas serán otras, sacadas al azar del banco del curso.`
           : 'Agotó los intentos. Solicite al administrador SST que habilite intentos nuevos.'}</p>
+        ${reviewHtml(c, res.review)}
         ${reveal ? `<h2 class="iui-h3" style="margin-top:1.5rem;">Respuestas correctas de las preguntas que falló</h2><ul class="sst-reveal">${reveal}</ul>` : ''}
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <a class="iui-btn iui-btn-secondary" href="#course/${esc(courseId)}/m0">Repasar el curso</a>
+          ${res.review?.length ? '' : `<a class="iui-btn iui-btn-secondary" href="#course/${esc(courseId)}/m0">Repasar el curso</a>`}
           ${res.attemptsLeft > 0 ? `<button class="iui-btn iui-btn-primary" id="btn-retry">Presentar de nuevo</button>` : ''}
         </div>`;
       document.getElementById('btn-retry')?.addEventListener('click', () => renderExam(courseId));

@@ -5178,3 +5178,15 @@ html.sst-reduce-motion .sst-pano-spot { animation: none; }
 .sst-lock-why { font-size: .8rem; font-weight: 700; color: #9A3412; align-self: center; }
 .sst-step-locked { display: flex; gap: .55rem; align-items: center; padding: .45rem .6rem; color: #94A3B8; cursor: not-allowed; }
 @media (max-width: 900px) { .sst-step-nav .sst-lock-why { flex-basis: 100%; text-align: center; order: -1; } }
+
+/* Repaso dirigido tras una evaluación no aprobada */
+.sst-review { margin: 1rem 0 1.2rem; padding: 1rem 1.1rem; border-radius: 16px; background: #FFF7ED; border: 1px solid #FDBA9A; }
+.sst-review h2 { margin: 0 0 .2rem; }
+.sst-review ol { list-style: none; padding: 0; margin: .8rem 0 0; display: flex; flex-direction: column; gap: .55rem; }
+.sst-review li { display: flex; flex-direction: column; gap: .3rem; padding: .7rem .85rem; border-radius: 12px; background: #fff; }
+.sst-review li a { color: var(--brand-signal-text, #C2410C); }
+.sst-review small { color: #475569; }
+.sst-review-bar { height: 6px; border-radius: 999px; background: #F1F5F9; overflow: hidden; }
+.sst-review-bar i { display: block; height: 100%; background: linear-gradient(90deg, #FF8A3D, #DC2626); border-radius: 999px; }
+[data-theme="dark"] .sst-review { background: #2A1A12; border-color: #7C2D12; }
+[data-theme="dark"] .sst-review li { background: #0F1D33; }
