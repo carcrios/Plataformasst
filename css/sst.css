@@ -5168,3 +5168,7 @@ html.sst-reduce-motion .sst-pano-spot { animation: none; }
   body.has-cart-bar { padding-bottom: 5.5rem; }
 }
 @media (max-width: 900px) { .sst-pendbar { display: none; } }
+
+/* Tablas anchas (panel de administración): se desplazan dentro de su caja en el celular */
+.iui-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+.iui-table-wrap > .iui-table { min-width: 560px; }
