@@ -1020,18 +1020,21 @@ function pendingHtml(c, st, read, checked) {
   const go = (id, label) => `<a href="#course/${esc(c.id)}/${esc(id)}">${esc(label)}</a>`;
   const rows = pendingRows(c, st, read, checked);
   if (!rows.length) return '';
-  pendMode(c.id, true);
+  // El modo repaso solo se activa cuando ya recorrió el curso hasta el final (no la primera vez)
+  const mods = c.modules.length;
+  const reachedEnd = read.has(mods - 1) || checked.has('practice:' + (mods - 1)) || (st.exam?.attemptsUsed || 0) > 0;
+  if (reachedEnd) pendMode(c.id, true);
   return `
     <div class="sst-pending">
       <strong>Le falta esto (${rows.length}):</strong>
       <ul>${rows.map((r) => `<li>${go(r.id, r.label)}<small>Falta: ${esc(r.miss.join(' · '))}</small></li>`).join('')}</ul>
-      <a class="iui-btn iui-btn-primary" href="#course/${esc(c.id)}/${esc(rows[0].id)}">Ir al primer pendiente →</a>
+      <a class="iui-btn iui-btn-primary" data-pend-start href="#course/${esc(c.id)}/${esc(rows[0].id)}">Ir al primer pendiente →</a>
     </div>`;
 }
 
 // Barra fija en cada paso mientras queden pendientes: qué falta aquí y cuál sigue
 // Modo repaso: se activa cuando la persona llega a la evaluación y aún le faltan cosas
-const LOCAL_PEND = 'sst-pend-mode';
+const LOCAL_PEND = 'sst-pend-mode-v2';
 function pendMode(courseId, on) {
   try {
     const all = JSON.parse(localStorage.getItem(LOCAL_PEND) || '{}');
@@ -1048,9 +1051,7 @@ function pendingBar(c, st, read, checked, stepId) {
   const order = stepsOf(c).map((x) => x.id);
   const pos = order.indexOf(stepId);
   // También se muestra cuando vuelve a un paso incompleto y ya avanzó más adelante
-  const steps = stepsOf(c);
-  const ahead = steps.slice(pos + 1).some((x) => stepTouched(c, x, st));
-  if (!pendMode(c.id) && !(here && ahead)) return '';
+  if (!pendMode(c.id)) return '';
   const next = rows.find((r) => order.indexOf(r.id) > pos && r.id !== stepId) || rows.find((r) => r.id !== stepId);
   const total = rows.length;
   return `
@@ -1389,6 +1390,7 @@ function stepHtml(c, step, st) {
 }
 
 function bindStep(c, step, st) {
+  document.querySelector('[data-pend-start]')?.addEventListener('click', () => pendMode(c.id, true));
   bindInteractiveVisuals(document.getElementById('step-panel'));
   const permitHost = document.getElementById('course-permit-host');
   if (permitHost) renderPermitsGuide(permitHost);
