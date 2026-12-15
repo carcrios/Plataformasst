@@ -1507,14 +1507,22 @@ function bindStep(c, step, st) {
     const picked = document.querySelector(`input[name="${name}"]:checked`);
     if (!picked) return toast('Seleccione una respuesta.', 'warning');
     btn.disabled = true;
+    // Respuesta visual inmediata mientras califica el servidor
+    const btnText = btn.innerHTML;
+    btn.innerHTML = '<span class="iui-spinner"></span> Calificando…';
+    document.querySelectorAll(`input[name="${name}"]`).forEach((r) => (r.disabled = true));
+    picked.closest('.sst-option')?.classList.add('is-pending');
     let res;
     try {
       res = await API.checkAnswer({ courseId: c.id, kind, index, choice: Number(picked.value) });
     } catch (e) {
       res = { ok: false, error: e.message };
     }
+    btn.innerHTML = btnText;
+    picked.closest('.sst-option')?.classList.remove('is-pending');
     if (!res || !res.ok) {
       btn.disabled = false;
+      document.querySelectorAll(`input[name="${name}"]`).forEach((r) => (r.disabled = false));
       return toast(res?.error || 'No se pudo verificar. Intente de nuevo.', 'danger');
     }
     st.checked = [...(st.checked || []), `${kind}:${index}`];

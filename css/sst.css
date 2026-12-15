@@ -5190,3 +5190,4 @@ html.sst-reduce-motion .sst-pano-spot { animation: none; }
 .sst-review-bar i { display: block; height: 100%; background: linear-gradient(90deg, #FF8A3D, #DC2626); border-radius: 999px; }
 [data-theme="dark"] .sst-review { background: #2A1A12; border-color: #7C2D12; }
 [data-theme="dark"] .sst-review li { background: #0F1D33; }
+.sst-option.is-pending { outline: 2px dashed var(--brand-signal, #FF5A1F); outline-offset: 2px; }
