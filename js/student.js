@@ -109,7 +109,7 @@ export async function renderLanding() {
         </div>
       </div>
       <div class="sst-hero-visual">
-        <img fetchpriority="high" decoding="async" src="./img/scenes/hero-sst.webp" alt="Especialista SST y operaria revisando capacitación desde el celular" class="sst-hero-cutout sst-hero-photo" />
+        <img fetchpriority="high" decoding="async" src="./img/scenes/hero-sst.jpg" alt="Especialista SST y operaria revisando capacitación desde la planta" class="sst-hero-cutout sst-hero-photo" />
         <div class="sst-hero-badge"><strong>Constancia con QR</strong><span>Verificable en segundos por cualquier auditor</span></div>
       </div>
     </section>

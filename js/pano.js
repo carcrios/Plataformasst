@@ -6,12 +6,12 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 // Cada tramo es una foto de 960x536. x/y en % dentro del tramo.
 const TRAMOS = [
-  { img: 'scene-mgmt', zona: 'Oficina SST y acceso', spots: [{ x: 50, y: 55, t: 'Permisos y ATS', d: 'Antes de entrar a planta: permiso de trabajo firmado, ATS del día y charla de 5 minutos.' }] },
-  { img: 'scene-mech', zona: 'Taller mecánico', spots: [{ x: 45, y: 55, t: 'Partes en movimiento', d: 'Guardas puestas siempre. Nunca meta la mano en una máquina que no esté bloqueada.' }] },
-  { img: 'scene-loto', zona: 'Tablero eléctrico', spots: [{ x: 50, y: 50, t: 'Energía peligrosa', d: 'Para intervenir: apagar, aislar, bloquear con candado propio, etiquetar y verificar energía cero.' }] },
-  { img: 'scene-load', zona: 'Bodega y cargas', spots: [{ x: 55, y: 55, t: 'Cargas suspendidas', d: 'Nadie debajo de la carga. Aparejos inspeccionados y área demarcada.' }] },
-  { img: 'scene-chem', zona: 'Almacén de químicos', spots: [{ x: 50, y: 55, t: 'Sustancias químicas', d: 'Etiqueta SGA y ficha de seguridad a la mano. Separe incompatibles y use el EPP de la ficha.' }] },
-  { img: 'scene-fire', zona: 'Zona de trabajo en caliente', spots: [{ x: 50, y: 55, t: 'Fuego y chispas', d: 'Retire combustibles a 11 m, extintor listo y observador de fuego durante y después del trabajo.' }] }
+  { img: 'course-copasst', zona: 'Oficina SST y acceso', spots: [{ x: 50, y: 55, t: 'Permisos y ATS', d: 'Antes de entrar a planta: permiso de trabajo firmado, ATS del día y charla de 5 minutos.' }] },
+  { img: 'course-mecanica', zona: 'Taller mecánico', spots: [{ x: 45, y: 55, t: 'Partes en movimiento', d: 'Guardas puestas siempre. Nunca meta la mano en una máquina que no esté bloqueada.' }] },
+  { img: 'course-loto-bloqueo', zona: 'Tablero eléctrico', spots: [{ x: 26, y: 52, t: 'Energía peligrosa', d: 'Para intervenir: apagar, aislar, bloquear con candado propio, etiquetar y verificar energía cero.' }] },
+  { img: 'course-aparejador-cargas', zona: 'Bodega y cargas', spots: [{ x: 50, y: 58, t: 'Cargas suspendidas', d: 'Nadie debajo de la carga. Aparejos inspeccionados y área demarcada.' }] },
+  { img: 'course-sustancias-quimicas', zona: 'Almacén de químicos', spots: [{ x: 44, y: 55, t: 'Sustancias químicas', d: 'Etiqueta SGA y ficha de seguridad a la mano. Separe incompatibles y use el EPP de la ficha.' }] },
+  { img: 'course-trabajo-caliente', zona: 'Zona de trabajo en caliente', spots: [{ x: 52, y: 52, t: 'Fuego y chispas', d: 'Retire combustibles a 11 m, extintor listo y observador de fuego durante y después del trabajo.' }] }
 ];
 
 export function renderPano() {
