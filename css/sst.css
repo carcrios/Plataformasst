@@ -5016,6 +5016,7 @@ html.sst-reduce-motion .sst-pano-spot { animation: none; }
 .sst-lockdev-card { margin: 0; border: 1px solid var(--pr-line, #e5e7eb); border-radius: 16px; overflow: hidden; background: #fff; }
 .sst-lockdev-art { background: linear-gradient(180deg, #F6F7F9, #EEF1F5); padding: .6rem; }
 .sst-lockdev-art svg { width: 100%; height: auto; display: block; }
+.sst-lockdev-art img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; display: block; }
 .sst-lockdev-card figcaption { padding: .75rem .9rem .9rem; display: flex; flex-direction: column; gap: .3rem; }
 .sst-lockdev-card strong { font-family: var(--brand-font-display); font-size: 1rem; color: var(--brand-night, #0C1729); }
 .sst-lockdev-card span { font-size: .9rem; line-height: 1.45; color: var(--iui-text-muted, #475569); }
