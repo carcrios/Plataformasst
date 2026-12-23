@@ -340,6 +340,14 @@ export const API = {
     return res;
   },
 
+  // Clave para abrir el contenido del curso (el servidor valida que esté activo)
+  async contentKey(courseId) {
+    const hit = STATUS_CACHE.get(courseId);
+    if (hit?.st?.contentKey) return hit.st.contentKey;
+    const r = await requireServer('getContentKey', { courseId });
+    return r.key;
+  },
+
   async getPretest(courseId) {
     return requireServer('getPretest', { courseId });
   },
