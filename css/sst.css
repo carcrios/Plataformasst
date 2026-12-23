@@ -4763,6 +4763,9 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   .sst-vit-card.big .sst-vit-in { padding: 1.2rem; }
   .sst-vit-card.big h3 { font-size: 1.5rem; }
   .sst-vit-in p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .92rem; }
+  .sst-authority { padding-top: 1.25rem; margin-top: 0; }
+  .sst-auth-head { align-items: flex-start !important; }
+  .sst-auth-head .sst-eyebrow { white-space: nowrap; font-size: .66rem; letter-spacing: .06em; padding: .35rem .7rem; }
 }
 /* Rutas por cargo */
 .sst-ruta-roles { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
