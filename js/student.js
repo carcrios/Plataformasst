@@ -11,6 +11,7 @@ import { renderPano, bindPano } from './pano.js';
 import { lockoutGalleryFor } from './lockout-devices.js';
 import { figuresFor } from './figures.js';
 import { textQualityError } from './text-quality.js';
+import { ensureCourse, prefetchCourse } from './course-content.js';
 const NO_PANO = /convivencia|copasst|comite|alimentos|bpm/;
 import { renderCourseScene, renderModuleVisual, renderModuleVideo, renderModuleActivity, renderProblemSolution, renderMatchGame, renderInspectorGame, renderMiniGame, renderCourseSimulator, renderMasterySummary, bindInteractiveVisuals, coursePhoto } from './interactive-visuals.js';
 import { renderPermitsGuide } from './permits-guide.js';
@@ -1162,6 +1163,7 @@ export async function renderCourse(courseId, stepId) {
     return;
   }
 
+  prefetchCourse(courseId);
   let st;
   if (isAdmin()) {
     st = { modulesRead: [], checked: [], works: {}, exam: { attemptsUsed: 0, maxAttempts: 3, passed: false } };
@@ -1173,6 +1175,13 @@ export async function renderCourse(courseId, stepId) {
         <button class="iui-btn iui-btn-primary" onclick="location.reload()">Reintentar</button>`;
       return;
     }
+  }
+  try {
+    await ensureCourse(c, st.contentKey);
+  } catch (err) {
+    root().innerHTML = `<div class="iui-alert iui-alert-danger">${esc(err.message)}</div>
+      <button class="iui-btn iui-btn-primary" onclick="location.reload()">Reintentar</button>`;
+    return;
   }
   st.visited = visitedMap(courseId);
   const steps = stepsOf(c);
@@ -2112,6 +2121,13 @@ export async function renderExam(courseId) {
   clearInterval(readTimer);
   const c = byId[courseId];
   if (!c || !hasAccess(courseId)) return (window.location.hash = '#catalog');
+  root().innerHTML = `<div class="iui-card" aria-busy="true"><span class="iui-spinner"></span> Preparando la evaluación…</div>`;
+  try {
+    await ensureCourse(c);
+  } catch (err) {
+    root().innerHTML = `<div class="iui-alert iui-alert-danger">${esc(err.message)}</div><a class="iui-btn iui-btn-secondary" href="#course/${esc(courseId)}">Volver al curso</a>`;
+    return;
+  }
   // Preguntas del intento: el servidor las saca al azar del banco (examen + prácticas)
   let items = c.exam.map((q, i) => ({ k: 'e', i, o: q.options.map((_, j) => j) }));
   let st = null;

@@ -1,8 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://carcrios.github.io/Plataformasst/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://carcrios.github.io/Plataformasst/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/loto-bloqueo/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/trabajo-caliente/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/observador-fuego/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/sustancias-quimicas/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/riesgo-electrico-no-electricistas/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/herramientas-electricas/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/mecanica-basica/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/seguridad-soldadura-corte/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/aparejador-cargas/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/almacenamiento-apilamiento-cargas/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/andamiero/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/manejo-amoniaco/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/manipulacion-alimentos/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/copasst/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/comite-convivencia-laboral/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/primeros-auxilios-svb/</loc></url>
+  <url><loc>https://carcrios.github.io/Plataformasst/cursos/brigada-emergencias/</loc></url>
 </urlset>

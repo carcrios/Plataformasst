@@ -2,6 +2,7 @@ import { APP_CONFIG } from './config.js';
 import { API } from './api.js';
 import { Telemetry } from './telemetry.js';
 import { COURSES, LEGAL_CATEGORIES } from './catalog.js';
+import { ensureCourse } from './course-content.js';
 import { esc, fmtCOP, fmtDate, fmtHours, root, toast } from './dom.js';
 import { initMediaExtras } from './media-extras.js';
 import { renderLanding, renderAllCourses, renderCourseInfo, renderPlayableDemo, renderDashboard, renderCourse, renderExam, byId } from './student.js';
@@ -1058,6 +1059,7 @@ async function renderStudentWork(userId, courseId) {
   let r;
   try {
     r = await API.adminStudentWork(userId, courseId);
+    await ensureCourse(c);
   } catch (e) {
     root().innerHTML = `<div class="iui-alert iui-alert-danger">${esc(e.message)}</div><a href="#admin">← Administración</a>`;
     return;
