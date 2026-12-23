@@ -131,11 +131,11 @@ export const COURSE_SCENES = {
       <circle cx="268" cy="225" r="5" fill="#f59e0b"/>
     `,
     hotspots: [
-      { x: 192, y: 114, label: '1. Vigía con dedicación exclusiva', risk: 'Si el vigía ayuda a soldar o trae herramientas, pierde de vista las chispas.', control: 'Su única tarea es vigilar, tener medio de alarma listo y detener el trabajo si surge riesgo.' },
-      { x: 165, y: 234, label: '2. Extintor adecuado y listo', risk: 'Usar el agente equivocado o un extintor descargado impide controlar un conato.', control: 'Verificar presión, pasador y tipo de agente (ej. PQS ABC) antes de iniciar.' },
-      { x: 438, y: 138, label: '3. Vigilancia activa del punto caliente', risk: 'El soldador con careta oscura no ve qué encienden las chispas a su alrededor.', control: 'Mantener contacto visual permanente y radio/alarma para activar la brigada de inmediato.' },
-      { x: 420, y: 246, label: '4. Chispas hacia piso y niveles inferiores', risk: 'La escoria atraviesa rejillas y enciende materiales fuera de la vista.', control: 'Retirar combustibles en 11 m, sellar aberturas o asignar un segundo vigía abajo.' },
-      { x: 522, y: 189, label: '5. Mantas ignífugas y guardia (60 min)', risk: 'Muchos incendios nacen de brasas ocultas 30–50 minutos después de terminar.', control: 'Contener chispas con mantas ignífugas y permanecer mínimo 60 min inspeccionando al finalizar.' }
+      { x: 186, y: 114, label: '1. Vigía con dedicación exclusiva', risk: 'Si el vigía ayuda a soldar o trae herramientas, pierde de vista las chispas.', control: 'Su única tarea es vigilar, tener medio de alarma listo y detener el trabajo si surge riesgo.' },
+      { x: 156, y: 216, label: '2. Extintor adecuado y listo', risk: 'Usar el agente equivocado o un extintor descargado impide controlar un conato.', control: 'Verificar presión, pasador y tipo de agente (ej. PQS ABC) antes de iniciar.' },
+      { x: 396, y: 147, label: '3. Vigilancia activa del punto caliente', risk: 'El soldador con careta oscura no ve qué encienden las chispas a su alrededor.', control: 'Mantener contacto visual permanente y radio/alarma para activar la brigada de inmediato.' },
+      { x: 420, y: 252, label: '4. Chispas hacia piso y niveles inferiores', risk: 'La escoria atraviesa rejillas y enciende materiales fuera de la vista.', control: 'Retirar combustibles en 11 m, mantener el piso limpio y sellar aberturas.' },
+      { x: 510, y: 135, label: '5. Mamparas ignífugas y guardia (60 min)', risk: 'Muchos incendios nacen de brasas ocultas 30–50 minutos después de terminar.', control: 'Contener chispas con mamparas/mantas ignífugas y permanecer mínimo 60 min inspeccionando al finalizar.' }
     ]
   },
 
@@ -429,10 +429,10 @@ export const COURSE_SCENES = {
       <text x="490" y="150" text-anchor="middle" fill="#dcfce7" font-size="11" font-weight="800">VERDE ✓</text>
     `,
     hotspots: [
-      { x: 276, y: 66, label: '1. Barandas y rodapié', risk: 'Caídas de personas y de herramientas hacia niveles inferiores.', control: 'Instalar baranda superior, intermedia y rodapié completo en todo el perímetro de trabajo.' },
+      { x: 342, y: 84, label: '1. Barandas y rodapié', risk: 'Caídas de personas y de herramientas hacia niveles inferiores.', control: 'Instalar baranda superior, intermedia y rodapié completo en todo el perímetro de trabajo.' },
       { x: 288, y: 114, label: '2. Plataformas completas y aseguradas', risk: 'Tablones sueltos o huecos provocan tropiezos y caídas a distinto nivel.', control: 'Cubrir 100 % del nivel con plataformas metálicas antideslizantes con seguro contra levantamiento.' },
-      { x: 240, y: 246, label: '3. Base nivelada y diagonales', risk: 'Un apoyo sobre terreno blando o sin diagonales hace colapsar el andamio.', control: 'Usar placas base/niveladores sobre superficie firme y todas las diagonales del fabricante.' },
-      { x: 441, y: 174, label: '4. Tarjeta de inspección vigente', risk: 'Subir a un andamio en armado o modificado sin inspección es crítico.', control: 'Solo usar si tiene tarjeta verde firmada del turno. Tarjeta roja = prohibido subir.' }
+      { x: 276, y: 228, label: '3. Base nivelada y diagonales', risk: 'Un apoyo sobre terreno blando o sin diagonales hace colapsar el andamio.', control: 'Usar placas base/niveladores sobre superficie firme y todas las diagonales del fabricante.' },
+      { x: 411, y: 159, label: '4. Tarjeta de inspección vigente', risk: 'Subir a un andamio en armado o modificado sin inspección es crítico.', control: 'Solo usar si tiene tarjeta verde firmada del turno. Tarjeta roja = prohibido subir.' }
     ]
   },
 
@@ -490,9 +490,9 @@ export const COURSE_SCENES = {
       <text x="472" y="185" text-anchor="middle" fill="#166534" font-size="10.5" font-weight="800">LISTO (VERDE)</text>
     `,
     hotspots: [
-      { x: 498, y: 165, label: '1. Higiene y lavado de manos', risk: 'Las manos son el principal vehículo de contaminación biológica.', control: 'Lavar con agua y jabón desinfectante antes de iniciar, tras ir al baño o cambiar de alimento.' },
-      { x: 252, y: 174, label: '2. Zona de peligro (5 °C a 60 °C)', risk: 'En ese rango las bacterias se multiplican rápidamente.', control: 'Mantener refrigerados a ≤ 4 °C y calientes a ≥ 60 °C; medir y registrar temperaturas.' },
-      { x: 132, y: 168, label: '3. Evitar contaminación cruzada', risk: 'Usar la misma tabla o cuchillo pasa patógenos de carnes crudas a alimentos listos.', control: 'Separar utensilios, tablas y almacenamiento entre crudos y listos para consumo.' }
+      { x: 528, y: 174, label: '1. Higiene y lavado de manos', risk: 'Las manos son el principal vehículo de contaminación biológica.', control: 'Lavar con agua y jabón desinfectante antes de iniciar, tras ir al baño o cambiar de alimento.' },
+      { x: 240, y: 198, label: '2. Zona de peligro (5 °C a 60 °C)', risk: 'En ese rango las bacterias se multiplican rápidamente.', control: 'Mantener refrigerados a ≤ 4 °C y calientes a ≥ 60 °C; medir y registrar temperaturas.' },
+      { x: 126, y: 183, label: '3. Evitar contaminación cruzada', risk: 'Usar la misma tabla o cuchillo pasa patógenos de carnes crudas a alimentos listos.', control: 'Separar utensilios, tablas y almacenamiento entre crudos y listos para consumo.' }
     ]
   },
 
@@ -582,7 +582,7 @@ const SCENE_PHOTOS = {
 
 const COURSE_CARD_PHOTOS = {
   'loto-bloqueo': './img/scenes/course-loto-bloqueo.webp',
-  'loto-operarios': './img/scenes/course-loto-operarios.jpg',
+  'loto-operarios': './img/scenes/course-loto-operarios.webp',
   'trabajo-caliente': './img/scenes/course-trabajo-caliente.webp',
   'sustancias-quimicas': './img/scenes/course-sustancias-quimicas.webp',
   'riesgo-electrico-no-electricistas': './img/scenes/course-elec.webp',
@@ -590,13 +590,13 @@ const COURSE_CARD_PHOTOS = {
   'aparejador-cargas': './img/scenes/course-aparejador-cargas.webp',
   'almacenamiento-apilamiento-cargas': './img/scenes/course-bodega.webp',
   copasst: './img/scenes/course-copasst.webp',
-  'observador-fuego': './img/scenes/course-observador-fuego.jpg',
+  'observador-fuego': './img/scenes/course-observador-fuego.webp',
   'seguridad-soldadura-corte': './img/scenes/course-soldadura.webp',
   'mecanica-basica': './img/scenes/course-mecanica.webp',
-  'aislamiento-energias-avanzado': './img/scenes/course-aislamiento-avanzado.jpg',
-  andamiero: './img/scenes/course-andamio.jpg',
+  'aislamiento-energias-avanzado': './img/scenes/course-aislamiento-avanzado.webp',
+  andamiero: './img/scenes/course-andamio.webp',
   'manejo-amoniaco': './img/scenes/course-amoniaco.webp',
-  'manipulacion-alimentos': './img/scenes/course-alimentos.jpg',
+  'manipulacion-alimentos': './img/scenes/course-alimentos.webp',
   'comite-convivencia-laboral': './img/scenes/course-convivencia.webp',
   'primeros-auxilios-svb': './img/scenes/course-svb.webp',
   'brigada-emergencias': './img/scenes/course-brigada.webp',
@@ -652,15 +652,15 @@ function modulePhoto(course, modIndex) {
 
   // 1a. Módulos de primeros auxilios, hemorragias, botiquín o DEA → estación real Botiquín Tipo B + DEA
   if (/hemorragia|botiqu[ií]n|primeros auxilios|valoraci[oó]n|soporte vital|torniquete|\bdea\b|desfibril/.test(t)) {
-    return './img/scenes/mod-primeros-auxilios-botiquin.jpg';
+    return './img/scenes/mod-primeros-auxilios-botiquin.webp';
   }
   // 1a. Módulos de derrames químicos y contención → estación real Kit Antiderrames
   if (/derrame|contenci[oó]n|kit antiderrame|incompatibil/.test(t)) {
-    return './img/scenes/mod-quimicos-derrames.jpg';
+    return './img/scenes/mod-quimicos-derrames.webp';
   }
   // 1b. Módulos de dispositivos de bloqueo o bloqueo grupal LOTO → banco completo de dispositivos LOTO
   if (/dispositivo.*bloqueo|bloqueo grupal|candado y la tarjeta|candados|pinza/.test(t)) {
-    return './img/scenes/mod-loto-dispositivos.jpg';
+    return './img/scenes/mod-loto-dispositivos.webp';
   }
   // 1. Módulos de emergencia, evacuación, punto de encuentro o fuga → escena real Punto de Encuentro
   if (/evacuaci[oó]n|punto de encuentro|emergencia|rescate|simulacro|conteo|alarma|fuga/.test(t)) {
@@ -1575,6 +1575,10 @@ export function renderCourseSimulator(courseId) {
             <div class="sst-scaf-verdict bad" data-scaf-verdict aria-live="polite">
               <strong>TARJETA ROJA — NO USAR:</strong> Instala los componentes críticos de esta situación para habilitar el andamio.
             </div>
+            <details class="sst-scaf-ref">
+              <summary>Ver referencia real · Andamio conforme Res. 4272</summary>
+              <img src="./img/scenes/course-andamio.webp" alt="Andamio completo con baranda superior, intermedia, rodapié amarillo, plataforma completa, diagonales y tarjeta verde APTO PARA USO" loading="lazy" decoding="async" />
+            </details>
           </div>
 
           <div class="sst-scaf-controls" data-scaf-controls>

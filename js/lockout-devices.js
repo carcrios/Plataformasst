@@ -20,47 +20,47 @@ const DEVICES = [
   {
     n: 'Candado de bloqueo personal',
     u: 'Uno por trabajador, con llave única y su nombre. Solo él lo pone y solo él lo quita. Arco no conductor para trabajos eléctricos.',
-    a: pic('loto-dev-candado.jpg', 'Candado personal de bloqueo LOTO con llave única')
+    a: pic('loto-dev-candado.webp', 'Candado personal de bloqueo LOTO con llave única')
   },
   {
     n: 'Etiqueta de peligro',
     u: 'Acompaña siempre al candado: dice quién bloqueó, por qué, fecha y teléfono. La etiqueta sola no impide arrancar.',
-    a: pic('loto-dev-etiqueta.jpg', 'Etiqueta de peligro no operar')
+    a: pic('loto-dev-etiqueta.webp', 'Etiqueta de peligro no operar')
   },
   {
     n: 'Pinza (hasp) para varios candados',
     u: 'Permite que varias personas bloqueen el mismo punto. El equipo no se libera hasta que el último quita su candado.',
-    a: pic('loto-dev-pinza.jpg', 'Pinza metálica para múltiples candados')
+    a: pic('loto-dev-pinza.webp', 'Pinza metálica para múltiples candados')
   },
   {
     n: 'Bloqueo de breaker (interruptor)',
     u: 'Se ajusta a la palanca del interruptor en posición apagado e impide subirla. Hay modelos para minibreaker y para breaker de caja moldeada.',
-    a: pic('loto-dev-breaker.jpg', 'Dispositivos de bloqueo de breaker en tablero')
+    a: pic('loto-dev-breaker.webp', 'Dispositivos de bloqueo de breaker en tablero')
   },
   {
     n: 'Bloqueo de válvula de bola',
     u: 'Cubre la palanca de la válvula en posición cerrada (palanca perpendicular a la tubería) para que no se pueda girar.',
-    a: pic('loto-dev-bola.jpg', 'Bloqueo de válvula de bola en posición cerrada')
+    a: pic('loto-dev-bola.webp', 'Bloqueo de válvula de bola en posición cerrada')
   },
   {
     n: 'Bloqueo de válvula de compuerta (volante)',
     u: 'Una tapa que encierra el volante e impide girarlo. Se escoge por el diámetro del volante.',
-    a: pic('loto-dev-compuerta.jpg', 'Bloqueo de válvula de compuerta tipo cubierta roja')
+    a: pic('loto-dev-compuerta.webp', 'Bloqueo de válvula de compuerta tipo cubierta roja')
   },
   {
     n: 'Bloqueo de enchufe',
     u: 'Encierra la clavija del equipo desconectado para que nadie la vuelva a conectar mientras se trabaja.',
-    a: pic('loto-dev-enchufe.jpg', 'Caja cilíndrica de bloqueo de enchufe eléctrico')
+    a: pic('loto-dev-enchufe.webp', 'Caja cilíndrica de bloqueo de enchufe eléctrico')
   },
   {
     n: 'Bloqueo de cable ajustable',
     u: 'Un cable que pasa por varios puntos a la vez (varias válvulas o manijas) y se cierra con un solo candado.',
-    a: pic('loto-dev-cable.jpg', 'Dispositivo de bloqueo de cable ajustable')
+    a: pic('loto-dev-cable.webp', 'Dispositivo de bloqueo de cable ajustable')
   },
   {
     n: 'Caja de bloqueo grupal',
     u: 'Para bloqueos con muchos puntos: el responsable bloquea el equipo y mete las llaves en la caja; cada trabajador pone su candado en la caja.',
-    a: pic('loto-dev-caja.jpg', 'Caja metálica de bloqueo grupal LOTO')
+    a: pic('loto-dev-caja.webp', 'Caja metálica de bloqueo grupal LOTO')
   }
 ];
 

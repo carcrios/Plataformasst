@@ -109,7 +109,7 @@ export async function renderLanding() {
         </div>
       </div>
       <div class="sst-hero-visual">
-        <img fetchpriority="high" decoding="async" src="./img/scenes/hero-sst.jpg" alt="Especialista SST y operaria revisando capacitación desde la planta" class="sst-hero-cutout sst-hero-photo" />
+        <img fetchpriority="high" decoding="async" src="./img/scenes/hero-sst.webp" alt="Especialista SST y operaria revisando capacitación desde la planta" class="sst-hero-cutout sst-hero-photo" />
         <div class="sst-hero-badge"><strong>Constancia con QR</strong><span>Verificable en segundos por cualquier auditor</span></div>
       </div>
     </section>
@@ -1280,6 +1280,7 @@ function stepHtml(c, step, st) {
         <span><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Unos ${Math.max(2, Math.round(wordCount(m.content) / 150))} min de lectura</span>
         <button type="button" class="sst-listen" id="btn-listen" aria-pressed="false"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> Escuchar el módulo</button>
       </div>
+      ${i === 0 ? renderPretestCard(c) : ''}
       ${m.keyPoints?.length ? `
         <section class="sst-essentials" aria-label="Lo esencial">
           <h3>Lo esencial de este módulo</h3>
@@ -1372,11 +1373,20 @@ function stepHtml(c, step, st) {
   const left = Math.max(0, (ex.maxAttempts || 3) - (ex.attemptsUsed || 0));
   if (ex.passed) {
     const savedFb = (() => { try { return JSON.parse(localStorage.getItem('sst_course_fb_' + c.id) || 'null'); } catch { return null; } })();
+    const pre = (() => { try { return JSON.parse(localStorage.getItem('sst_pretest_' + c.id) || 'null'); } catch { return null; } })();
+    const gain = pre ? Math.round(Number(ex.score || 0) - Number(pre.score || 0)) : null;
     const nextCourses = relatedFor(c.id).filter((rc) => !hasAccess(rc.id)).slice(0, 2);
     return `
       <span class="sst-step-kicker">Evaluación final</span>
       <h2 class="sst-step-title">¡Aprobado!</h2>
       <div class="sst-result ok"><strong>${esc(ex.score)} %</strong><span>Puntaje registrado en el servidor</span></div>
+      ${pre ? `
+        <div class="sst-efficacy-box" role="status">
+          <div><span class="iui-xs iui-muted">Diagnóstico inicial (Pre-test)</span><strong>${esc(pre.score)} %</strong></div>
+          <span class="sst-efficacy-arrow" aria-hidden="true">→</span>
+          <div><span class="iui-xs iui-muted">Evaluación final (Post-test)</span><strong>${esc(ex.score)} %</strong></div>
+          <div class="sst-efficacy-gain ${gain >= 0 ? 'ok' : ''}"><strong>${gain >= 0 ? '+' : ''}${gain} pts</strong><span>Eficacia SG-SST / ISO 45001</span></div>
+        </div>` : ''}
       ${st.certificateCode
         ? `<p>Su constancia ya fue emitida con el código <strong>${esc(st.certificateCode)}</strong>.</p><a class="iui-btn iui-btn-primary" href="#certs">Ver y descargar constancia</a>`
         : `<p>Emita su constancia. Quedará registrada con un código de verificación único.</p><button class="iui-btn iui-btn-primary" id="btn-issue">Emitir constancia</button>`}
@@ -1548,8 +1558,57 @@ function bindStep(c, step, st) {
   document.getElementById('btn-issue')?.addEventListener('click', (e) => requestCertificate(c.id, e.currentTarget));
   bindWork(c, step);
   bindListen();
+  bindPretest(c);
   bindProcedures(document.getElementById("app-root"));
   bindPano(document.getElementById("app-root"));
+}
+
+function renderPretestCard(c) {
+  const items = (c.checklist || []).slice(0, 3);
+  if (items.length < 3) return '';
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('sst_pretest_' + c.id) || 'null'); } catch { /* noop */ }
+  if (saved) {
+    return `
+      <div class="sst-pretest-done">
+        <span>✓ <strong>Diagnóstico inicial (Pre-test): ${esc(saved.score)} %</strong> · Al aprobar el examen verás tu mejora de eficacia SG-SST.</span>
+      </div>`;
+  }
+  return `
+    <details class="sst-pretest-card" open>
+      <summary><strong>Diagnóstico inicial (Pre-test · 30 seg)</strong> <span class="iui-xs iui-muted">Mide tu nivel antes del curso · No afecta tu nota</span></summary>
+      <form id="pretest-form" class="sst-pretest-form">
+        <p class="iui-xs iui-muted" style="margin:0.4rem 0 0.7rem;">Antes de iniciar, responde con honestidad qué tan seguro te sientes aplicando estos 3 controles clave en planta:</p>
+        ${items.map((txt, idx) => `
+          <div class="sst-pretest-q">
+            <p>${idx + 1}. ${esc(txt)}</p>
+            <div class="sst-pretest-opts">
+              <label><input type="radio" name="pt-${idx}" value="100" required /> Lo domino</label>
+              <label><input type="radio" name="pt-${idx}" value="50" /> Parcialmente</label>
+              <label><input type="radio" name="pt-${idx}" value="0" /> No estoy seguro</label>
+            </div>
+          </div>`).join('')}
+        <button type="submit" class="iui-btn iui-btn-secondary iui-btn-sm">Registrar diagnóstico inicial</button>
+      </form>
+    </details>`;
+}
+
+function bindPretest(c) {
+  const form = document.getElementById('pretest-form');
+  if (!form) return;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const vals = [0, 1, 2].map((i) => Number(fd.get('pt-' + i)));
+    if (vals.some((v) => Number.isNaN(v))) return toast('Responde las 3 preguntas rápidas.', 'warning');
+    const score = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+    try { localStorage.setItem('sst_pretest_' + c.id, JSON.stringify({ score, at: new Date().toISOString() })); } catch { /* noop */ }
+    const box = form.closest('.sst-pretest-card');
+    if (box) {
+      box.outerHTML = `<div class="sst-pretest-done"><span>✓ <strong>Diagnóstico inicial registrado: ${score} %</strong> · Al aprobar el examen final verás tu indicador de eficacia SG-SST.</span></div>`;
+    }
+    toast(`Diagnóstico inicial guardado (${score} %).`, 'success');
+  });
 }
 
 // ---------------------------------------------------------------------

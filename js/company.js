@@ -9,6 +9,21 @@ import { buildWompiCheckoutUrl } from './payments.js';
 import { esc, fmtCOP, fmtDate, fmtHours, root, toast } from './dom.js';
 import { buildVerifyUrl, generateCertificatePDF } from './certificate.js';
 import { downloadWorkersTemplateXlsx, downloadReportXlsx, parseWorkersSpreadsheet } from './excel.js';
+import { zipSync } from '../vendor/fflate.mjs';
+
+function validityStatus(row) {
+  if (!row?.passed) return null;
+  const ref = row.expiresAt
+    ? new Date(row.expiresAt)
+    : row.certificate?.issuedAt
+      ? new Date(new Date(row.certificate.issuedAt).getTime() + 365 * 86400000)
+      : null;
+  if (!ref || Number.isNaN(ref.getTime())) return { state: 'vigente', label: 'Vigente', daysLeft: 365 };
+  const daysLeft = Math.ceil((ref.getTime() - Date.now()) / 86400000);
+  if (daysLeft < 0) return { state: 'vencido', label: `Vencido (${Math.abs(daysLeft)} d)`, daysLeft };
+  if (daysLeft <= 30) return { state: 'por-vencer', label: `Por vencer (${daysLeft} d)`, daysLeft };
+  return { state: 'vigente', label: `Vigente (${daysLeft} d)`, daysLeft };
+}
 
 const PENDING_KEY = 'sst_pending_order_v1';
 const LOADING = `<div class="iui-card"><span class="iui-spinner"></span> Cargando…</div>`;
@@ -709,27 +724,35 @@ export async function renderCompanyPanel() {
   }
   const s = d.summary;
   const pct = (n) => (s.seats ? Math.round((n / s.seats) * 100) : 0);
-  const filters = [['todos', 'Todos'], ['libres', 'Sin asignar'], ['curso', 'En curso'], ['aprobados', 'Aprobados']];
+  const filters = [['todos', 'Todos'], ['libres', 'Sin asignar'], ['curso', 'En curso'], ['aprobados', 'Aprobados'], ['renovar', 'Por vencer / Vencidos']];
   const courses = [...new Set(d.rows.map((r) => r.courseTitle))];
   const freeByCourse = {};
+  let vVig = 0, vWarn = 0, vExp = 0;
   d.rows.forEach((r) => {
     if (r.status !== 'ASIGNADO') {
       freeByCourse[r.courseId] = { title: r.courseTitle, count: (freeByCourse[r.courseId]?.count || 0) + 1 };
     }
+    const v = validityStatus(r);
+    if (v?.state === 'vigente') vVig++;
+    else if (v?.state === 'por-vencer') vWarn++;
+    else if (v?.state === 'vencido') vExp++;
   });
   const freeCourseIds = Object.keys(freeByCourse);
+  const certRows = d.rows.filter((r) => r.certificate);
 
   root().innerHTML = `
     <section>
       <div class="sst-section-head">
         <div>
-          <span class="sst-eyebrow">Mi empresa</span>
+          <span class="sst-eyebrow">Mi empresa · Auditoría SG-SST</span>
           <h1 class="iui-h1" style="margin:0.35rem 0 0;">${esc(d.company || 'Panel de la empresa')}</h1>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="iui-btn iui-btn-primary" id="co-acta" ${s.passed ? '' : 'disabled'}>Acta de Capacitación (PDF)</button>
+          <button class="iui-btn iui-btn-secondary" id="co-zip" ${certRows.length ? '' : 'disabled'}>Diplomas (.zip · ${certRows.length})</button>
           <button class="iui-btn iui-btn-secondary" id="co-pdf">Informe Ejecutivo (PDF)</button>
-          <button class="iui-btn iui-btn-secondary" id="co-csv">Descargar Excel (.xlsx)</button>
-          <a class="iui-btn iui-btn-primary" href="#empresas">Comprar más cupos</a>
+          <button class="iui-btn iui-btn-secondary" id="co-csv">Excel (.xlsx)</button>
+          <a class="iui-btn iui-btn-ghost" href="#empresas">Comprar cupos</a>
         </div>
       </div>
       <div class="sst-kpis">
@@ -739,6 +762,13 @@ export async function renderCompanyPanel() {
         <div><strong>${s.passed}</strong><span>Aprobados</span><i style="width:${pct(s.passed)}%"></i></div>
         <div><strong>${s.certificates}</strong><span>Constancias</span></div>
       </div>
+      ${(vVig + vWarn + vExp) > 0 ? `
+      <div class="sst-validity-bar" aria-label="Semáforo de vigencia anual de constancias">
+        <span class="sst-val-pill ok">🟢 Vigentes: <strong>${vVig}</strong></span>
+        <span class="sst-val-pill warn">🟡 Por vencer (&lt;30 días): <strong>${vWarn}</strong></span>
+        <span class="sst-val-pill danger">🔴 Vencidos: <strong>${vExp}</strong></span>
+        ${(vWarn + vExp) > 0 ? `<a class="iui-btn iui-btn-primary iui-btn-sm" href="https://wa.me/${esc(APP_CONFIG.whatsapp?.number || '573114446425')}?text=${encodeURIComponent(`Hola, soy de ${d.company || 'mi empresa'}. Tenemos ${vWarn + vExp} constancias SST por vencer o vencidas y queremos cotizar renovación anual.`)}" target="_blank" rel="noopener" style="margin-left:auto;">Renovar ${vWarn + vExp} cupo(s) →</a>` : ''}
+      </div>` : ''}
       ${freeCourseIds.length ? `
       <details class="sst-co-pass-toggle" style="margin:0.85rem 0;">
         <summary>+ Asignar cupos masivamente con Excel (.xlsx)</summary>
@@ -777,17 +807,25 @@ export async function renderCompanyPanel() {
       if (filter === 'libres' && r.status === 'ASIGNADO') return false;
       if (filter === 'curso' && !(r.status === 'ASIGNADO' && !r.passed)) return false;
       if (filter === 'aprobados' && !r.passed) return false;
+      if (filter === 'renovar') {
+        const v = validityStatus(r);
+        if (!v || v.state === 'vigente') return false;
+      }
       if (q && !(`${r.code} ${r.worker?.fullName || ''} ${r.worker?.documentId || ''} ${r.worker?.email || ''}`.toLowerCase().includes(q))) return false;
       return true;
     });
     document.getElementById('co-rows').innerHTML = rows.length
       ? rows.map((r) => {
           const [label, cls] = STATUS(r);
+          const val = validityStatus(r);
           const prog = r.modulesTotal ? Math.round((r.modulesRead / r.modulesTotal) * 100) : 0;
           return `
             <article class="sst-co-item">
               <div class="sst-co-item-main">
-                <span class="sst-st ${cls}">${label}</span>
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
+                  <span class="sst-st ${cls}">${label}</span>
+                  ${val ? `<span class="sst-val-pill ${val.state === 'vigente' ? 'ok' : val.state === 'por-vencer' ? 'warn' : 'danger'}">${esc(val.label)}</span>` : ''}
+                </div>
                 <strong>${esc(r.worker?.fullName || 'Cupo disponible')}</strong>
                 <span class="iui-xs iui-muted">${esc(r.courseTitle)} · <code>${esc(r.code)}</code>${r.worker ? ' · ' + esc(r.worker.documentId) : ''}</span>
               </div>
@@ -859,6 +897,42 @@ export async function renderCompanyPanel() {
   document.getElementById('co-course').addEventListener('change', draw);
   document.getElementById('co-q').addEventListener('input', draw);
   document.getElementById('co-pdf')?.addEventListener('click', () => generateCompanyExecutivePDF(d));
+  document.getElementById('co-acta')?.addEventListener('click', () => generateCompanyActaPDF(d));
+  document.getElementById('co-zip')?.addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget;
+    if (!certRows.length) return toast('No hay constancias aprobadas para empaquetar.', 'info');
+    const prev = btn.textContent;
+    btn.disabled = true;
+    try {
+      const files = {};
+      const used = new Set();
+      for (let i = 0; i < certRows.length; i++) {
+        const r = certRows[i];
+        btn.textContent = `Empaquetando ${i + 1}/${certRows.length}…`;
+        const bytes = await generateCertificatePDF(r.certificate, { returnBytes: true });
+        const safeName = String(r.worker?.fullName || r.code).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 32);
+        const safeCourse = String(r.courseId || 'curso').replace(/[^a-zA-Z0-9_-]+/g, '').slice(0, 24);
+        let fname = `Constancia_${safeName}_${safeCourse}_${r.certificateCode}.pdf`;
+        if (used.has(fname)) fname = `${i + 1}_${fname}`;
+        used.add(fname);
+        files[fname] = bytes;
+      }
+      const zipped = zipSync(files, { level: 0 });
+      const blob = new Blob([zipped], { type: 'application/zip' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Constancias_SST_${(d.company || 'Empresa').replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 24)}_${new Date().toISOString().slice(0, 10)}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      toast(`Se descargaron ${certRows.length} constancias en un solo archivo .zip.`, 'success');
+    } catch (err) {
+      toast(err.message || 'No se pudo generar el archivo ZIP.', 'danger');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prev;
+    }
+  });
   document.getElementById('co-csv').addEventListener('click', async () => {
     try {
       const headers = ['Código', 'Curso', 'Estado', 'Trabajador', 'Documento', 'Correo', 'Módulos leídos', 'Total módulos', 'Aprobado', 'Puntaje', 'Constancia', 'Vence'];
@@ -1061,6 +1135,131 @@ export async function generateCompanyExecutivePDF(data) {
 
   doc.save(`Informe-Ejecutivo-SST-${companyName.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 24)}-${new Date().toISOString().slice(0, 10)}.pdf`);
   toast('Informe Ejecutivo SST (PDF) descargado.', 'success');
+}
+
+// Acta Consolidada de Capacitación SST en PDF (formato auditoría Decreto 1072 / Res. 0312)
+export async function generateCompanyActaPDF(data) {
+  const jsPDF = window.jspdf?.jsPDF;
+  if (!jsPDF) return toast('No se pudo cargar el generador de PDF.', 'danger');
+  const passedRows = (data.rows || []).filter((r) => r.passed);
+  if (!passedRows.length) return toast('Aún no hay trabajadores aprobados para emitir el Acta.', 'info');
+
+  const doc = new jsPDF({ unit: 'mm', format: 'letter' });
+  const companyName = data.company || 'Empresa Cliente';
+  const today = new Date().toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' });
+  const avgScore = Math.round(passedRows.reduce((acc, r) => acc + Number(r.score || 0), 0) / passedRows.length);
+  const courseById = Object.fromEntries(COURSES.map((c) => [c.id, c]));
+
+  // Encabezado formal
+  doc.setFillColor(11, 27, 51);
+  doc.rect(0, 0, 216, 30, 'F');
+  doc.setFillColor(217, 119, 6);
+  doc.rect(0, 30, 216, 1.5, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13.5);
+  doc.text('ACTA CONSOLIDADA DE CAPACITACIÓN Y EVALUACIÓN SST', 14, 13);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.8);
+  doc.setTextColor(203, 213, 225);
+  doc.text('Soporte documental SG-SST · Decreto 1072 de 2015 · Resolución 0312 de 2019 · Art. 2.6.6.8 Decreto 1075/2015', 14, 20);
+  doc.text(`${APP_CONFIG.platformName} · ${APP_CONFIG.about?.trainerLicense || 'Licencia SST Vigente'}`, 14, 26);
+
+  // Bloque de datos generales
+  let y = 38;
+  doc.setFillColor(248, 250, 252);
+  doc.setDrawColor(203, 213, 225);
+  doc.roundedRect(14, y, 188, 25, 2, 2, 'FD');
+  doc.setTextColor(15, 23, 42);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.text(`Empresa: ${companyName}`, 18, y + 7);
+  doc.text(`Fecha de emisión: ${today}`, 132, y + 7);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.6);
+  doc.setTextColor(51, 65, 85);
+  doc.text(`Trabajadores aprobados: ${passedRows.length} de ${data.summary?.seats || passedRows.length} cupos`, 18, y + 14);
+  doc.text(`Promedio de evaluación: ${avgScore} %`, 132, y + 14);
+  doc.text(`Formador responsable: ${APP_CONFIG.about?.trainerName || 'Carlos Andrés Ríos Castillo'} · NIT ${APP_CONFIG.responsable?.nit || ''}`, 18, y + 21);
+
+  y += 32;
+  const drawTableHeader = () => {
+    doc.setFillColor(15, 23, 42);
+    doc.rect(14, y, 188, 7.5, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.6);
+    doc.text('#', 16, y + 5.2);
+    doc.text('TRABAJADOR', 23, y + 5.2);
+    doc.text('DOCUMENTO', 70, y + 5.2);
+    doc.text('CURSO APROBADO', 94, y + 5.2);
+    doc.text('HRS', 145, y + 5.2);
+    doc.text('NOTA', 155, y + 5.2);
+    doc.text('CÓDIGO QR / VIGENCIA', 168, y + 5.2);
+    y += 11;
+  };
+  drawTableHeader();
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.6);
+  passedRows.forEach((r, idx) => {
+    if (y > 246) {
+      doc.addPage();
+      y = 18;
+      drawTableHeader();
+    }
+    if (idx % 2 === 1) {
+      doc.setFillColor(248, 250, 252);
+      doc.rect(14, y - 4.4, 188, 6.4, 'F');
+    }
+    const hrs = courseById[r.courseId]?.hours || 2;
+    const val = validityStatus(r);
+    doc.setTextColor(15, 23, 42);
+    doc.text(String(idx + 1), 16, y);
+    doc.text(String(r.worker?.fullName || '-').slice(0, 25), 23, y);
+    doc.text(String(r.worker?.documentId || '-').slice(0, 14), 70, y);
+    doc.text(String(r.courseTitle || '-').slice(0, 28), 94, y);
+    doc.text(`${hrs}h`, 145, y);
+    doc.text(`${r.score || 0}%`, 155, y);
+    doc.setTextColor(val?.state === 'vencido' ? 185 : 22, val?.state === 'vencido' ? 28 : 101, val?.state === 'vencido' ? 28 : 52);
+    doc.text(`${String(r.certificateCode || '-').slice(0, 12)} · ${val?.state === 'vencido' ? 'Vencido' : val?.state === 'por-vencer' ? 'Por vencer' : 'Vigente'}`, 168, y);
+    y += 6.4;
+  });
+
+  // Bloque de cierre y firma del formador
+  if (y > 228) { doc.addPage(); y = 24; }
+  y += 8;
+  doc.setDrawColor(203, 213, 225);
+  doc.line(14, y, 202, y);
+  y += 6;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(71, 85, 105);
+  const scopeTxt = 'Se deja constancia de que los participantes relacionados completaron la formación teórica virtual y aprobaron la evaluación de conocimientos correspondiente. Cada constancia individual es verificable en línea mediante código QR. Esta capacitación teórica no reemplaza la práctica en sitio, aptitud médica ni el permiso de trabajo de la empresa.';
+  const sLines = doc.splitTextToSize(scopeTxt, 188);
+  doc.text(sLines, 14, y);
+  y += sLines.length * 3.8 + 10;
+
+  // Firma tipográfica centrada
+  const cx = 108;
+  const trainerName = APP_CONFIG.about?.trainerName || 'Carlos Andrés Ríos Castillo';
+  doc.setFont('times', 'italic');
+  doc.setFontSize(14);
+  doc.setTextColor(11, 27, 51);
+  doc.text(trainerName, cx, y, { align: 'center' });
+  doc.setDrawColor(100, 116, 139);
+  doc.line(cx - 38, y + 2, cx + 38, y + 2);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.2);
+  doc.text('Formador Responsable SST', cx, y + 6.5, { align: 'center' });
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.6);
+  doc.setTextColor(71, 85, 105);
+  doc.text(`${APP_CONFIG.about?.trainerLicense || 'Licencia SST · Resolución No. 36688-2026'} · NIT ${APP_CONFIG.responsable?.nit || ''}`, cx, y + 10.8, { align: 'center' });
+
+  doc.save(`Acta-Capacitacion-SST-${companyName.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 24)}-${new Date().toISOString().slice(0, 10)}.pdf`);
+  toast('Acta Consolidada de Capacitación SST (PDF) descargada.', 'success');
 }
 
 // ---------------------------------------------------------------------

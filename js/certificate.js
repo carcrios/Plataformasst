@@ -108,7 +108,7 @@ function getNitText() {
   return '';
 }
 
-export async function generateCertificatePDF(cert) {
+export async function generateCertificatePDF(cert, opts = {}) {
   if (!window.jspdf || !window.jspdf.jsPDF) {
     throw new Error('La librería jsPDF no está disponible. Verifique su conexión a internet.');
   }
@@ -398,8 +398,10 @@ export async function generateCertificatePDF(cert) {
       doc.text('EJEMPLO SIN VALIDEZ', cx, 165, { align: 'center', angle: 35 });
       if (doc.GState) doc.setGState(new doc.GState({ opacity: 1 }));
     }
+    if (opts.returnBytes) return new Uint8Array(doc.output('arraybuffer'));
     doc.save('Constancia_EJEMPLO.pdf');
     return;
   }
+  if (opts.returnBytes) return new Uint8Array(doc.output('arraybuffer'));
   doc.save(`Constancia_${cert.courseId}_${cert.code}.pdf`);
 }
