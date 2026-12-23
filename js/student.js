@@ -1280,7 +1280,7 @@ function stepHtml(c, step, st) {
         <span><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Unos ${Math.max(2, Math.round(wordCount(m.content) / 150))} min de lectura</span>
         <button type="button" class="sst-listen" id="btn-listen" aria-pressed="false"><svg class="sst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> Escuchar el módulo</button>
       </div>
-      ${i === 0 ? renderPretestCard(c) : ''}
+      ${i === 0 ? renderPretestCard(c, st) : ''}
       ${m.keyPoints?.length ? `
         <section class="sst-essentials" aria-label="Lo esencial">
           <h3>Lo esencial de este módulo</h3>
@@ -1373,7 +1373,7 @@ function stepHtml(c, step, st) {
   const left = Math.max(0, (ex.maxAttempts || 3) - (ex.attemptsUsed || 0));
   if (ex.passed) {
     const savedFb = (() => { try { return JSON.parse(localStorage.getItem('sst_course_fb_' + c.id) || 'null'); } catch { return null; } })();
-    const pre = (() => { try { return JSON.parse(localStorage.getItem('sst_pretest_' + c.id) || 'null'); } catch { return null; } })();
+    const pre = st.pretest || null;
     const gain = pre ? Math.round(Number(ex.score || 0) - Number(pre.score || 0)) : null;
     const nextCourses = relatedFor(c.id).filter((rc) => !hasAccess(rc.id)).slice(0, 2);
     return `
@@ -1385,7 +1385,7 @@ function stepHtml(c, step, st) {
           <div><span class="iui-xs iui-muted">Diagnóstico inicial (Pre-test)</span><strong>${esc(pre.score)} %</strong></div>
           <span class="sst-efficacy-arrow" aria-hidden="true">→</span>
           <div><span class="iui-xs iui-muted">Evaluación final (Post-test)</span><strong>${esc(ex.score)} %</strong></div>
-          <div class="sst-efficacy-gain ${gain >= 0 ? 'ok' : ''}"><strong>${gain >= 0 ? '+' : ''}${gain} pts</strong><span>Eficacia SG-SST / ISO 45001</span></div>
+          <div class="sst-efficacy-gain ${gain >= 0 ? 'ok' : ''}"><strong>${gain >= 0 ? '+' : ''}${gain} pts</strong><span>Mejora de conocimiento</span></div>
         </div>` : ''}
       ${st.certificateCode
         ? `<p>Su constancia ya fue emitida con el código <strong>${esc(st.certificateCode)}</strong>.</p><a class="iui-btn iui-btn-primary" href="#certs">Ver y descargar constancia</a>`
@@ -1558,56 +1558,69 @@ function bindStep(c, step, st) {
   document.getElementById('btn-issue')?.addEventListener('click', (e) => requestCertificate(c.id, e.currentTarget));
   bindWork(c, step);
   bindListen();
-  bindPretest(c);
+  bindPretest(c, st);
   bindProcedures(document.getElementById("app-root"));
   bindPano(document.getElementById("app-root"));
 }
 
-function renderPretestCard(c) {
-  const items = (c.checklist || []).slice(0, 3);
-  if (items.length < 3) return '';
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem('sst_pretest_' + c.id) || 'null'); } catch { /* noop */ }
-  if (saved) {
-    return `
-      <div class="sst-pretest-done">
-        <span>✓ <strong>Diagnóstico inicial (Pre-test): ${esc(saved.score)} %</strong> · Al aprobar el examen verás tu mejora de eficacia SG-SST.</span>
-      </div>`;
+// Diagnóstico inicial (pre-test): 5 preguntas objetivas del banco del curso, calificadas y guardadas
+// en el servidor. Se compara con la evaluación final para medir la eficacia de la formación.
+function renderPretestCard(c, st) {
+  if (isAdmin() || !c.exam?.length) return '';
+  if (st?.pretest) {
+    return `<div class="sst-pretest-done"><span>✓ <strong>Diagnóstico inicial: ${esc(st.pretest.score)} %</strong> · Al aprobar la evaluación final verá cuánto mejoró.</span></div>`;
   }
+  if ((st?.exam?.attemptsUsed || 0) > 0) return '';
   return `
-    <details class="sst-pretest-card" open>
-      <summary><strong>Diagnóstico inicial (Pre-test · 30 seg)</strong> <span class="iui-xs iui-muted">Mide tu nivel antes del curso · No afecta tu nota</span></summary>
-      <form id="pretest-form" class="sst-pretest-form">
-        <p class="iui-xs iui-muted" style="margin:0.4rem 0 0.7rem;">Antes de iniciar, responde con honestidad qué tan seguro te sientes aplicando estos 3 controles clave en planta:</p>
-        ${items.map((txt, idx) => `
-          <div class="sst-pretest-q">
-            <p>${idx + 1}. ${esc(txt)}</p>
-            <div class="sst-pretest-opts">
-              <label><input type="radio" name="pt-${idx}" value="100" required /> Lo domino</label>
-              <label><input type="radio" name="pt-${idx}" value="50" /> Parcialmente</label>
-              <label><input type="radio" name="pt-${idx}" value="0" /> No estoy seguro</label>
-            </div>
-          </div>`).join('')}
-        <button type="submit" class="iui-btn iui-btn-secondary iui-btn-sm">Registrar diagnóstico inicial</button>
-      </form>
-    </details>`;
+    <section class="sst-pretest-card" id="pretest-box">
+      <div>
+        <strong>Diagnóstico inicial · 5 preguntas · 2 minutos</strong>
+        <span class="iui-xs iui-muted">Mide lo que sabe antes del curso. No afecta su nota y se presenta una sola vez.</span>
+      </div>
+      <button type="button" class="iui-btn iui-btn-secondary iui-btn-sm" id="pretest-start">Presentar diagnóstico</button>
+    </section>`;
 }
 
-function bindPretest(c) {
-  const form = document.getElementById('pretest-form');
-  if (!form) return;
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const fd = new FormData(form);
-    const vals = [0, 1, 2].map((i) => Number(fd.get('pt-' + i)));
-    if (vals.some((v) => Number.isNaN(v))) return toast('Responde las 3 preguntas rápidas.', 'warning');
-    const score = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
-    try { localStorage.setItem('sst_pretest_' + c.id, JSON.stringify({ score, at: new Date().toISOString() })); } catch { /* noop */ }
-    const box = form.closest('.sst-pretest-card');
-    if (box) {
-      box.outerHTML = `<div class="sst-pretest-done"><span>✓ <strong>Diagnóstico inicial registrado: ${score} %</strong> · Al aprobar el examen final verás tu indicador de eficacia SG-SST.</span></div>`;
-    }
-    toast(`Diagnóstico inicial guardado (${score} %).`, 'success');
+function bindPretest(c, st) {
+  const box = document.getElementById('pretest-box');
+  const start = document.getElementById('pretest-start');
+  if (!box || !start) return;
+  start.addEventListener('click', async () => {
+    start.disabled = true;
+    start.innerHTML = '<span class="iui-spinner"></span> Cargando…';
+    let r;
+    try { r = await API.getPretest(c.id); } catch (err) { r = { ok: false, error: err.message }; }
+    if (!r || !r.ok) { start.disabled = false; start.textContent = 'Presentar diagnóstico'; return toast(r?.error || 'No se pudo cargar el diagnóstico.', 'danger'); }
+    if (r.done) { st.pretest = { score: r.score }; box.outerHTML = renderPretestCard(c, st); return; }
+    const items = r.items;
+    box.innerHTML = `
+      <form id="pretest-form" class="sst-pretest-form">
+        <strong>Diagnóstico inicial</strong>
+        <p class="iui-xs iui-muted">Responda con lo que sabe hoy. No se muestran las respuestas correctas.</p>
+        ${items.map((it, j) => { const q = c.exam[it.i]; return `
+          <fieldset class="sst-question">
+            <legend><span class="sst-qn">${j + 1}</span> ${esc(q.q)}</legend>
+            <div class="sst-options">${it.o.map((k, n) => `<label class="sst-option"><input type="radio" name="pt-${j}" value="${n}" required /><span>${esc(q.options[k])}</span></label>`).join('')}</div>
+          </fieldset>`; }).join('')}
+        <button type="submit" class="iui-btn iui-btn-primary">Enviar diagnóstico</button>
+      </form>`;
+    const form = document.getElementById('pretest-form');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const answers = items.map((_, j) => Number(form.querySelector(`input[name="pt-${j}"]:checked`)?.value));
+      if (answers.some((v) => Number.isNaN(v))) return toast('Responda las 5 preguntas.', 'warning');
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="iui-spinner"></span> Calificando…';
+      let res;
+      try { res = await API.submitPretest(c.id, answers); } catch (err) { res = { ok: false, error: err.message }; }
+      if (!res || !res.ok) { btn.disabled = false; btn.textContent = 'Enviar diagnóstico'; return toast(res?.error || 'No se pudo enviar.', 'danger'); }
+      st.pretest = { score: res.score };
+      const fresh = document.createElement('div');
+      fresh.innerHTML = renderPretestCard(c, st);
+      document.getElementById('pretest-box')?.replaceWith(fresh.firstElementChild);
+      toast(`Diagnóstico inicial registrado: ${res.score} %.`, 'success');
+    });
   });
 }
 

@@ -832,7 +832,7 @@ export async function renderCompanyPanel() {
               <div class="sst-co-item-side">
                 ${r.worker
                   ? `<div class="sst-co-bar" title="${r.modulesRead} de ${r.modulesTotal} módulos"><i style="width:${prog}%"></i></div>
-                     <span class="iui-xs iui-muted">${r.modulesRead}/${r.modulesTotal} módulos${r.passed ? ` · ${r.score} %` : r.attemptsUsed ? ` · ${r.attemptsUsed} intento(s)` : ''}</span>
+                     <span class="iui-xs iui-muted">${r.modulesRead}/${r.modulesTotal} módulos${r.passed ? ` · ${r.pretestScore !== '' && r.pretestScore !== undefined ? `${r.pretestScore} % → ` : ''}${r.score} %` : r.attemptsUsed ? ` · ${r.attemptsUsed} intento(s)` : r.pretestScore !== '' && r.pretestScore !== undefined ? ` · diagnóstico ${r.pretestScore} %` : ''}</span>
                      <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.25rem;">
                        ${r.certificate ? `<button type="button" class="iui-btn iui-btn-primary iui-btn-sm" data-cert-pdf="${esc(r.certificateCode)}">Descargar PDF</button>` : ''}
                        ${r.certificateCode ? `<a class="iui-btn iui-btn-ghost iui-btn-sm" href="${esc(buildVerifyUrl(r.certificateCode))}" target="_blank" rel="noopener">Verificar QR ✓</a>` : ''}
@@ -1180,7 +1180,11 @@ export async function generateCompanyActaPDF(data) {
   doc.setFontSize(8.6);
   doc.setTextColor(51, 65, 85);
   doc.text(`Trabajadores aprobados: ${passedRows.length} de ${data.summary?.seats || passedRows.length} cupos`, 18, y + 14);
-  doc.text(`Promedio de evaluación: ${avgScore} %`, 132, y + 14);
+  const withPre = passedRows.filter((r) => r.pretestScore !== '' && r.pretestScore !== undefined);
+  const gainTxt = withPre.length
+    ? ` · Mejora promedio: +${Math.round(withPre.reduce((a, r) => a + (Number(r.score) - Number(r.pretestScore)), 0) / withPre.length)} pts (${withPre.length} con diagnóstico)`
+    : '';
+  doc.text(`Promedio de evaluación: ${avgScore} %${gainTxt}`, 132, y + 14, { maxWidth: 68 });
   doc.text(`Formador responsable: ${APP_CONFIG.about?.trainerName || 'Carlos Andrés Ríos Castillo'} · NIT ${APP_CONFIG.responsable?.nit || ''}`, 18, y + 21);
 
   y += 32;
@@ -1194,9 +1198,10 @@ export async function generateCompanyActaPDF(data) {
     doc.text('TRABAJADOR', 23, y + 5.2);
     doc.text('DOCUMENTO', 70, y + 5.2);
     doc.text('CURSO APROBADO', 94, y + 5.2);
-    doc.text('HRS', 145, y + 5.2);
-    doc.text('NOTA', 155, y + 5.2);
-    doc.text('CÓDIGO QR / VIGENCIA', 168, y + 5.2);
+    doc.text('HRS', 136, y + 5.2);
+    doc.text('INICIAL', 145, y + 5.2);
+    doc.text('FINAL', 158, y + 5.2);
+    doc.text('CÓDIGO / VIGENCIA', 170, y + 5.2);
     y += 11;
   };
   drawTableHeader();
@@ -1219,11 +1224,12 @@ export async function generateCompanyActaPDF(data) {
     doc.text(String(idx + 1), 16, y);
     doc.text(String(r.worker?.fullName || '-').slice(0, 25), 23, y);
     doc.text(String(r.worker?.documentId || '-').slice(0, 14), 70, y);
-    doc.text(String(r.courseTitle || '-').slice(0, 28), 94, y);
-    doc.text(`${hrs}h`, 145, y);
-    doc.text(`${r.score || 0}%`, 155, y);
+    doc.text(String(r.courseTitle || '-').slice(0, 24), 94, y);
+    doc.text(`${hrs}h`, 136, y);
+    doc.text(r.pretestScore === '' || r.pretestScore === undefined ? '—' : `${r.pretestScore}%`, 145, y);
+    doc.text(`${r.score || 0}%`, 158, y);
     doc.setTextColor(val?.state === 'vencido' ? 185 : 22, val?.state === 'vencido' ? 28 : 101, val?.state === 'vencido' ? 28 : 52);
-    doc.text(`${String(r.certificateCode || '-').slice(0, 12)} · ${val?.state === 'vencido' ? 'Vencido' : val?.state === 'por-vencer' ? 'Por vencer' : 'Vigente'}`, 168, y);
+    doc.text(`${String(r.certificateCode || '-').slice(0, 10)} · ${val?.state === 'vencido' ? 'Vencido' : val?.state === 'por-vencer' ? 'Por vencer' : 'Vigente'}`, 168, y);
     y += 6.4;
   });
 

@@ -340,6 +340,14 @@ export const API = {
     return res;
   },
 
+  async getPretest(courseId) {
+    return requireServer('getPretest', { courseId });
+  },
+
+  async submitPretest(courseId, answers) {
+    return requireServer('submitPretest', { courseId, answers });
+  },
+
   async getExamOrder(courseId) {
     return requireServer('getExamOrder', { courseId });
   },
